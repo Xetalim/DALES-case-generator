@@ -1,4 +1,10 @@
-"""Convert simulation dataclasses to YAML-ready values and reconstruct typed inputs."""
+"""#TODO
+- Purpose: Convert simulation dataclasses to YAML-ready values and reconstruct typed inputs
+- identify public entry points `asdict_user_set`
+[Previous docstring:
+Convert simulation dataclasses to YAML-ready values and reconstruct typed inputs.
+]
+"""
 
 from dataclasses import MISSING, fields, is_dataclass
 from enum import Enum
@@ -12,7 +18,13 @@ from moda.vars import VariableDefinition, get_var_by_name
 
 
 def asdict_user_set(value: Any) -> Any:
-    """Serialize configuration values, omitting defaults from ordinary dataclasses."""
+    """#TODO
+    - Purpose: Serialize configuration values, omitting defaults from ordinary dataclasses
+    - document inputs `value`; result `_serialize_value`
+    [Previous docstring:
+    Serialize configuration values, omitting defaults from ordinary dataclasses.
+    ]
+    """
     return _serialize_value(value, Any, root=True)
 
 
@@ -65,7 +77,13 @@ def _serialize_dataclass(instance: Any, *, tagged: bool = False) -> dict[str, An
 
 
 def _registered_dataclass(value: Any) -> type | None:
-    """Recognize the existing single-key registry tag format."""
+    """#TODO
+    - Purpose: Recognize the existing single-key registry tag format
+    - document inputs `value`
+    [Previous docstring:
+    Recognize the existing single-key registry tag format.
+    ]
+    """
     if not isinstance(value, dict) or len(value) != 1:
         return None
     candidate = module_registry.get(next(iter(value)))
@@ -118,7 +136,13 @@ def _deserialize_container(field_type: Any, value: Any, *, sim: Any = None) -> A
 
 
 def _deserialize_value(field_type: Any, value: Any, *, sim: Any = None) -> Any:
-    """Dispatch one value by registry identity, declared type, or container shape."""
+    """#TODO
+    - Purpose: Dispatch one value by registry identity, declared type, or container shape
+    - document inputs `field_type`, `value`, `sim`; result `_deserialize_container`, `Path`, `field_type`
+    [Previous docstring:
+    Dispatch one value by registry identity, declared type, or container shape.
+    ]
+    """
     if value is None:
         return None
     if field_type is Path:
@@ -138,7 +162,13 @@ def _deserialize_value(field_type: Any, value: Any, *, sim: Any = None) -> Any:
 
 
 def _deserialize_dataclass(cls: Any, data: dict[str, Any], *, sim: Any = None) -> Any:
-    """Construct a dataclass using only supplied constructor fields."""
+    """#TODO
+    - Purpose: Construct a dataclass using only supplied constructor fields
+    - document inputs `data`, `sim`; result `instance`
+    [Previous docstring:
+    Construct a dataclass using only supplied constructor fields.
+    ]
+    """
     kwargs = {
         definition.name: _deserialize_value(
             definition.type,

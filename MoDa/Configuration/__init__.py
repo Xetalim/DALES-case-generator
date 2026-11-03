@@ -1,6 +1,12 @@
-"""Public API for configuration modules.
+"""#TODO
+- Purpose: Public API for configuration modules
+- Key detail: These modules configure namelist sections for a DALES simulation
+[Previous docstring:
+Public API for configuration modules.
 
 These modules configure namelist sections for a DALES simulation.
+
+]
 """
 
 from .output_modules import (

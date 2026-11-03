@@ -33,28 +33,34 @@ logger.debug("Entered module: %s", __name__)
 def get_cached_AHN(
     cache_dir: str | Path, grid: GridDales
 ) -> tuple[np.ndarray, rasterio.Affine, "CRSInput", Profile]:
-    """
-    Download and cache AHN (Actueel Hoogtebestand Nederland) elevation data for a given grid.
+    """#TODO
+    - Purpose: Download and cache AHN (Actueel Hoogtebestand Nederland) elevation data for a given grid
+    - Key detail: Retrieves AHN raster data from PDOK service, clips it to the specified grid bounds,
+    [Previous docstring:
 
-    Retrieves AHN raster data from PDOK service, clips it to the specified grid bounds,
-    and caches the result locally. Subsequent calls with identical parameters load from cache.
+        Download and cache AHN (Actueel Hoogtebestand Nederland) elevation data for a given grid.
 
-    Args:
-        cache_dir (str or Path): Directory path where cached tiles are stored.
-        grid (GridDales): Grid object containing projection and coordinate bounds (xt, yt, proj4).
+        Retrieves AHN raster data from PDOK service, clips it to the specified grid bounds,
+        and caches the result locally. Subsequent calls with identical parameters load from cache.
 
-    Returns:
-        tuple: A tuple containing:
-            - mosaic (ndarray): Merged elevation data as numpy array with shape (bands, height, width).
-            - out_transform (Affine): Geospatial transformation matrix for the output raster.
-            - dst_crs (CRSInput": Destination coordinate reference system (EPSG:28992).
-            - profile (dict): Rasterio profile dictionary with metadata (driver, dimensions, dtype, crs, transform, compression).
+        Args:
+            cache_dir (str or Path): Directory path where cached tiles are stored.
+            grid (GridDales): Grid object containing projection and coordinate bounds (xt, yt, proj4).
 
-    Notes:
-        - Uses SHA256 hash of grid parameters as deterministic cache key.
-        - Automatically handles single or multiple intersecting tiles via merging.
-        - Converts nodata values to 0 in the output mosaic.
-        - Requires GDAL/rasterio with VSICURL support for remote data access.
+        Returns:
+            tuple: A tuple containing:
+                - mosaic (ndarray): Merged elevation data as numpy array with shape (bands, height, width).
+                - out_transform (Affine): Geospatial transformation matrix for the output raster.
+                - dst_crs (CRSInput": Destination coordinate reference system (EPSG:28992).
+                - profile (dict): Rasterio profile dictionary with metadata (driver, dimensions, dtype, crs, transform, compression).
+
+        Notes:
+            - Uses SHA256 hash of grid parameters as deterministic cache key.
+            - Automatically handles single or multiple intersecting tiles via merging.
+            - Converts nodata values to 0 in the output mosaic.
+            - Requires GDAL/rasterio with VSICURL support for remote data access.
+
+    ]
     """
     # -------------------------------
     # Parameters
@@ -143,15 +149,21 @@ def get_cached_AHN(
 
 
 def get_ahn(grid: GridDales, out_file: str | Path) -> None:
-    """
-    Retrieve and reproject AHN (Actueel Hoogtebestand Nederland) data for a given grid.
-    Fetches cached AHN data for the specified grid and reprojects it to the output file
-    using mode resampling without filling nodata values.
-    Args:
-        grid (GridDales): The grid object defining the spatial extent and properties.
-        out_file (str or Path): The output file path where the reprojected AHN data will be written.
-    Returns:
-        None
+    """#TODO
+    - Purpose: Retrieve and reproject AHN (Actueel Hoogtebestand Nederland) data for a given grid
+    - Key detail: Fetches cached AHN data for the specified grid and reprojects it to the output file
+    [Previous docstring:
+
+        Retrieve and reproject AHN (Actueel Hoogtebestand Nederland) data for a given grid.
+        Fetches cached AHN data for the specified grid and reprojects it to the output file
+        using mode resampling without filling nodata values.
+        Args:
+            grid (GridDales): The grid object defining the spatial extent and properties.
+            out_file (str or Path): The output file path where the reprojected AHN data will be written.
+        Returns:
+            None
+
+    ]
     """
 
     mosaic, out_transform, mosaic_crs, mosaic_profile = get_cached_AHN(
@@ -171,7 +183,13 @@ def get_ahn(grid: GridDales, out_file: str | Path) -> None:
 
 
 def get_process_ahn(grid: GridDales) -> xr.DataArray:
-    """Load AHN heights relative to their minimum, without mode or edge filtering."""
+    """#TODO
+    - Purpose: Load AHN heights relative to their minimum, without mode or edge filtering
+    - document inputs `grid`; result `ds`
+    [Previous docstring:
+    Load AHN heights relative to their minimum, without mode or edge filtering.
+    ]
+    """
 
     with tempfile.TemporaryDirectory() as tmpdirname:
         path = Path(tmpdirname)

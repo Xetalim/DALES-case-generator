@@ -1,4 +1,10 @@
-"""Typed radiation modules with explicit scheme-specific namelist fields."""
+"""#TODO
+- Purpose: Typed radiation modules with explicit scheme-specific namelist fields
+- identify public entry points `NoRadiationModule`, `ParameterizedRadiationModule`, `SurfaceLSMRadiationModule`
+[Previous docstring:
+Typed radiation modules with explicit scheme-specific namelist fields.
+]
+"""
 
 import pathlib
 from dataclasses import dataclass, field
@@ -17,7 +23,13 @@ from moda.Surface.surfacemodules import SurfaceModule
 
 @dataclass
 class _RadiationTypedBase(simulation_module):
-    """Shared behavior for typed radiation modules."""
+    """#TODO
+    - Purpose: Shared behavior for typed radiation modules
+    - document fields `iradiation`, `timerad`, `surface_module`, `backrad_profile`, `backrad_source_file`; base
+    [Previous docstring:
+    Shared behavior for typed radiation modules.
+    ]
+    """
 
     iradiation: int
 
@@ -82,7 +94,13 @@ class _RadiationTypedBase(simulation_module):
 @register_module
 @dataclass
 class NoRadiationModule(_RadiationTypedBase):
-    """No-radiation scheme (iradiation=0)."""
+    """#TODO
+    - Purpose: No-radiation scheme (iradiation=0)
+    - document fields `iradiation`, `module_name`; base contract `_RadiationTypedBase`
+    [Previous docstring:
+    No-radiation scheme (iradiation=0).
+    ]
+    """
 
     iradiation: int = nml_field(
         default=0,
@@ -101,7 +119,13 @@ class NoRadiationModule(_RadiationTypedBase):
 @register_module
 @dataclass
 class ParameterizedRadiationModule(_RadiationTypedBase):
-    """Parameterized radiation scheme (iradiation=2)."""
+    """#TODO
+    - Purpose: Parameterized radiation scheme (iradiation=2)
+    - document fields `iradiation`, `ssa`, `laero`, `ide`, `module_name`; base contract `_RadiationTypedBase`
+    [Previous docstring:
+    Parameterized radiation scheme (iradiation=2).
+    ]
+    """
 
     iradiation: int = nml_field(
         default=2,
@@ -140,7 +164,13 @@ class ParameterizedRadiationModule(_RadiationTypedBase):
 @register_module
 @dataclass
 class SurfaceLSMRadiationModule(_RadiationTypedBase):
-    """Simple surface radiation for LSM (iradiation=3)."""
+    """#TODO
+    - Purpose: Simple surface radiation for LSM (iradiation=3)
+    - document fields `iradiation`, `module_name`; base contract `_RadiationTypedBase`
+    [Previous docstring:
+    Simple surface radiation for LSM (iradiation=3).
+    ]
+    """
 
     iradiation: int = nml_field(
         default=3,
@@ -159,7 +189,13 @@ class SurfaceLSMRadiationModule(_RadiationTypedBase):
 @register_module
 @dataclass
 class RRTMGRadiationModule(_RadiationTypedBase):
-    """RRTMG radiation scheme (iradiation=4)."""
+    """#TODO
+    - Purpose: RRTMG radiation scheme (iradiation=4)
+    - document fields `iradiation`, `ssa`, `laero`, `ide`, `lCnstZenith`; base contract `_RadiationTypedBase`
+    [Previous docstring:
+    RRTMG radiation scheme (iradiation=4).
+    ]
+    """
 
     iradiation: int = nml_field(
         default=4,
@@ -256,7 +292,13 @@ class RRTMGRadiationModule(_RadiationTypedBase):
 @register_module
 @dataclass
 class RteRrtmgpRadiationModule(_RadiationTypedBase):
-    """RTE-RRTMGP radiation scheme (iradiation=5)."""
+    """#TODO
+    - Purpose: RTE-RRTMGP radiation scheme (iradiation=5)
+    - document fields `iradiation`, `ssa`, `laero`, `ide`, `lCnstZenith`; base contract `_RadiationTypedBase`
+    [Previous docstring:
+    RTE-RRTMGP radiation scheme (iradiation=5).
+    ]
+    """
 
     iradiation: int = nml_field(
         default=5,
@@ -371,7 +413,13 @@ class RteRrtmgpRadiationModule(_RadiationTypedBase):
 @register_module
 @dataclass
 class UserRadiationModule(_RadiationTypedBase):
-    """User-defined radiation scheme (iradiation=10)."""
+    """#TODO
+    - Purpose: User-defined radiation scheme (iradiation=10)
+    - document fields `iradiation`, `module_name`; base contract `_RadiationTypedBase`
+    [Previous docstring:
+    User-defined radiation scheme (iradiation=10).
+    ]
+    """
 
     iradiation: int = nml_field(
         default=10,

@@ -10,7 +10,13 @@ from moda.Geometry.masks import MaskSpec
 
 @dataclass
 class GeometricModification:
-    """Base class for modifications that target a typed horizontal geometry."""
+    """#TODO
+    - Purpose: Base class for modifications that target a typed horizontal geometry
+    - document fields `mask`
+    [Previous docstring:
+    Base class for modifications that target a typed horizontal geometry.
+    ]
+    """
 
     mask: MaskSpec
 
@@ -19,23 +25,29 @@ ModificationT = TypeVar("ModificationT", bound=GeometricModification)
 
 
 class ModifierClass(Generic[ModificationT]):
-    """
-    A class for generating and applying geometric modifications to DALES grid data.
+    """#TODO
+    - Purpose: A class for generating and applying geometric modifications to DALES grid data
+    - Key detail: This class provides utilities to create various geometric shapes (circles, rectangles)
+    [Previous docstring:
 
-    This class provides utilities to create various geometric shapes (circles, rectangles)
-    in both real-space and index-space coordinates on a DALES grid, and to apply
-    modifications based on these geometries.
+        A class for generating and applying geometric modifications to DALES grid data.
 
-    Attributes:
-        x (ndarray): X-coordinates of the grid.
-        y (ndarray): Y-coordinates of the grid.
-        meshx (ndarray): 2D mesh grid of X-coordinates.
-        meshy (ndarray): 2D mesh grid of Y-coordinates.
-        idxmesh (ndarray): 2D mesh grid of X-indices.
-        idymesh (ndarray): 2D mesh grid of Y-indices.
+        This class provides utilities to create various geometric shapes (circles, rectangles)
+        in both real-space and index-space coordinates on a DALES grid, and to apply
+        modifications based on these geometries.
 
-    Args:
-        grid (GridDales): A GridDales object containing grid coordinate information.
+        Attributes:
+            x (ndarray): X-coordinates of the grid.
+            y (ndarray): Y-coordinates of the grid.
+            meshx (ndarray): 2D mesh grid of X-coordinates.
+            meshy (ndarray): 2D mesh grid of Y-coordinates.
+            idxmesh (ndarray): 2D mesh grid of X-indices.
+            idymesh (ndarray): 2D mesh grid of Y-indices.
+
+        Args:
+            grid (GridDales): A GridDales object containing grid coordinate information.
+
+    ]
     """
 
     x: npt.NDArray[np.floating[Any]]
@@ -56,7 +68,13 @@ class ModifierClass(Generic[ModificationT]):
         self.grid = grid
 
     def apply_modification(self, modification: ModificationT) -> None:
-        """Apply a typed modification object to this modifier."""
+        """#TODO
+        - Purpose: Apply a typed modification object to this modifier
+        - document inputs `modification`; errors `TypeError`
+        [Previous docstring:
+        Apply a typed modification object to this modifier.
+        ]
+        """
 
         if not isinstance(modification, GeometricModification):
             raise TypeError(

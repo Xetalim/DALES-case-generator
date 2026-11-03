@@ -1,4 +1,10 @@
-"""Standalone homogeneous LSM module."""
+"""#TODO
+- Purpose: Standalone homogeneous LSM module
+- identify public entry points `LSMHomogeneousModule`
+[Previous docstring:
+Standalone homogeneous LSM module.
+]
+"""
 
 from __future__ import annotations
 
@@ -13,7 +19,13 @@ from .base import BaseLSMModule
 @register_module
 @dataclass
 class LSMHomogeneousModule(BaseLSMModule):
-    """Standalone homogeneous LSM configuration module."""
+    """#TODO
+    - Purpose: Standalone homogeneous LSM configuration module
+    - document fields `c_low`, `c_high`, `c_bare`, `c_water`, `c_asph`; base contract `BaseLSMModule`
+    [Previous docstring:
+    Standalone homogeneous LSM configuration module.
+    ]
+    """
 
     c_low: float | None = nml_field(
         default=None,

@@ -1,4 +1,10 @@
-"""Public API for lateral boundary condition (LBC) helpers."""
+"""#TODO
+- Purpose: Public API for lateral boundary condition (LBC) helpers
+- State the relevant inputs, outputs, and behavior from this implementation
+[Previous docstring:
+Public API for lateral boundary condition (LBC) helpers.
+]
+"""
 
 from .nest_dales_in_HARMONIE.knmi_harmonie_download import (
     KNMIHarmonieForecastDownloadModule,

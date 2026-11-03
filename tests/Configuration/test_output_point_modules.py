@@ -16,7 +16,13 @@ def _configure_sim(sim) -> None:
 
 
 def test_virtual_measurement_resolves_real_coordinates(machine_conf):
-    """Virtual measurement coordinates resolve to expected one-based grid indices."""
+    """#TODO
+    - Purpose: Virtual measurement coordinates resolve to expected one-based grid indices
+    - document inputs `machine_conf`
+    [Previous docstring:
+    Virtual measurement coordinates resolve to expected one-based grid indices.
+    ]
+    """
     sim = _build_basic_sim(machine_conf("virtual_measurement"))
     sim.add(
         VirtualMeasurementOutputModule(
@@ -34,7 +40,13 @@ def test_virtual_measurement_resolves_real_coordinates(machine_conf):
 
 
 def test_colstat_preserves_explicit_indices(machine_conf):
-    """Column statistics preserve explicitly configured horizontal point indices."""
+    """#TODO
+    - Purpose: Column statistics preserve explicitly configured horizontal point indices
+    - document inputs `machine_conf`
+    [Previous docstring:
+    Column statistics preserve explicitly configured horizontal point indices.
+    ]
+    """
     sim = _build_basic_sim(machine_conf("colstat"))
     sim.add(
         ColumnStatisticsOutputModule(
@@ -52,7 +64,13 @@ def test_colstat_preserves_explicit_indices(machine_conf):
 
 
 def test_spraying_sources_are_routed_from_shared_point_fields(machine_conf):
-    """Spraying namelist indices come from the shared configured point fields."""
+    """#TODO
+    - Purpose: Spraying namelist indices come from the shared configured point fields
+    - document inputs `machine_conf`
+    [Previous docstring:
+    Spraying namelist indices come from the shared configured point fields.
+    ]
+    """
     sim = _build_basic_sim(machine_conf("spraying_shared_points"))
     sim.add(
         SprayingModule(
@@ -71,7 +89,13 @@ def test_spraying_sources_are_routed_from_shared_point_fields(machine_conf):
 
 
 def test_spraying_sources_resolve_real_coordinates(machine_conf):
-    """Spraying x/y/z coordinates resolve to the expected one-based grid indices."""
+    """#TODO
+    - Purpose: Spraying x/y/z coordinates resolve to the expected one-based grid indices
+    - document inputs `machine_conf`
+    [Previous docstring:
+    Spraying x/y/z coordinates resolve to the expected one-based grid indices.
+    ]
+    """
     sim = _build_basic_sim(machine_conf("spraying_real_coords"))
     sim.add(
         SprayingModule(

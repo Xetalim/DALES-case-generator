@@ -26,7 +26,13 @@ def grid() -> GridDales:
 
 
 def test_conversion_uses_current_dataclass_inputs(grid: GridDales) -> None:
-    """Conversion uses current grid inputs and recomputes horizontal coordinates."""
+    """#TODO
+    - Purpose: Conversion uses current grid inputs and recomputes horizontal coordinates
+    - document inputs `grid`
+    [Previous docstring:
+    Conversion uses current grid inputs and recomputes horizontal coordinates.
+    ]
+    """
     grid.x0 = 500.0
     grid.ysize = 600.0
     grid.proj4 = None
@@ -47,7 +53,13 @@ def test_conversion_uses_current_dataclass_inputs(grid: GridDales) -> None:
 
 
 def test_conversion_preserves_custom_vertical_grid(grid: GridDales) -> None:
-    """Conversion retains custom vertical arrays by identity and preserves zsize."""
+    """#TODO
+    - Purpose: Conversion retains custom vertical arrays by identity and preserves zsize
+    - document inputs `grid`
+    [Previous docstring:
+    Conversion retains custom vertical arrays by identity and preserves zsize.
+    ]
+    """
     grid.zm = np.array([0.0, 12.0, 30.0])
     grid.zt = np.array([6.0, 21.0])
     grid.dz = np.diff(grid.zm)
@@ -62,7 +74,13 @@ def test_conversion_preserves_custom_vertical_grid(grid: GridDales) -> None:
 
 
 def test_conversion_does_not_copy_module_lifecycle(grid: GridDales) -> None:
-    """Converted grids start detached with lifecycle flags reset."""
+    """#TODO
+    - Purpose: Converted grids start detached with lifecycle flags reset
+    - document inputs `grid`
+    [Previous docstring:
+    Converted grids start detached with lifecycle flags reset.
+    ]
+    """
     grid.do_config_done = True
     grid.prepare_calculation_done = True
 
@@ -75,7 +93,13 @@ def test_conversion_does_not_copy_module_lifecycle(grid: GridDales) -> None:
 
 
 def test_openbc_dataclass_replace_reinitializes_coordinates(grid: GridDales) -> None:
-    """Replacing grid dimensions recalculates spacing and horizontal coordinates."""
+    """#TODO
+    - Purpose: Replacing grid dimensions recalculates spacing and horizontal coordinates
+    - document inputs `grid`
+    [Previous docstring:
+    Replacing grid dimensions recalculates spacing and horizontal coordinates.
+    ]
+    """
     openbc_grid = replace(grid.as_openbc(), itot=2, jtot=2)
 
     assert isinstance(openbc_grid, GridDalesOpenBC)

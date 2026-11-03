@@ -18,7 +18,13 @@ from moda.vars import ua
 
 
 def test_interpolated_profile_roundtrip_skips_incompatible_union_member():
-    """Deserialization selects the interpolated profile variant without invoking the incompatible constructor."""
+    """#TODO
+    - Purpose: Deserialization selects the interpolated profile variant without invoking the incompatible constructor
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Deserialization selects the interpolated profile variant without invoking the incompatible constructor.
+    ]
+    """
     original = TimedAtmosphereProfile(
         time=0.0,
         profile=InterpolatedProfile(variable=ua, z=[0.0, 100.0], points=[2.0, 4.0]),
@@ -47,7 +53,13 @@ def test_interpolated_profile_roundtrip_skips_incompatible_union_member():
     ],
 )
 def test_shaped_profile_roundtrip_preserves_concrete_shape(shape):
-    """Each registered shape roundtrips as its concrete type with unchanged evaluated values."""
+    """#TODO
+    - Purpose: Each registered shape roundtrips as its concrete type with unchanged evaluated values
+    - document inputs `shape`
+    [Previous docstring:
+    Each registered shape roundtrips as its concrete type with unchanged evaluated values.
+    ]
+    """
     original = TimedAtmosphereProfile(
         time=0.0, profile=AtmosphericProfile(variable=ua, shape=shape)
     )
@@ -63,7 +75,13 @@ def test_shaped_profile_roundtrip_preserves_concrete_shape(shape):
 
 
 def test_registered_shape_preserves_nested_time_dependent_scalar():
-    """A time-dependent surface value nested in a shape remains typed and interpolates correctly."""
+    """#TODO
+    - Purpose: A time-dependent surface value nested in a shape remains typed and interpolates correctly
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    A time-dependent surface value nested in a shape remains typed and interpolates correctly.
+    ]
+    """
     original = AtmosphericProfile(
         variable=ua,
         shape=lin(

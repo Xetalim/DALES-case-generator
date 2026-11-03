@@ -30,7 +30,13 @@ from moda.vars import *
 
 
 def SLURB_LCZ_case(machine_conf: dict) -> dales_simulation:
-    """Construct a simulation combining SLURB and LCZ-based LSM configuration."""
+    """#TODO
+    - Purpose: Construct a simulation combining SLURB and LCZ-based LSM configuration
+    - document inputs `machine_conf`; result `sim`
+    [Previous docstring:
+    Construct a simulation combining SLURB and LCZ-based LSM configuration.
+    ]
+    """
     sim = dales_simulation("SLURB_case", machine_conf)
 
     sim.add(DefaultNamelistModule())
@@ -134,7 +140,13 @@ def SLURB_LCZ_case(machine_conf: dict) -> dales_simulation:
 
 
 def assert_slurb_lcz_files_written(machine_conf) -> None:
-    """Test that SLURB_LCZ files are written correctly for SLURB_LCZ_case."""
+    """#TODO
+    - Purpose: Test that SLURB_LCZ files are written correctly for SLURB_LCZ_case
+    - document inputs `machine_conf`
+    [Previous docstring:
+    Test that SLURB_LCZ files are written correctly for SLURB_LCZ_case.
+    ]
+    """
 
     sim = SLURB_LCZ_case(machine_conf("slurb_LCZ"))
     sim.sim_preprocessing_pipeline()

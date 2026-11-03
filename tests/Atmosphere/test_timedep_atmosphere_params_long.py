@@ -15,7 +15,13 @@ from moda.vars import *
 
 
 def timedep_atmosphere_with_params_case_long(machine_conf: dict) -> dales_simulation:
-    """Construct a simulation with time-dependent scalar params inside AtmosphericProfile."""
+    """#TODO
+    - Purpose: Construct a simulation with time-dependent scalar params inside AtmosphericProfile
+    - document inputs `machine_conf`; result `sim`
+    [Previous docstring:
+    Construct a simulation with time-dependent scalar params inside AtmosphericProfile.
+    ]
+    """
     sim = dales_simulation("timedep_atmosphere_params", machine_conf)
 
     sim.add(DefaultNamelistModule())

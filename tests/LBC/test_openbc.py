@@ -26,15 +26,21 @@ from tests.helpers import run_command_with_report
 def _build_nested_sim_with_easyoutput(
     machine_conf: dict, casename: str
 ) -> dales_simulation:
-    """Create a small nested DALES sim with EasyOutput and cross-sections.
+    """#TODO
+    - Purpose: Create a small nested DALES sim with EasyOutput and cross-sections
+    - Key detail: This mirrors the structure of the example in oop_test, but is reduced in
+    [Previous docstring:
+    Create a small nested DALES sim with EasyOutput and cross-sections.
 
-    This mirrors the structure of the example in oop_test, but is reduced in
-    size so it is suitable for use in unit tests. The simulation consists of a
-    coarse "supergrid" with a smaller "subgrid" nested inside via
-    NestingTopology. EasyOutputModule enables both fielddumps and
-    cross-sections so that DALES will write ``fielddump.nc`` and
-    cross-section NetCDF files (e.g. ``crossxz.nc`` or ``crossyz.nc``) after
-    running ``job.001``.
+        This mirrors the structure of the example in oop_test, but is reduced in
+        size so it is suitable for use in unit tests. The simulation consists of a
+        coarse "supergrid" with a smaller "subgrid" nested inside via
+        NestingTopology. EasyOutputModule enables both fielddumps and
+        cross-sections so that DALES will write ``fielddump.nc`` and
+        cross-section NetCDF files (e.g. ``crossxz.nc`` or ``crossyz.nc``) after
+        running ``job.001``.
+
+    ]
     """
 
     sim = dales_simulation(casename, machine_conf)
@@ -163,15 +169,21 @@ def _assert_crosssection_matches_fielddump(
     rtol: float = 1e-6,
     atol: float = 1e-8,
 ) -> None:
-    """Compare a 2D slice between two DALES NetCDF outputs at a grid index.
+    """#TODO
+    - Purpose: Compare a 2D slice between two DALES NetCDF outputs at a grid index
+    - Key detail: Both NetCDF files are expected to contain a variable ``var`` on a grid
+    [Previous docstring:
+    Compare a 2D slice between two DALES NetCDF outputs at a grid index.
 
-    Both NetCDF files are expected to contain a variable ``var`` on a grid
-    with coordinate ``fd_coord_dim`` (e.g. ``xt`` or ``yt``) in the first
-    dataset and ``cs_coord_dim`` in the second. The function selects the
-    coordinate value from the first dataset at ``index`` along
-    ``fd_coord_dim``, locates the nearest matching coordinate in the second
-    dataset along ``cs_coord_dim``, and asserts the resulting 2D slices are
-    numerically equal within the provided tolerances.
+        Both NetCDF files are expected to contain a variable ``var`` on a grid
+        with coordinate ``fd_coord_dim`` (e.g. ``xt`` or ``yt``) in the first
+        dataset and ``cs_coord_dim`` in the second. The function selects the
+        coordinate value from the first dataset at ``index`` along
+        ``fd_coord_dim``, locates the nearest matching coordinate in the second
+        dataset along ``cs_coord_dim``, and asserts the resulting 2D slices are
+        numerically equal within the provided tolerances.
+
+    ]
     """
 
     with (
@@ -211,11 +223,17 @@ def _assert_crosssection_matches_fielddump(
         n_ref = coord_vals_ref.sizes[fd_coord_dim]
 
         def _get_slices(idx_ref: int):
-            """Return aligned slices for a given reference index.
+            """#TODO
+            - Purpose: Return aligned slices for a given reference index
+            - Key detail: Uses the reference dataset coordinate at ``idx_ref`` to find the
+            [Previous docstring:
+            Return aligned slices for a given reference index.
 
-            Uses the reference dataset coordinate at ``idx_ref`` to find the
-            nearest matching coordinate in the other dataset and returns the
-            corresponding 2D slices at ``time_index``.
+                        Uses the reference dataset coordinate at ``idx_ref`` to find the
+                        nearest matching coordinate in the other dataset and returns the
+                        corresponding 2D slices at ``time_index``.
+
+            ]
             """
 
             coord_val = coord_vals_ref.isel({fd_coord_dim: idx_ref}).item()
@@ -297,14 +315,20 @@ def _assert_crosssection_matches_fielddump_scalar_slice_coord(
     rtol: float = 1e-6,
     atol: float = 1e-8,
 ) -> None:
-    """Compare a 2D cross-section slice against a fielddump slice at matching grid index.
+    """#TODO
+    - Purpose: Compare a 2D cross-section slice against a fielddump slice at matching grid index
+    - Key detail: For the no-combine file format where the slice coordinate (e.g. ``xt`` in
+    [Previous docstring:
+    Compare a 2D cross-section slice against a fielddump slice at matching grid index.
 
-    For the no-combine file format where the slice coordinate (e.g. ``xt`` in
-    a ``crossyz`` file) is a scalar coordinate *variable* on the cross-section
-    dataset rather than a dimension of the data variable.  The scalar
-    coordinate value is used to locate the nearest matching index in the
-    fielddump, and the full 2D cross-section array is compared directly
-    (no ``isel`` on the slice coord is needed).
+        For the no-combine file format where the slice coordinate (e.g. ``xt`` in
+        a ``crossyz`` file) is a scalar coordinate *variable* on the cross-section
+        dataset rather than a dimension of the data variable.  The scalar
+        coordinate value is used to locate the nearest matching index in the
+        fielddump, and the full 2D cross-section array is compared directly
+        (no ``isel`` on the slice coord is needed).
+
+    ]
     """
 
     with (
@@ -397,12 +421,18 @@ def core_changer(request):
 def test_crosssection_matches_fielddump_at_grid_index(
     machine_conf, core_changer, simulation_report
 ) -> None:
-    """Ensure cross-section values equal fielddump values at same grid index.
+    """#TODO
+    - Purpose: Ensure cross-section values equal fielddump values at same grid index
+    - Key detail: This is an end-to-end test: it builds a small nested simulation with
+    [Previous docstring:
+    Ensure cross-section values equal fielddump values at same grid index.
 
-    This is an end-to-end test: it builds a small nested simulation with
-    EasyOutputModule, runs ``job.001`` and ``combine.sh``, then compares a
-    cross-section NetCDF file against ``fielddump.nc`` at a coordinate index
-    taken from the cross-section grid.
+        This is an end-to-end test: it builds a small nested simulation with
+        EasyOutputModule, runs ``job.001`` and ``combine.sh``, then compares a
+        cross-section NetCDF file against ``fielddump.nc`` at a coordinate index
+        taken from the cross-section grid.
+
+    ]
     """
     # pytest.skip("")
     conf = machine_conf("openbc_crosssection_fielddump")
@@ -487,15 +517,21 @@ def test_crosssection_matches_fielddump_at_grid_index(
 def test_crosssection_matches_fielddump_at_grid_index_no_combine(
     machine_conf, core_changer, simulation_report
 ) -> None:
-    """Ensure cross-section values equal fielddump values at same grid index.
+    """#TODO
+    - Purpose: Ensure cross-section values equal fielddump values at same grid index
+    - Key detail: Variant without combine.sh: assumes files are in outdir/run_001/ with
+    [Previous docstring:
+    Ensure cross-section values equal fielddump values at same grid index.
 
-    Variant without combine.sh: assumes files are in outdir/run_001/ with
-    naming convention fielddump.001.nc and cross*.crossidx.001.nc etc.
+        Variant without combine.sh: assumes files are in outdir/run_001/ with
+        naming convention fielddump.001.nc and cross*.crossidx.001.nc etc.
 
-    This is an end-to-end test: it builds a small nested simulation with
-    EasyOutputModule, runs ``job.001``, then compares a cross-section NetCDF
-    file against ``fielddump.001.nc`` at a coordinate index taken from the
-    cross-section grid.
+        This is an end-to-end test: it builds a small nested simulation with
+        EasyOutputModule, runs ``job.001``, then compares a cross-section NetCDF
+        file against ``fielddump.001.nc`` at a coordinate index taken from the
+        cross-section grid.
+
+    ]
     """
 
     conf = machine_conf("openbc_crosssection_fielddump_no_combine")

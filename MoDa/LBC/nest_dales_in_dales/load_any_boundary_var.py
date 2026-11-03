@@ -24,24 +24,30 @@ def load_any_boundary_var(
     expand_dims_time0: str | None = None,
     var_postfix: str = "",
 ) -> xr.DataArray:
-    """
-    This function is a bit of a very generalised function to read in DALES staggered grid boundary variables.
-    Should be made more readable or separated into 2 functions later.
+    """#TODO
+    - Purpose: This function is a bit of a very generalised function to read in DALES staggered grid boundary variables
+    - Key detail: Should be made more readable or separated into 2 functions later
+    [Previous docstring:
 
-    :param ds: The input xarray dataset containing variables on the DALES staggered grid.
-    :param var: Which variable to get from the input ds
-    :type var: str
-    :param boundary: Which boundary to process , either north,south,west,east,top
-    :type boundary: str
-    :param grid: Grid object describing the output grid for open boundaries, which is different from the normal DALES grid.
-    :type grid: GridDalesOpenBC
-    :param indices: Indices describing where in the supergrid the edges of the current grid lie.
-    :type indices: nesting_idx
-    :param isel: If True, selects variable var at the correct boundary index in the host grid. If dict, select according to the dict.
-    :type isel: Union[bool, None, dict[str,int]]
-    :param expand_dims: Bool to enable expanding the time dimension with variable expand_dims_time0.
-    :param expand_dims_time0: Variable to expand the time dimension with. Requires expand_dims=True
-    :param var_postfix: Postfix for the var to load; somtimes the input variable has an extra long name.
+        This function is a bit of a very generalised function to read in DALES staggered grid boundary variables.
+        Should be made more readable or separated into 2 functions later.
+
+        :param ds: The input xarray dataset containing variables on the DALES staggered grid.
+        :param var: Which variable to get from the input ds
+        :type var: str
+        :param boundary: Which boundary to process , either north,south,west,east,top
+        :type boundary: str
+        :param grid: Grid object describing the output grid for open boundaries, which is different from the normal DALES grid.
+        :type grid: GridDalesOpenBC
+        :param indices: Indices describing where in the supergrid the edges of the current grid lie.
+        :type indices: nesting_idx
+        :param isel: If True, selects variable var at the correct boundary index in the host grid. If dict, select according to the dict.
+        :type isel: Union[bool, None, dict[str,int]]
+        :param expand_dims: Bool to enable expanding the time dimension with variable expand_dims_time0.
+        :param expand_dims_time0: Variable to expand the time dimension with. Requires expand_dims=True
+        :param var_postfix: Postfix for the var to load; somtimes the input variable has an extra long name.
+
+    ]
     """
     var_dims_dic = {
         "u": {"x": "xm", "y": "yt", "z": "zt"},

@@ -18,7 +18,13 @@ from moda.Surface.LSM.translation_tables.landuse_types import LandUseSet
 
 @pytest.mark.parametrize("include_slurb", [False, True])
 def test_apply_slurb_parameters_lcz_scales_f_bld_with_urban_cover(include_slurb):
-    """LCZ building fraction scales by urban cover while urban roughness is copied unchanged."""
+    """#TODO
+    - Purpose: LCZ building fraction scales by urban cover while urban roughness is copied unchanged
+    - document inputs `include_slurb`
+    [Previous docstring:
+    LCZ building fraction scales by urban cover while urban roughness is copied unchanged.
+    ]
+    """
     grid = GridDales(
         itot=2,
         jtot=2,
@@ -69,7 +75,13 @@ def test_apply_slurb_parameters_lcz_scales_f_bld_with_urban_cover(include_slurb)
 
 
 def test_lcz_without_urban_cover_preserves_unscaled_building_fraction(caplog):
-    """Without an urban-cover array, LCZ building fraction remains unscaled and no modification runs."""
+    """#TODO
+    - Purpose: Without an urban-cover array, LCZ building fraction remains unscaled and no modification runs
+    - document inputs `caplog`
+    [Previous docstring:
+    Without an urban-cover array, LCZ building fraction remains unscaled and no modification runs.
+    ]
+    """
     dataset = xr.Dataset(
         {
             name: (("y", "x"), np.full((2, 2), 0.4))
@@ -97,7 +109,13 @@ def test_lcz_without_urban_cover_preserves_unscaled_building_fraction(caplog):
 
 
 def test_netcdf_morphology_applies_only_supplied_fields():
-    """NetCDF morphology assigns supplied fields without changing unrelated generator values."""
+    """#TODO
+    - Purpose: NetCDF morphology assigns supplied fields without changing unrelated generator values
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    NetCDF morphology assigns supplied fields without changing unrelated generator values.
+    ]
+    """
     dataset = xr.Dataset({"f_bld": (("y", "x"), np.full((2, 2), 0.4))})
     generator = Mock(f_bld=np.zeros((2, 2)), z0_urb=np.full((2, 2), 0.2))
     apply_from_netcdf(dataset, generator)
@@ -133,7 +151,13 @@ def field_generator():
 def test_apply_field_copies_values_and_preserves_storage(
     field_generator, layered, dtype
 ):
-    """Applying layered or scalar fields copies values and reuses correctly typed storage."""
+    """#TODO
+    - Purpose: Applying layered or scalar fields copies values and reuses correctly typed storage
+    - document inputs `field_generator`, `layered`, `dtype`
+    [Previous docstring:
+    Applying layered or scalar fields copies values and reuses correctly typed storage.
+    ]
+    """
     shape = (3, 2, 2) if layered else (2, 2)
     values = np.full(shape, 2, dtype=dtype)
     field_generator.apply_field("test_field", values, dtype=dtype)
@@ -151,14 +175,26 @@ def test_apply_field_copies_values_and_preserves_storage(
 def test_apply_field_rejects_invalid_shapes_without_initializing(
     field_generator, shape
 ):
-    """Incompatible field shapes raise ValueError without registering partial storage."""
+    """#TODO
+    - Purpose: Incompatible field shapes raise ValueError without registering partial storage
+    - document inputs `field_generator`, `shape`
+    [Previous docstring:
+    Incompatible field shapes raise ValueError without registering partial storage.
+    ]
+    """
     with pytest.raises(ValueError, match="Incompatible SLURB field shape"):
         field_generator.apply_field("test_field", np.zeros(shape))
     assert "test_field" not in field_generator.vars
 
 
 def test_apply_field_and_geometric_modification_share_storage(field_generator):
-    """Geometric modifications and later field updates mutate the same registered array."""
+    """#TODO
+    - Purpose: Geometric modifications and later field updates mutate the same registered array
+    - document inputs `field_generator`
+    [Previous docstring:
+    Geometric modifications and later field updates mutate the same registered array.
+    ]
+    """
     field_generator.apply_field("h_bld", np.full((2, 2), 4.0))
     field_generator.apply_modification(
         SlurbModification(mask=AllMask(), varname="h_bld", value=12.0)
@@ -175,7 +211,13 @@ def test_apply_field_and_geometric_modification_share_storage(field_generator):
 def test_apply_field_rejects_incompatible_existing_metadata(
     field_generator, values, dtype
 ):
-    """A field cannot be redefined with a different dtype or layer count, and its values stay intact."""
+    """#TODO
+    - Purpose: A field cannot be redefined with a different dtype or layer count, and its values stay intact
+    - document inputs `field_generator`, `values`, `dtype`
+    [Previous docstring:
+    A field cannot be redefined with a different dtype or layer count, and its values stay intact.
+    ]
+    """
     field_generator.apply_field("h_bld", np.full((2, 2), 4.0))
     with pytest.raises(ValueError, match="Incompatible dtype or layer count"):
         field_generator.apply_field("h_bld", values, dtype=dtype)

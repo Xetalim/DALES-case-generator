@@ -1,4 +1,10 @@
-"""Shared base for modules that derive DALES forcings from an LS2D-like ``les_input``."""
+"""#TODO
+- Purpose: Shared base for modules that derive DALES forcings from an LS2D-like ``les_input``
+- identify public entry points `ExternalForcingModule`, `backrad_sounding`
+[Previous docstring:
+Shared base for modules that derive DALES forcings from an LS2D-like ``les_input``.
+]
+"""
 
 import logging
 from abc import abstractmethod
@@ -93,16 +99,22 @@ LES_INPUT_SERIES: dict[VariableDefinition, str] = {
 
 @dataclass
 class ExternalForcingModule(simulation_module):
-    """Base class for atmosphere forcing from external data (ERA5 via LS2D, Harmonie).
+    """#TODO
+    - Purpose: Base class for atmosphere forcing from external data (ERA5 via LS2D, Harmonie)
+    - Key detail: Subclasses only implement :meth:`load_les_input`, returning an LS2D-like
+    [Previous docstring:
+    Base class for atmosphere forcing from external data (ERA5 via LS2D, Harmonie).
 
-    Subclasses only implement :meth:`load_les_input`, returning an LS2D-like
-    ``xr.Dataset`` with a ``time_sec`` coordinate and fields ``u, v, thl, qt,
-    ug, vg, wls, dt*_advec, ps, ts`` (and optionally ``wth, wq, z0m, z0h``,
-    soil fields and ``p_lay, t_lay, h2o_lay``) on the DALES heights. This base
-    converts it into a :class:`ForcingSet`: initial profiles and nudging for
-    :class:`AtmosphereModule`, time-dependent forcings for the simulation, soil
-    state for the LSM and a background sounding for radiation. User-configured
-    values in other modules take precedence.
+        Subclasses only implement :meth:`load_les_input`, returning an LS2D-like
+        ``xr.Dataset`` with a ``time_sec`` coordinate and fields ``u, v, thl, qt,
+        ug, vg, wls, dt*_advec, ps, ts`` (and optionally ``wth, wq, z0m, z0h``,
+        soil fields and ``p_lay, t_lay, h2o_lay``) on the DALES heights. This base
+        converts it into a :class:`ForcingSet`: initial profiles and nudging for
+        :class:`AtmosphereModule`, time-dependent forcings for the simulation, soil
+        state for the LSM and a background sounding for radiation. User-configured
+        values in other modules take precedence.
+
+    ]
     """
 
     forcing_priority = EXTERNAL_FORCING_PRIORITY
@@ -207,14 +219,26 @@ class ExternalForcingModule(simulation_module):
 
     @property
     def zt(self) -> np.ndarray:
-        """DALES full-level heights, the vertical axis of all provided profiles."""
+        """#TODO
+        - Purpose: DALES full-level heights, the vertical axis of all provided profiles
+        - document result `np.asarray`
+        [Previous docstring:
+        DALES full-level heights, the vertical axis of all provided profiles.
+        ]
+        """
         return np.asarray(self.grid.zt, dtype=float)
 
     @abstractmethod
     def load_les_input(self) -> LESInput:
-        """Return a Dataset satisfying LES_INPUT_SCHEMA on self.grid.zt.
+        """#TODO
+        - Purpose: Return a Dataset satisfying LES_INPUT_SCHEMA on self.grid.zt
+        - Key detail: See Atmosphere.les_input for field names, dimensions and units
+        [Previous docstring:
+        Return a Dataset satisfying LES_INPUT_SCHEMA on self.grid.zt.
 
-        See Atmosphere.les_input for field names, dimensions and units.
+                See Atmosphere.les_input for field names, dimensions and units.
+
+        ]
         """
 
     def prepare_calculation(self) -> None:
@@ -250,7 +274,13 @@ class ExternalForcingModule(simulation_module):
     # ------------------------------------------------------------------
 
     def _les_field(self, les_input: LESInput, name: str) -> xr.DataArray | None:
-        """``les_input[name]`` with dims ``(time[, zt])`` and time in seconds."""
+        """#TODO
+        - Purpose: ``les_input[name]`` with dims ``(time[, zt])`` and time in seconds
+        - document inputs `les_input`, `name`; result `check_time_series`; errors `ValueError`
+        [Previous docstring:
+        ``les_input[name]`` with dims ``(time[, zt])`` and time in seconds.
+        ]
+        """
 
         if les_input is None or name not in les_input:
             return None
@@ -338,7 +368,13 @@ class ExternalForcingModule(simulation_module):
         les_input: LESInput,
         fields: dict[str, xr.DataArray | None],
     ) -> dict[str, xr.DataArray]:
-        """Nudging targets and timescales, written as ``(time, zh)`` fields to ``init.nc``."""
+        """#TODO
+        - Purpose: Nudging targets and timescales, written as ``(time, zh)`` fields to ``init.nc``
+        - document inputs `les_input`, `fields`; result `nudging`, `source`, `xr.full_like`; errors `ValueError`
+        [Previous docstring:
+        Nudging targets and timescales, written as ``(time, zh)`` fields to ``init.nc``.
+        ]
+        """
 
         if les_input is None:
             raise ValueError(
@@ -449,7 +485,13 @@ class ExternalForcingModule(simulation_module):
         return nudging
 
     def _surface_state(self, les_input: LESInput) -> dict[str, xr.DataArray]:
-        """Initial soil state (on ``zs``), soil type and time-mean roughness lengths."""
+        """#TODO
+        - Purpose: Initial soil state (on ``zs``), soil type and time-mean roughness lengths
+        - document inputs `les_input`; result `state`, `da.isel`
+        [Previous docstring:
+        Initial soil state (on ``zs``), soil type and time-mean roughness lengths.
+        ]
+        """
         state: dict[str, xr.DataArray] = {}
 
         def at_start(name: str) -> xr.DataArray:
@@ -496,10 +538,16 @@ class ExternalForcingModule(simulation_module):
         prof_ug: xr.DataArray | None,
         prof_vg: xr.DataArray | None,
     ) -> tuple[xr.DataArray | None, xr.DataArray | None]:
-        """Blend initial wind toward geostrophic wind in the upper sponge layer.
+        """#TODO
+        - Purpose: Blend initial wind toward geostrophic wind in the upper sponge layer
+        - Key detail: The sponge layer is the thicker of the top 15 levels and the top
+        [Previous docstring:
+        Blend initial wind toward geostrophic wind in the upper sponge layer.
 
-        The sponge layer is the thicker of the top 15 levels and the top
-        quarter of the domain.
+                The sponge layer is the thicker of the top 15 levels and the top
+                quarter of the domain.
+
+        ]
         """
 
         if not self.smooth_initial_uv_to_geostrophic:
@@ -542,7 +590,13 @@ class ExternalForcingModule(simulation_module):
 
 
 def backrad_sounding(les_input: LESInput) -> xr.Dataset | None:
-    """Time-mean radiation sounding (``T``, ``q`` on pressure ``lev``) from ``les_input``."""
+    """#TODO
+    - Purpose: Time-mean radiation sounding (``T``, ``q`` on pressure ``lev``) from ``les_input``
+    - document inputs `les_input`; result `xr.Dataset`
+    [Previous docstring:
+    Time-mean radiation sounding (``T``, ``q`` on pressure ``lev``) from ``les_input``.
+    ]
+    """
     if les_input is None or not all(
         name in les_input for name in ("p_lay", "t_lay", "h2o_lay")
     ):

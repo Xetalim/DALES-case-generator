@@ -158,7 +158,13 @@ def apply_urban_natural_lcz_overrides(
     urban_natural_lcz_to_10: bool = False,
     urban_natural_lcz_to_natural_lsm: bool = False,
 ) -> tuple[xr.DataArray, xr.DataArray]:
-    """Apply optional overrides for urban pixels with natural LCZ classes (11-17)."""
+    """#TODO
+    - Purpose: Apply optional overrides for urban pixels with natural LCZ classes (11-17)
+    - document inputs `lcz_da`, `ifs_da`, `urban_natural_lcz_to_10`, `urban_natural_lcz_to_natural_lsm`; result
+    [Previous docstring:
+    Apply optional overrides for urban pixels with natural LCZ classes (11-17).
+    ]
+    """
     lcz_values = np.asarray(lcz_da.values, dtype=float).copy()
     ifs_values = np.asarray(ifs_da.values, dtype=float).copy()
 
@@ -220,8 +226,14 @@ def map_lcz_raster(
 
 
 def map_esa_to_ifs(esa_da: xr.DataArray) -> xr.DataArray:
-    """
-    Map ESA WorldCover raster to IFS land-cover codes.
+    """#TODO
+    - Purpose: Map ESA WorldCover raster to IFS land-cover codes
+    - document inputs `esa_da`; result `xr.DataArray`
+    [Previous docstring:
+
+        Map ESA WorldCover raster to IFS land-cover codes.
+
+    ]
     """
     ifs = np.full_like(esa_da.values, np.nan, dtype=float)
 
@@ -239,9 +251,15 @@ def map_esa_to_ifs(esa_da: xr.DataArray) -> xr.DataArray:
 def map_lcz_to_fields(
     lcz_da: xr.DataArray, ifs_da: xr.DataArray, lcz_dict: dict[int, LCZ]
 ) -> dict[str, xr.DataArray]:
-    """
-    Create LCZ-derived fields as xarray DataArrays.
-    Values are mapped from LCZ wherever LCZ is valid.
+    """#TODO
+    - Purpose: Create LCZ-derived fields as xarray DataArrays
+    - Key detail: Values are mapped from LCZ wherever LCZ is valid
+    [Previous docstring:
+
+        Create LCZ-derived fields as xarray DataArrays.
+        Values are mapped from LCZ wherever LCZ is valid.
+
+    ]
     """
     out = {}
 
@@ -266,11 +284,17 @@ def map_lcz_to_fields(
 
 
 def map_soil_type(esa_da: xr.DataArray) -> xr.DataArray:
-    """
-    Create soil type map:
-    - built-up -> derived from LCZ
-    - others -> from IFS land-cover
-    - water -> NaN
+    """#TODO
+    - Purpose: Create soil type map:
+    - document inputs `esa_da`; result `xr.DataArray`
+    [Previous docstring:
+
+        Create soil type map:
+        - built-up -> derived from LCZ
+        - others -> from IFS land-cover
+        - water -> NaN
+
+    ]
     """
     soil = np.full_like(esa_da.values, np.nan, dtype=float)
 

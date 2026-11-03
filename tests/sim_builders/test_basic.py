@@ -14,7 +14,13 @@ from moda.vars import *
 
 
 def _build_basic_sim(machine_conf: dict) -> dales_simulation:
-    """Construct a minimal but non-trivial simulation using a few modules."""
+    """#TODO
+    - Purpose: Construct a minimal but non-trivial simulation using a few modules
+    - document inputs `machine_conf`; result `sim`
+    [Previous docstring:
+    Construct a minimal but non-trivial simulation using a few modules.
+    ]
+    """
     sim = dales_simulation("basic", machine_conf)
 
     sim.add(DefaultNamelistModule())

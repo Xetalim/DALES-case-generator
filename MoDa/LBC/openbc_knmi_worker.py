@@ -1,4 +1,10 @@
-"""KNMI-backed open-boundary module."""
+"""#TODO
+- Purpose: KNMI-backed open-boundary module
+- identify public entry points `Nest_in_KNMI`
+[Previous docstring:
+KNMI-backed open-boundary module.
+]
+"""
 
 import logging
 from dataclasses import dataclass, field
@@ -26,7 +32,13 @@ logger = logging.getLogger(__name__)
 
 @dataclass(kw_only=True)
 class _KNMIOpenBCOptions:
-    """Options for nesting DALES inside KNMI HARMONIE output."""
+    """#TODO
+    - Purpose: Options for nesting DALES inside KNMI HARMONIE output
+    - document fields `ml_glob`, `sfc_glob`, `w_from_continuity`, `use_grib`, `noise_std`
+    [Previous docstring:
+    Options for nesting DALES inside KNMI HARMONIE output.
+    ]
+    """
 
     ml_glob: str | None = field(
         default=None, repr=True, metadata={"serialize": True}, init=True

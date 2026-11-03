@@ -46,7 +46,13 @@ class RequiredModule(simulation_module):
 
 @pytest.mark.parametrize("factory", [DefaultNamelistModule, lambda: RequiredModule(3)])
 def test_module_allows_deferred_construction(factory):
-    """Modules can be configured detached, then access simulation state after attachment."""
+    """#TODO
+    - Purpose: Modules can be configured detached, then access simulation state after attachment
+    - document inputs `factory`
+    [Previous docstring:
+    Modules can be configured detached, then access simulation state after attachment.
+    ]
+    """
     module = factory()
     module.check_settings()
     with pytest.raises(RuntimeError, match="detached"):
@@ -60,7 +66,13 @@ def test_module_allows_deferred_construction(factory):
 
 
 def test_attachment_is_idempotent_and_rejects_reassignment():
-    """Repeated attachment to one simulation is idempotent and rebinding to another is rejected."""
+    """#TODO
+    - Purpose: Repeated attachment to one simulation is idempotent and rebinding to another is rejected
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Repeated attachment to one simulation is idempotent and rebinding to another is rejected.
+    ]
+    """
     sim = dales_simulation("test", {})
     module = RequiredModule(3)
     module._attach_to_sim(sim)
@@ -81,7 +93,13 @@ def test_attachment_is_idempotent_and_rejects_reassignment():
 
 @pytest.mark.parametrize("invalid", [None, object(), "test"])
 def test_attachment_requires_simulation(invalid):
-    """Attaching to a non-simulation object raises TypeError and leaves the module detached."""
+    """#TODO
+    - Purpose: Attaching to a non-simulation object raises TypeError and leaves the module detached
+    - document inputs `invalid`
+    [Previous docstring:
+    Attaching to a non-simulation object raises TypeError and leaves the module detached.
+    ]
+    """
     module = RequiredModule(3)
     with pytest.raises(TypeError, match="dales_simulation"):
         module._attach_to_sim(invalid)
@@ -90,7 +108,13 @@ def test_attachment_requires_simulation(invalid):
 
 
 def test_detached_methods_are_not_wrapped():
-    """Detached methods remain callable where independent, without simulation wrappers or state."""
+    """#TODO
+    - Purpose: Detached methods remain callable where independent, without simulation wrappers or state
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Detached methods remain callable where independent, without simulation wrappers or state.
+    ]
+    """
     module = RequiredModule(3)
     assert module.config_value() == 3
     module.do_config()
@@ -103,7 +127,13 @@ def test_detached_methods_are_not_wrapped():
 
 
 def test_binding_is_private_non_constructor_state():
-    """Simulation binding is private runtime state excluded from constructors and representations."""
+    """#TODO
+    - Purpose: Simulation binding is private runtime state excluded from constructors and representations
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Simulation binding is private runtime state excluded from constructors and representations.
+    ]
+    """
     for module_type in (DefaultNamelistModule, RequiredModule):
         definitions = {item.name: item for item in fields(module_type)}
         assert "sim" not in definitions
@@ -121,7 +151,13 @@ def test_binding_is_private_non_constructor_state():
 
 
 def test_atmosphere_configuration_is_detached_until_grid_access():
-    """Atmosphere profiles can be configured detached and provide forcings after grid attachment."""
+    """#TODO
+    - Purpose: Atmosphere profiles can be configured detached and provide forcings after grid attachment
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Atmosphere profiles can be configured detached and provide forcings after grid attachment.
+    ]
+    """
     module = AtmosphereModule()
     module.add(AtmosphericProfile(variable=ua, shape=lin(surf_val=2.0, ddz=0.0)))
     assert len(module.profiles) == 1
@@ -136,7 +172,13 @@ def test_atmosphere_configuration_is_detached_until_grid_access():
 
 
 def test_surface_attachment_sets_simulation_flag():
-    """Adding a surface module sets the simulation flag and attaches the simulation reference."""
+    """#TODO
+    - Purpose: Adding a surface module sets the simulation flag and attaches the simulation reference
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Adding a surface module sets the simulation flag and attaches the simulation reference.
+    ]
+    """
     module = ConstantFluxesModule()
     sim = dales_simulation("surface", {})
     assert not sim.has_surface_module

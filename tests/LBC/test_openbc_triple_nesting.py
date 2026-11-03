@@ -310,11 +310,17 @@ def _build_inner_nested_sim(
 
 
 def openbc_triple_nesting_case(machine_conf: dict) -> dales_simulation:
-    """Create DALES-in-DALES-in-DALES setup using two sequential Nest_in_Dales stages.
+    """#TODO
+    - Purpose: Create DALES-in-DALES-in-DALES setup using two sequential Nest_in_Dales stages
+    - Key detail: The first two levels are preprocessed and run here so level 3 can generate
+    [Previous docstring:
+    Create DALES-in-DALES-in-DALES setup using two sequential Nest_in_Dales stages.
 
-    The first two levels are preprocessed and run here so level 3 can generate
-    open boundaries from level 2. The returned simulation is the level-3 run,
-    executed by test_simulation_runs via generic test runner.
+        The first two levels are preprocessed and run here so level 3 can generate
+        open boundaries from level 2. The returned simulation is the level-3 run,
+        executed by test_simulation_runs via generic test runner.
+
+    ]
     """
 
     # machine_conf.setdefault("job_conf", {})["numcores"] = 1
@@ -353,11 +359,17 @@ def openbc_triple_nesting_case(machine_conf: dict) -> dales_simulation:
 
 
 def openbc_triple_nesting_case_noparallel(machine_conf: dict) -> dales_simulation:
-    """Create DALES-in-DALES-in-DALES setup using two sequential Nest_in_Dales stages.
+    """#TODO
+    - Purpose: Create DALES-in-DALES-in-DALES setup using two sequential Nest_in_Dales stages
+    - Key detail: The first two levels are preprocessed and run here so level 3 can generate
+    [Previous docstring:
+    Create DALES-in-DALES-in-DALES setup using two sequential Nest_in_Dales stages.
 
-    The first two levels are preprocessed and run here so level 3 can generate
-    open boundaries from level 2. The returned simulation is the level-3 run,
-    executed by test_simulation_runs via generic test runner.
+        The first two levels are preprocessed and run here so level 3 can generate
+        open boundaries from level 2. The returned simulation is the level-3 run,
+        executed by test_simulation_runs via generic test runner.
+
+    ]
     """
 
     # machine_conf.setdefault("job_conf", {})["numcores"] = 1
@@ -651,10 +663,16 @@ def _vertical_cross_nearest_match(
 
 
 def _lowest_crossxy_match(run_dir: Path) -> Path | None:
-    """Pick the crossxy file with the lowest vertical coordinate.
+    """#TODO
+    - Purpose: Pick the crossxy file with the lowest vertical coordinate
+    - Key detail: This avoids accidentally plotting a higher slice when multiple XY
+    [Previous docstring:
+    Pick the crossxy file with the lowest vertical coordinate.
 
-    This avoids accidentally plotting a higher slice when multiple XY
-    cross-sections are present.
+        This avoids accidentally plotting a higher slice when multiple XY
+        cross-sections are present.
+
+    ]
     """
     best_path = None
     best_level = None
@@ -679,7 +697,13 @@ def _lowest_crossxy_match(run_dir: Path) -> Path | None:
 
 
 def _resolve_shared_plot_time(level_dirs: dict[str, Path]):
-    """Resolve one shared plotting time across L1/L2/L3 cross sections."""
+    """#TODO
+    - Purpose: Resolve one shared plotting time across L1/L2/L3 cross sections
+    - document inputs `level_dirs`; result `min`
+    [Previous docstring:
+    Resolve one shared plotting time across L1/L2/L3 cross sections.
+    ]
+    """
     patterns = ("crossyz.*.*.nc", "crossxz.*.*.nc", "crossxy.*.*.nc")
     per_level_limits_dt = []
     per_level_limits_num: list[float] = []
@@ -741,7 +765,13 @@ def _resolve_shared_plot_time(level_dirs: dict[str, Path]):
 
 
 def _select_time_by_coord(da: xr.DataArray, target_time):
-    """Select by time coordinate (never by integer index)."""
+    """#TODO
+    - Purpose: Select by time coordinate (never by integer index)
+    - document inputs `da`, `target_time`; result `out`, `da`
+    [Previous docstring:
+    Select by time coordinate (never by integer index).
+    ]
+    """
     if target_time is None or "time" not in da.dims:
         return da
 
@@ -778,9 +808,15 @@ def _format_plot_time(target_time) -> str:
 
 
 def _select_first_model_level(da: xr.DataArray) -> xr.DataArray:
-    """Select the lowest vertical model level by coordinate value.
+    """#TODO
+    - Purpose: Select the lowest vertical model level by coordinate value
+    - Key detail: This avoids relying on array order, which can differ between files
+    [Previous docstring:
+    Select the lowest vertical model level by coordinate value.
 
-    This avoids relying on array order, which can differ between files.
+        This avoids relying on array order, which can differ between files.
+
+    ]
     """
     zdim = next((d for d in da.dims if d in ("zt", "zm")), None)
     if zdim is None or zdim not in da.coords:
@@ -992,9 +1028,15 @@ def _mask_for_refinement(
     level_tag: str,
     level_specs: dict[str, dict],
 ) -> np.ndarray:
-    """Mask coarse values where finer grid values should be shown.
+    """#TODO
+    - Purpose: Mask coarse values where finer grid values should be shown
+    - Key detail: L1 is masked inside L2, L2 is masked inside L3, L3 remains unmasked
+    [Previous docstring:
+    Mask coarse values where finer grid values should be shown.
 
-    L1 is masked inside L2, L2 is masked inside L3, L3 remains unmasked.
+        L1 is masked inside L2, L2 is masked inside L3, L3 remains unmasked.
+
+    ]
     """
     out = np.array(arr, copy=True)
 
@@ -1207,7 +1249,13 @@ def _plot_refinement_value_overlays(
 
 
 def assert_openbc_triple_nesting_scaled64_plots(output_path: Path) -> None:
-    """Generate diagnostic nesting/cross-section plots for the scaled-64 triple test."""
+    """#TODO
+    - Purpose: Generate diagnostic nesting/cross-section plots for the scaled-64 triple test
+    - document inputs `output_path`; errors `AssertionError`
+    [Previous docstring:
+    Generate diagnostic nesting/cross-section plots for the scaled-64 triple test.
+    ]
+    """
 
     case_root = output_path.parent
     level_dirs = {
@@ -1247,7 +1295,13 @@ def assert_openbc_triple_nesting_scaled64_plots(output_path: Path) -> None:
 
 
 def openbc_triple_nesting_scaled64_case(machine_conf: dict) -> dales_simulation:
-    """Triple DALES nesting with fixed 64x64 and xsize/ysize reduced by factor 4 per level."""
+    """#TODO
+    - Purpose: Triple DALES nesting with fixed 64x64 and xsize/ysize reduced by factor 4 per level
+    - document inputs `machine_conf`; result `_build_inner_nested_sim_scaled64`
+    [Previous docstring:
+    Triple DALES nesting with fixed 64x64 and xsize/ysize reduced by factor 4 per level.
+    ]
+    """
 
     # machine_conf.setdefault("job_conf", {})["numcores"] = 1
 

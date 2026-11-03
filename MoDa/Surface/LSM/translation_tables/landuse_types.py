@@ -1,4 +1,10 @@
-"""Named land-use catalogues with immutable metadata definitions."""
+"""#TODO
+- Purpose: Named land-use catalogues with immutable metadata definitions
+- identify public entry points `LandUseSet`, `get_land_use_definitions`
+[Previous docstring:
+Named land-use catalogues with immutable metadata definitions.
+]
+"""
 
 import dataclasses
 from enum import StrEnum
@@ -17,7 +23,13 @@ __all__ = [
 
 
 class LandUseSet(StrEnum):
-    """Available land-use classification schemes."""
+    """#TODO
+    - Purpose: Available land-use classification schemes
+    - document base contract `StrEnum`
+    [Previous docstring:
+    Available land-use classification schemes.
+    ]
+    """
 
     BASIC = "basic"
     BUILD = "build"
@@ -309,10 +321,16 @@ _LAND_USE_SETS: dict[LandUseSet, dict[LandUseName, LandUseDefinition]] = {
 def get_land_use_definitions(
     choice: LandUseSet | str,
 ) -> dict[LandUseName, LandUseDefinition]:
-    """Return a fresh catalogue dictionary containing shared frozen definitions.
+    """#TODO
+    - Purpose: Return a fresh catalogue dictionary containing shared frozen definitions
+    - Key detail: Basic, build and crop definitions have no IFS ids. Callers needing IFS
+    [Previous docstring:
+    Return a fresh catalogue dictionary containing shared frozen definitions.
 
-    Basic, build and crop definitions have no IFS ids. Callers needing IFS
-    properties must supply a mapping rather than use source ids as IFS ids.
+        Basic, build and crop definitions have no IFS ids. Callers needing IFS
+        properties must supply a mapping rather than use source ids as IFS ids.
+
+    ]
     """
     try:
         selected = LandUseSet(choice)

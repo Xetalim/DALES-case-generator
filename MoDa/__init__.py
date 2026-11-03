@@ -1,9 +1,15 @@
-"""Core simulation API and domain namespaces.
+"""#TODO
+- Purpose: Core simulation API and domain namespaces
+- Key detail: Use ``import moda`` for core modules and ``moda.Surface``,
+[Previous docstring:
+Core simulation API and domain namespaces.
 
 Use ``import moda`` for core modules and ``moda.Surface``,
 ``moda.Atmosphere``, or the other domain namespaces for specialist tools.
 Historical top-level class attributes remain available for compatibility;
 ``__all__`` advertises the core API and domain namespaces.
+
+]
 """
 
 from . import IBM, LBC, Atmosphere, Configuration, Emission, Radiation, Surface, vars

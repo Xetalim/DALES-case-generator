@@ -20,7 +20,13 @@ def profile(
     name: str | None = None,
     attrs: dict[str, str] | None = None,
 ) -> xr.DataArray:
-    """Profile on the ``zt`` dimension."""
+    """#TODO
+    - Purpose: Profile on the ``zt`` dimension
+    - document inputs `values`, `z`, `name`, `attrs`; result `xr.DataArray`
+    [Previous docstring:
+    Profile on the ``zt`` dimension.
+    ]
+    """
     if isinstance(values, float):
         values = np.ones_like(z, dtype=float) * values
     z_arr = np.asarray(z, dtype=float)
@@ -31,7 +37,13 @@ def profile(
 
 
 def check_time_series(series: xr.DataArray) -> xr.DataArray:
-    """Sort a series by time and reject empty or duplicate time axes."""
+    """#TODO
+    - Purpose: Sort a series by time and reject empty or duplicate time axes
+    - document inputs `series`; result `series`; errors `ValueError`
+    [Previous docstring:
+    Sort a series by time and reject empty or duplicate time axes.
+    ]
+    """
     if TIME_DIM not in series.dims or series.sizes[TIME_DIM] == 0:
         raise ValueError(
             f"Time series '{series.name}' needs a non-empty '{TIME_DIM}' dimension"
@@ -47,7 +59,13 @@ def check_time_series(series: xr.DataArray) -> xr.DataArray:
 def stack_in_time(
     times: Iterable[float], profiles: Iterable[xr.DataArray]
 ) -> xr.DataArray:
-    """Combine profiles (or scalars) at the given times into one series."""
+    """#TODO
+    - Purpose: Combine profiles (or scalars) at the given times into one series
+    - document inputs `times`, `profiles`; result `check_time_series`
+    [Previous docstring:
+    Combine profiles (or scalars) at the given times into one series.
+    ]
+    """
     times_arr = np.asarray(list(times), dtype=float)
     stacked = xr.concat(list(profiles), dim=TIME_DIM).assign_coords(
         {TIME_DIM: times_arr}
@@ -56,7 +74,13 @@ def stack_in_time(
 
 
 def resample_time(series: xr.DataArray, times: Iterable[float]) -> xr.DataArray:
-    """Linearly interpolate ``series`` onto ``times``; values outside its range are held constant."""
+    """#TODO
+    - Purpose: Linearly interpolate ``series`` onto ``times``; values outside its range are held constant
+    - document inputs `series`, `times`; result `resampled.assign_coords({TIME_DIM: target}).assign_attrs`
+    [Previous docstring:
+    Linearly interpolate ``series`` onto ``times``; values outside its range are held constant.
+    ]
+    """
     target = np.asarray(list(times), dtype=float)
     source = series[TIME_DIM].values
     if source.size == 1:
@@ -75,9 +99,15 @@ def resolve_time_axis(
     explicit: Iterable[float] | None = None,
     runtime: float | None = None,
 ) -> np.ndarray:
-    """Common time axis: ``explicit`` if given, else the union of all series times.
+    """#TODO
+    - Purpose: Common time axis: ``explicit`` if given, else the union of all series times
+    - Key detail: Time 0 and ``runtime`` are always included, including inside the source range
+    [Previous docstring:
+    Common time axis: ``explicit`` if given, else the union of all series times.
 
-    Time 0 and ``runtime`` are always included, including inside the source range.
+        Time 0 and ``runtime`` are always included, including inside the source range.
+
+    ]
     """
 
     explicit_list = [float(t) for t in explicit] if explicit is not None else []
@@ -94,10 +124,16 @@ def resolve_time_axis(
 @register_module
 @dataclass
 class TimeDependentScalar:
-    """Time-dependent scalar value defined on explicit timesteps.
+    """#TODO
+    - Purpose: Time-dependent scalar value defined on explicit timesteps
+    - Key detail: Different instances may use different (numbers of) time points; they are
+    [Previous docstring:
+    Time-dependent scalar value defined on explicit timesteps.
 
-    Different instances may use different (numbers of) time points; they are
-    interpolated onto a common time axis when the forcings are written.
+        Different instances may use different (numbers of) time points; they are
+        interpolated onto a common time axis when the forcings are written.
+
+    ]
     """
 
     times: list[float] = field(

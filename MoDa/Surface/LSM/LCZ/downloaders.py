@@ -220,23 +220,29 @@ def get_esa(grid: GridDales, out_file: str | Path) -> None:
 def query_zip_virtual_mosaic(
     zip_file_path: str, grid: GridDales, pad: int = 0
 ) -> np.ndarray:
-    """
-    Query a virtual mosaic of all TIFFs in a ZIP given a grid, returns data for the requested window.
-    Reads only the overlapping pixels (lazy, efficient).
+    """#TODO
+    - Purpose: Query a virtual mosaic of all TIFFs in a ZIP given a grid, returns data for the requested window
+    - Key detail: Reads only the overlapping pixels (lazy, efficient)
+    [Previous docstring:
 
-    Parameters
-    ----------
-    zip_file_path : str
-        Path to the ZIP file containing TIFFs.
-    grid : object
-        Object with attributes xt, yt, proj4 (grid coordinates & CRS).
-    pad : int
-        Number of extra pixels to pad around the window.
+        Query a virtual mosaic of all TIFFs in a ZIP given a grid, returns data for the requested window.
+        Reads only the overlapping pixels (lazy, efficient).
 
-    Returns
-    -------
-    data : np.ndarray
-        Array of shape (num_bands, height, width) covering the grid window.
+        Parameters
+        ----------
+        zip_file_path : str
+            Path to the ZIP file containing TIFFs.
+        grid : object
+            Object with attributes xt, yt, proj4 (grid coordinates & CRS).
+        pad : int
+            Number of extra pixels to pad around the window.
+
+        Returns
+        -------
+        data : np.ndarray
+            Array of shape (num_bands, height, width) covering the grid window.
+
+    ]
     """
     # List TIFFs inside ZIP
     # https://zenodo.org/records/11517903

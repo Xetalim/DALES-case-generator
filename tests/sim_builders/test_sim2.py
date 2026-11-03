@@ -22,7 +22,13 @@ from moda.vars import *
 
 
 def sim_2_case(machine_conf: dict) -> dales_simulation:
-    """Construct a simulation from a YAML string, for testing deserialization."""
+    """#TODO
+    - Purpose: Construct a simulation from a YAML string, for testing deserialization
+    - document inputs `machine_conf`; result `sim`
+    [Previous docstring:
+    Construct a simulation from a YAML string, for testing deserialization.
+    ]
+    """
     sim = dales_simulation("complicated", machine_conf)
 
     sim.add(DefaultNamelistModule())

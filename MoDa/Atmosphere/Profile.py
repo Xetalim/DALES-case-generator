@@ -19,8 +19,14 @@ from moda.vars import ProfileVariable, VariableDefinition, get_all_vars
 @register_module
 @dataclass
 class TimedAtmosphereProfile:
-    """Profile assignment at a specific simulation time (seconds).
-    The profile may not contain time-dependent values."""
+    """#TODO
+    - Purpose: Profile assignment at a specific simulation time (seconds)
+    - Key detail: The profile may not contain time-dependent values
+    [Previous docstring:
+    Profile assignment at a specific simulation time (seconds).
+        The profile may not contain time-dependent values.
+    ]
+    """
 
     time: float
     profile: AtmosphericProfile | InterpolatedProfile
@@ -42,7 +48,13 @@ class TimedAtmosphereProfile:
 
 @dataclass
 class Profile:
-    """Base class for atmospheric profiles."""
+    """#TODO
+    - Purpose: Base class for atmospheric profiles
+    - document fields `variable`
+    [Previous docstring:
+    Base class for atmospheric profiles.
+    ]
+    """
 
     variable: ProfileVariable
     """Variable definition (see moda.Atmosphere.vars)."""
@@ -83,13 +95,19 @@ def _union_of_times(values: Iterable[float | TimeDependentScalar]) -> list[float
 @register_module
 @dataclass
 class AtmosphericProfile(Profile):
-    """Single atmospheric profile configuration.
-    Provide a variable name (VariableDefinition) and a shape function (ShapeFunction) to define the atmospheric profile.
-    Parameters for the shape function may be ``TimeDependentScalar`` objects.
+    """#TODO
+    - Purpose: Single atmospheric profile configuration
+    - Key detail: Provide a variable name (VariableDefinition) and a shape function (ShapeFunction) to define the...
+    [Previous docstring:
+    Single atmospheric profile configuration.
+        Provide a variable name (VariableDefinition) and a shape function (ShapeFunction) to define the atmospheric profile.
+        Parameters for the shape function may be ``TimeDependentScalar`` objects.
 
-    Parameters may be ``TimeDependentScalar`` objects, each with its own time
-    points; the profile is then evaluated on the union of those times, with
-    every parameter linearly interpolated in time.
+        Parameters may be ``TimeDependentScalar`` objects, each with its own time
+        points; the profile is then evaluated on the union of those times, with
+        every parameter linearly interpolated in time.
+
+    ]
     """
 
     shape: ShapeSpec
@@ -125,7 +143,13 @@ class AtmosphericProfile(Profile):
         return _union_of_times(self.shape.__dict__.values())
 
     def profile_at(self, time_value: float = 0.0) -> "TimedAtmosphereProfile":
-        """Return the profile at a specific time as a TimedAtmosphereProfile."""
+        """#TODO
+        - Purpose: Return the profile at a specific time as a TimedAtmosphereProfile
+        - document inputs `time_value`; result `TimedAtmosphereProfile`
+        [Previous docstring:
+        Return the profile at a specific time as a TimedAtmosphereProfile.
+        ]
+        """
         prof = AtmosphericProfile(
             variable=self.variable, shape=self.shape.at_time(time_value)
         )
@@ -141,8 +165,14 @@ def _value_at(value: float | TimeDependentScalar, time_value: float) -> float:
 @register_module
 @dataclass
 class InterpolatedProfile(Profile):
-    """Profile interpolated between points; points --but not z-- may be ``TimeDependentScalar``.
-    Values are interpolated to the used DALES grid automatically."""
+    """#TODO
+    - Purpose: Profile interpolated between points; points --but not z-- may be ``TimeDependentScalar``
+    - Key detail: Values are interpolated to the used DALES grid automatically
+    [Previous docstring:
+    Profile interpolated between points; points --but not z-- may be ``TimeDependentScalar``.
+        Values are interpolated to the used DALES grid automatically.
+    ]
+    """
 
     z: list[float]
     """list of z coordinates for interpolation"""
@@ -208,7 +238,13 @@ def _require_time_dependent(var_definition: VariableDefinition) -> None:
 def profiles_to_forcings(
     z: np.ndarray | list[float], profiles: list[TimedAtmosphereProfile]
 ) -> ForcingSet:
-    """Evaluate the user-configured profiles on the grid."""
+    """#TODO
+    - Purpose: Evaluate the user-configured profiles on the grid
+    - document inputs `z`, `profiles`; result `forcings`; errors `ValueError`
+    [Previous docstring:
+    Evaluate the user-configured profiles on the grid.
+    ]
+    """
 
     z = np.asarray(z, dtype=float)
     forcings = ForcingSet()

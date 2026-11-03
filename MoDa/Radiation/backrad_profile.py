@@ -1,4 +1,10 @@
-"""Backrad profile helpers for DALES radiation schemes."""
+"""#TODO
+- Purpose: Backrad profile helpers for DALES radiation schemes
+- identify public entry points `BackradPressureProfile`, `BackradInterpolatedProfile`, `profile_from_path`
+[Previous docstring:
+Backrad profile helpers for DALES radiation schemes.
+]
+"""
 
 from __future__ import annotations
 
@@ -37,10 +43,16 @@ class _RadiationModuleLike(Protocol):
 
 @dataclass
 class BackradPressureProfile:
-    """Pressure-coordinate background sounding for radiation input.
+    """#TODO
+    - Purpose: Pressure-coordinate background sounding for radiation input
+    - Key detail: Pressure is provided in Pascal and should be ordered from surface to top
+    [Previous docstring:
+    Pressure-coordinate background sounding for radiation input.
 
-    Pressure is provided in Pascal and should be ordered from surface to top
-    (high to low pressure).
+        Pressure is provided in Pascal and should be ordered from surface to top
+        (high to low pressure).
+
+    ]
     """
 
     pressure_pa: list[float]
@@ -133,7 +145,13 @@ class BackradPressureProfile:
 
     @classmethod
     def from_dataset(cls, ds: xr.Dataset) -> BackradPressureProfile:
-        """Profile from ``T``, ``q`` (and optional ``o3``) on pressure coordinate ``lev``."""
+        """#TODO
+        - Purpose: Profile from ``T``, ``q`` (and optional ``o3``) on pressure coordinate ``lev``
+        - document inputs `ds`; result `profile.normalized`
+        [Previous docstring:
+        Profile from ``T``, ``q`` (and optional ``o3``) on pressure coordinate ``lev``.
+        ]
+        """
         profile = cls(
             pressure_pa=np.asarray(ds["lev"].values, dtype=float).tolist(),
             temperature_k=np.asarray(ds["T"].values, dtype=float).tolist(),
@@ -186,11 +204,17 @@ class BackradPressureProfile:
 
 @dataclass
 class BackradInterpolatedProfile:
-    """Interpolated-profile style builder for backrad pressure profiles.
+    """#TODO
+    - Purpose: Interpolated-profile style builder for backrad pressure profiles
+    - Key detail: Provide anchor points on pressure levels and interpolate onto a target
+    [Previous docstring:
+    Interpolated-profile style builder for backrad pressure profiles.
 
-    Provide anchor points on pressure levels and interpolate onto a target
-    pressure grid. If ``target_pressure_pa`` is omitted, the anchor pressure
-    levels are used as output levels.
+        Provide anchor points on pressure levels and interpolate onto a target
+        pressure grid. If ``target_pressure_pa`` is omitted, the anchor pressure
+        levels are used as output levels.
+
+    ]
     """
 
     pressure_pa: list[float]
@@ -271,7 +295,13 @@ def profile_from_path(path: pathlib.Path) -> BackradPressureProfile:
 
 
 def default_profile() -> BackradPressureProfile:
-    """Return a default profile."""
+    """#TODO
+    - Purpose: Return a default profile
+    - document result `BackradPressureProfile`
+    [Previous docstring:
+    Return a default profile.
+    ]
+    """
 
     pressure = [100000.0, 92500.0, 85000.0, 70000.0, 50000.0, 30000.0, 10000.0]
     temperature = [290.0, 285.0, 279.0, 265.0, 250.0, 230.0, 210.0]
@@ -297,7 +327,13 @@ def write_profile(profile: BackradPressureProfile, path: pathlib.Path) -> pathli
 def profile_from_forcings(
     initial: Mapping[str, xr.DataArray],
 ) -> BackradPressureProfile | None:
-    """Sounding provided by other modules as ``backrad_T``/``backrad_q``/``backrad_o3`` on ``lev``."""
+    """#TODO
+    - Purpose: Sounding provided by other modules as ``backrad_T``/``backrad_q``/``backrad_o3`` on ``lev``
+    - document inputs `initial`; result `BackradPressureProfile.from_dataset`
+    [Previous docstring:
+    Sounding provided by other modules as ``backrad_T``/``backrad_q``/``backrad_o3`` on ``lev``.
+    ]
+    """
     if "backrad_T" not in initial or "backrad_q" not in initial:
         return None
     sounding = {"T": initial["backrad_T"], "q": initial["backrad_q"]}
@@ -307,10 +343,16 @@ def profile_from_forcings(
 
 
 def select_backrad_profile(module: _RadiationModuleLike) -> BackradPressureProfile:
-    """Backrad sounding for a radiation module.
+    """#TODO
+    - Purpose: Backrad sounding for a radiation module
+    - Key detail: Precedence: the module's own ``backrad_*`` setting, then a sounding
+    [Previous docstring:
+    Backrad sounding for a radiation module.
 
-    Precedence: the module's own ``backrad_*`` setting, then a sounding
-    provided by another module (e.g. LS2D or Harmonie), then the default.
+        Precedence: the module's own ``backrad_*`` setting, then a sounding
+        provided by another module (e.g. LS2D or Harmonie), then the default.
+
+    ]
     """
     user_sources = [
         value
@@ -338,7 +380,13 @@ def select_backrad_profile(module: _RadiationModuleLike) -> BackradPressureProfi
 
 
 def register_radiation_files(module: _RadiationModuleLike, iradiation: int) -> None:
-    """Write the backrad sounding and register the RRTMG(P) input files for ``iradiation`` 4/5."""
+    """#TODO
+    - Purpose: Write the backrad sounding and register the RRTMG(P) input files for ``iradiation`` 4/5
+    - document inputs `module`, `iradiation`
+    [Previous docstring:
+    Write the backrad sounding and register the RRTMG(P) input files for ``iradiation`` 4/5.
+    ]
+    """
     if iradiation not in (4, 5):
         return
     sim = module.sim

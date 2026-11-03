@@ -45,7 +45,13 @@ def simulation_with_series():
 
 
 def test_simulation_collects_module_time_axes():
-    """Module forcing axes are merged, interpolated, and reflected in timedep namelist settings."""
+    """#TODO
+    - Purpose: Module forcing axes are merged, interpolated, and reflected in timedep namelist settings
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Module forcing axes are merged, interpolated, and reflected in timedep namelist settings.
+    ]
+    """
     sim = simulation_with_series()
     sim.prepare_time_dependent_forcings()
     np.testing.assert_array_equal(sim.timedep.time, [0.0, 20.0, 40.0, 60.0])
@@ -58,7 +64,13 @@ def test_simulation_collects_module_time_axes():
 
 
 def test_simulation_explicit_axis_and_yaml_roundtrip():
-    """An explicit timestep axis is used for forcing preparation and survives YAML serialization."""
+    """#TODO
+    - Purpose: An explicit timestep axis is used for forcing preparation and survives YAML serialization
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    An explicit timestep axis is used for forcing preparation and survives YAML serialization.
+    ]
+    """
     sim = simulation_with_series()
     sim.timesteps = [0.0, 30.0, 60.0]
     sim.prepare_time_dependent_forcings()
@@ -74,7 +86,13 @@ def test_simulation_explicit_axis_and_yaml_roundtrip():
 
 
 def test_simulation_without_series_disables_time_dependent_forcing():
-    """A simulation with no time series emits an empty dataset and disables timedep namelist flags."""
+    """#TODO
+    - Purpose: A simulation with no time series emits an empty dataset and disables timedep namelist flags
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    A simulation with no time series emits an empty dataset and disables timedep namelist flags.
+    ]
+    """
     sim = moda.dales_simulation("static", {})
     sim.prepare_time_dependent_forcings()
     assert not sim.timedep.data_vars
@@ -83,7 +101,13 @@ def test_simulation_without_series_disables_time_dependent_forcing():
 
 
 def test_simulation_rejects_insufficient_time_points():
-    """Forcing preparation rejects an explicit axis containing fewer than three points."""
+    """#TODO
+    - Purpose: Forcing preparation rejects an explicit axis containing fewer than three points
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Forcing preparation rejects an explicit axis containing fewer than three points.
+    ]
+    """
     sim = simulation_with_series()
     sim.timesteps = [0.0, 60.0]
     with pytest.raises(ValueError, match="at least 3 time points"):
@@ -91,6 +115,12 @@ def test_simulation_rejects_insufficient_time_points():
 
 
 def test_removed_module_is_not_exported():
-    """The removed TimedependentModule name is absent from both public exports and registry."""
+    """#TODO
+    - Purpose: The removed TimedependentModule name is absent from both public exports and registry
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    The removed TimedependentModule name is absent from both public exports and registry.
+    ]
+    """
     assert not hasattr(moda, "TimedependentModule")
     assert "TimedependentModule" not in moda.module_registry

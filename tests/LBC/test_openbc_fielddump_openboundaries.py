@@ -66,10 +66,16 @@ def subgrid():
 def _build_coarse_sim_with_easyoutput(
     machine_conf: dict, casename: str, supergrid, subgrid
 ) -> dales_simulation:
-    """Small coarse simulation that writes fielddump + cross-sections.
+    """#TODO
+    - Purpose: Small coarse simulation that writes fielddump + cross-sections
+    - Key detail: This mirrors the first case in oop_test.py but with a reduced grid so
+    [Previous docstring:
+    Small coarse simulation that writes fielddump + cross-sections.
 
-    This mirrors the first case in oop_test.py but with a reduced grid so
-    the resulting files remain small enough for unit tests.
+        This mirrors the first case in oop_test.py but with a reduced grid so
+        the resulting files remain small enough for unit tests.
+
+    ]
     """
 
     sim = dales_simulation(casename, machine_conf)
@@ -128,10 +134,16 @@ def _build_coarse_sim_with_easyoutput(
 def _build_nested_openbc_sim_from_coarse(
     machine_conf: dict, coarse_sim: dales_simulation, supergrid, subgrid
 ) -> dales_simulation:
-    """Second small case: subgrid nested in coarse sim via Nest_in_Dales.
+    """#TODO
+    - Purpose: Second small case: subgrid nested in coarse sim via Nest_in_Dales
+    - Key detail: This mirrors the second case in oop_test.py where ``openboundaries``
+    [Previous docstring:
+    Second small case: subgrid nested in coarse sim via Nest_in_Dales.
 
-    This mirrors the second case in oop_test.py where ``openboundaries``
-    are generated from an existing coarse DALES run.
+        This mirrors the second case in oop_test.py where ``openboundaries``
+        are generated from an existing coarse DALES run.
+
+    ]
     """
 
     sim2 = dales_simulation("openbc_nested_from_coarse", machine_conf)
@@ -209,15 +221,21 @@ def _build_nested_openbc_sim_from_coarse(
 def test_openboundaries_match_fielddump_and_crosssection(
     machine_conf, core_changer, supergrid, subgrid, simulation_report
 ) -> None:
-    """Small Nest_in_Dales open-BC run checking consistency of outputs.
+    """#TODO
+    - Purpose: Small Nest_in_Dales open-BC run checking consistency of outputs
+    - Key detail: 1. Build a coarse simulation that writes ``fielddump.nc`` and cross-section
+    [Previous docstring:
+    Small Nest_in_Dales open-BC run checking consistency of outputs.
 
-    1. Build a coarse simulation that writes ``fielddump.nc`` and cross-section
-       files.
-    2. Run a nested openboundary simulation that uses the coarse run via
-       ``Nest_in_Dales`` and produces ``openboundaries.inp.*.nc``.
-    3. Compare slices from ``fielddump.nc``, cross-section output and
-       openboundaries along the corresponding boundary, and compute a
-       total divergence metric.
+        1. Build a coarse simulation that writes ``fielddump.nc`` and cross-section
+           files.
+        2. Run a nested openboundary simulation that uses the coarse run via
+           ``Nest_in_Dales`` and produces ``openboundaries.inp.*.nc``.
+        3. Compare slices from ``fielddump.nc``, cross-section output and
+           openboundaries along the corresponding boundary, and compute a
+           total divergence metric.
+
+    ]
     """
     pytest.skip("Skipping test_openboundaries_match_fielddump_and_crosssection")
     conf = machine_conf("openbc_openboundaries_fielddump")

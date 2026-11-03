@@ -30,7 +30,13 @@ def attached(module):
 
 
 def test_spec_and_dataclass_options():
-    """nml_field stores typed metadata and forwards standard dataclass options."""
+    """#TODO
+    - Purpose: nml_field stores typed metadata and forwards standard dataclass options
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    nml_field stores typed metadata and forwards standard dataclass options.
+    ]
+    """
 
     @dataclass
     class Settings:
@@ -57,7 +63,13 @@ def test_spec_and_dataclass_options():
 
 
 def test_default_key_and_optional_value():
-    """Default values map to the field name, while optional None values are omitted."""
+    """#TODO
+    - Purpose: Default values map to the field name, while optional None values are omitted
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Default values map to the field name, while optional None values are omitted.
+    ]
+    """
     module = attached(NamelistModule())
     module.apply_namelist_from_fields()
     assert module.nml == {"test": {"value": 2.0}}
@@ -67,7 +79,13 @@ def test_default_key_and_optional_value():
 
 
 def test_required_and_conflict():
-    """Required fields must be set, and conflicting repeated assignments raise ValueError."""
+    """#TODO
+    - Purpose: Required fields must be set, and conflicting repeated assignments raise ValueError
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Required fields must be set, and conflicting repeated assignments raise ValueError.
+    ]
+    """
 
     @dataclass
     class Required(NamelistModule):
@@ -93,7 +111,13 @@ def test_required_and_conflict():
     "value,expected", [(3, [3, 3]), ([4, 5], [4, 5]), ({"A:x": 6, "B:y": 7}, [6, 7])]
 )
 def test_multiple_targets(value, expected):
-    """Multiple section/key targets broadcast scalars, arrays, or explicit mappings."""
+    """#TODO
+    - Purpose: Multiple section/key targets broadcast scalars, arrays, or explicit mappings
+    - document inputs `value`, `expected`
+    [Previous docstring:
+    Multiple section/key targets broadcast scalars, arrays, or explicit mappings.
+    ]
+    """
 
     @dataclass
     class Multiple(NamelistModule):
@@ -105,7 +129,13 @@ def test_multiple_targets(value, expected):
 
 
 def test_single_target_array_is_not_split():
-    """An array assigned to one target remains a single namelist value."""
+    """#TODO
+    - Purpose: An array assigned to one target remains a single namelist value
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    An array assigned to one target remains a single namelist value.
+    ]
+    """
     module = attached(NamelistModule(value=[1, 2]))
     module.apply_namelist_from_fields()
     assert module.nml == {"test": {"value": [1, 2]}}
@@ -120,7 +150,13 @@ def test_single_target_array_is_not_split():
     ],
 )
 def test_obsolete_metadata_is_rejected(metadata):
-    """Legacy namelist metadata is rejected unless declared through nml_field."""
+    """#TODO
+    - Purpose: Legacy namelist metadata is rejected unless declared through nml_field
+    - document inputs `metadata`
+    [Previous docstring:
+    Legacy namelist metadata is rejected unless declared through nml_field.
+    ]
+    """
 
     @dataclass
     class Invalid:
@@ -131,7 +167,13 @@ def test_obsolete_metadata_is_rejected(metadata):
 
 
 def test_targets_broadcast_and_validate_lengths():
-    """Namelist targets broadcast missing keys and reject mismatched section/key counts."""
+    """#TODO
+    - Purpose: Namelist targets broadcast missing keys and reject mismatched section/key counts
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Namelist targets broadcast missing keys and reject mismatched section/key counts.
+    ]
+    """
     assert NamelistSpec("A", ("x", "y")).targets("value") == (("A", "x"), ("A", "y"))
     assert NamelistSpec(("A", "B")).targets("value") == (("A", "value"), ("B", "value"))
     with pytest.raises(ValueError, match="equal lengths"):

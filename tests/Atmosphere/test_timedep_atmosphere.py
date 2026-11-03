@@ -20,7 +20,13 @@ from moda.vars import *
 
 
 def timedep_atmosphere_case(machine_conf: dict) -> dales_simulation:
-    """Construct a simulation with time-dependent atmosphere forcing entries."""
+    """#TODO
+    - Purpose: Construct a simulation with time-dependent atmosphere forcing entries
+    - document inputs `machine_conf`; result `sim`
+    [Previous docstring:
+    Construct a simulation with time-dependent atmosphere forcing entries.
+    ]
+    """
     sim = dales_simulation("timedep_atmosphere", machine_conf)
 
     sim.add(DefaultNamelistModule())
@@ -95,7 +101,13 @@ def timedep_atmosphere_case(machine_conf: dict) -> dales_simulation:
 
 
 def assert_timedep_atmosphere_files_written(machine_conf) -> None:
-    """Test that atmosphere time-dependent file is written correctly."""
+    """#TODO
+    - Purpose: Test that atmosphere time-dependent file is written correctly
+    - document inputs `machine_conf`
+    [Previous docstring:
+    Test that atmosphere time-dependent file is written correctly.
+    ]
+    """
 
     sim = timedep_atmosphere_case(machine_conf("timedep_atmosphere_files"))
     sim.sim_preprocessing_pipeline()
@@ -117,5 +129,11 @@ def assert_timedep_atmosphere_files_written(machine_conf) -> None:
 
 
 def test_timedep_atmosphere_files_written(machine_conf) -> None:
-    """Preprocessing writes one time-dependent forcing NetCDF with expected dimensions and variables."""
+    """#TODO
+    - Purpose: Preprocessing writes one time-dependent forcing NetCDF with expected dimensions and variables
+    - document inputs `machine_conf`
+    [Previous docstring:
+    Preprocessing writes one time-dependent forcing NetCDF with expected dimensions and variables.
+    ]
+    """
     assert_timedep_atmosphere_files_written(machine_conf)

@@ -18,7 +18,13 @@ from moda.vars import *
 
 
 def timedep_atmosphere_with_params_case(machine_conf: dict) -> dales_simulation:
-    """Construct a simulation with time-dependent scalar params inside AtmosphericProfile."""
+    """#TODO
+    - Purpose: Construct a simulation with time-dependent scalar params inside AtmosphericProfile
+    - document inputs `machine_conf`; result `sim`
+    [Previous docstring:
+    Construct a simulation with time-dependent scalar params inside AtmosphericProfile.
+    ]
+    """
     sim = dales_simulation("timedep_atmosphere_params", machine_conf)
 
     sim.add(DefaultNamelistModule())
@@ -77,7 +83,13 @@ def timedep_atmosphere_with_params_case(machine_conf: dict) -> dales_simulation:
 
 
 def assert_timedep_atmosphere_with_params_files_written(machine_conf) -> None:
-    """Test that timedep atmosphere file with TimeDependentScalar params works."""
+    """#TODO
+    - Purpose: Test that timedep atmosphere file with TimeDependentScalar params works
+    - document inputs `machine_conf`
+    [Previous docstring:
+    Test that timedep atmosphere file with TimeDependentScalar params works.
+    ]
+    """
 
     sim = timedep_atmosphere_with_params_case(machine_conf("timedep_atmosphere_params"))
     sim.sim_preprocessing_pipeline()

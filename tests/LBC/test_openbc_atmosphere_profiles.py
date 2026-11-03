@@ -26,10 +26,16 @@ def _build_openbc_atmo_sim(
     casename: str,
     add_timedep: bool = False,
 ) -> dales_simulation:
-    """Internal helper to construct an open-BC AtmosphereProfiles simulation.
+    """#TODO
+    - Purpose: Internal helper to construct an open-BC AtmosphereProfiles simulation
+    - Key detail: When ``add_timedep`` is True, time-dependent boundary profiles are
+    [Previous docstring:
+    Internal helper to construct an open-BC AtmosphereProfiles simulation.
 
-    When ``add_timedep`` is True, time-dependent boundary profiles are
-    added so that open boundary conditions contain multiple time slices.
+        When ``add_timedep`` is True, time-dependent boundary profiles are
+        added so that open boundary conditions contain multiple time slices.
+
+    ]
     """
 
     sim = dales_simulation(casename, machine_conf)
@@ -203,7 +209,13 @@ def _build_openbc_atmo_sim(
 
 
 def openbc_atmosphere_profiles_case(machine_conf: dict) -> dales_simulation:
-    """Static AtmosphereProfiles-based open boundary conditions."""
+    """#TODO
+    - Purpose: Static AtmosphereProfiles-based open boundary conditions
+    - document inputs `machine_conf`; result `_build_openbc_atmo_sim`
+    [Previous docstring:
+    Static AtmosphereProfiles-based open boundary conditions.
+    ]
+    """
 
     return _build_openbc_atmo_sim(machine_conf, "openbc_atmo_profiles")
 
@@ -211,7 +223,13 @@ def openbc_atmosphere_profiles_case(machine_conf: dict) -> dales_simulation:
 def openbc_atmosphere_profiles_timedep_case(
     machine_conf: dict,
 ) -> dales_simulation:
-    """Time-dependent AtmosphereProfiles-based open boundary conditions."""
+    """#TODO
+    - Purpose: Time-dependent AtmosphereProfiles-based open boundary conditions
+    - document inputs `machine_conf`; result `_build_openbc_atmo_sim`
+    [Previous docstring:
+    Time-dependent AtmosphereProfiles-based open boundary conditions.
+    ]
+    """
 
     return _build_openbc_atmo_sim(
         machine_conf,
@@ -221,7 +239,13 @@ def openbc_atmosphere_profiles_timedep_case(
 
 
 def assert_openbc_atmosphere_profiles_files_written(machine_conf) -> None:
-    """Check that basic open boundary and initfields files are written."""
+    """#TODO
+    - Purpose: Check that basic open boundary and initfields files are written
+    - document inputs `machine_conf`
+    [Previous docstring:
+    Check that basic open boundary and initfields files are written.
+    ]
+    """
 
     sim = openbc_atmosphere_profiles_case(
         machine_conf("openbc_atmosphere_profiles_files")
@@ -234,7 +258,13 @@ def assert_openbc_atmosphere_profiles_files_written(machine_conf) -> None:
 
 
 def assert_openbc_atmosphere_profiles_timedep_files_written(machine_conf) -> None:
-    """Check that open boundaries contain a time-dependent Atmosphere signal."""
+    """#TODO
+    - Purpose: Check that open boundaries contain a time-dependent Atmosphere signal
+    - document inputs `machine_conf`
+    [Previous docstring:
+    Check that open boundaries contain a time-dependent Atmosphere signal.
+    ]
+    """
 
     sim = openbc_atmosphere_profiles_timedep_case(
         machine_conf("openbc_atmosphere_profiles_timedep_files")

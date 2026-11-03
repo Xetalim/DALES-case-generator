@@ -29,13 +29,19 @@ def boundaries_timestep0(
     indices: "NestingIndices",
     chunks: dict[str, int] | None = None,
 ) -> xr.Dataset:
-    """Return boundary fields for the initial timestep.
+    """#TODO
+    - Purpose: Return boundary fields for the initial timestep
+    - Key detail: If the host run produced ``initfields.inp.*.nc`` we use that file for
+    [Previous docstring:
+    Return boundary fields for the initial timestep.
 
-    If the host run produced ``initfields.inp.*.nc`` we use that file for
-    t=0, exactly as in the original DALES nesting utilities.  If that file
-    is not available, we fall back to the vertical profile file
-    ``init.*.nc`` where ``zh == zt`` and construct horizontally uniform
-    boundary fields for all variables and boundaries from that profile.
+        If the host run produced ``initfields.inp.*.nc`` we use that file for
+        t=0, exactly as in the original DALES nesting utilities.  If that file
+        is not available, we fall back to the vertical profile file
+        ``init.*.nc`` where ``zh == zt`` and construct horizontally uniform
+        boundary fields for all variables and boundaries from that profile.
+
+    ]
     """
     if not input_json.inpath_coarse:
         raise ValueError("Input path for coarse grid is not provided.")

@@ -1,4 +1,10 @@
-"""Typed namelist bindings for simulation module dataclass fields."""
+"""#TODO
+- Purpose: Typed namelist bindings for simulation module dataclass fields
+- identify public entry points `NamelistSpec`, `nml_field`, `get_namelist_spec`
+[Previous docstring:
+Typed namelist bindings for simulation module dataclass fields.
+]
+"""
 
 from collections.abc import Mapping
 from dataclasses import MISSING, Field, dataclass, field
@@ -10,7 +16,13 @@ type NamelistDoc = dict[str, dict[str, str]]
 
 @dataclass(frozen=True)
 class NamelistSpec:
-    """Describe the namelist entries controlled by a dataclass field."""
+    """#TODO
+    - Purpose: Describe the namelist entries controlled by a dataclass field
+    - document fields `section`, `key`, `description`, `units`, `required`
+    [Previous docstring:
+    Describe the namelist entries controlled by a dataclass field.
+    ]
+    """
 
     section: str | tuple[str, ...]
     key: str | tuple[str, ...] | None = None
@@ -34,7 +46,13 @@ class NamelistSpec:
             raise ValueError("Namelist sections and keys must have equal lengths")
 
     def targets(self, field_name: str) -> tuple[tuple[str, str], ...]:
-        """Resolve the default key and broadcast single sections or keys."""
+        """#TODO
+        - Purpose: Resolve the default key and broadcast single sections or keys
+        - document inputs `field_name`; result `tuple`
+        [Previous docstring:
+        Resolve the default key and broadcast single sections or keys.
+        ]
+        """
         key = self.key if self.key is not None else field_name
         sections = self.section if isinstance(self.section, tuple) else (self.section,)
         keys = key if isinstance(key, tuple) else (key,) * len(sections)
@@ -56,10 +74,16 @@ def nml_field(
     metadata: Mapping[str, Any] | None = None,
     **field_options: Any,
 ) -> Any:
-    """Create a dataclass field with a typed namelist binding.
+    """#TODO
+    - Purpose: Create a dataclass field with a typed namelist binding
+    - Key detail: Other metadata (such as ``serialize`` and ``forcing_var``) and standard
+    [Previous docstring:
+    Create a dataclass field with a typed namelist binding.
 
-    Other metadata (such as ``serialize`` and ``forcing_var``) and standard
-    dataclass field options are passed through unchanged.
+        Other metadata (such as ``serialize`` and ``forcing_var``) and standard
+        dataclass field options are passed through unchanged.
+
+    ]
     """
     return field(
         default=default,
@@ -80,7 +104,13 @@ def nml_field(
 
 
 def get_namelist_spec(dataclass_field: Field[Any]) -> NamelistSpec | None:
-    """Read a typed binding and reject obsolete namelist metadata."""
+    """#TODO
+    - Purpose: Read a typed binding and reject obsolete namelist metadata
+    - document inputs `dataclass_field`; result `spec`; errors `TypeError`
+    [Previous docstring:
+    Read a typed binding and reject obsolete namelist metadata.
+    ]
+    """
     metadata = dataclass_field.metadata
     if "nml" in metadata or "key" in metadata:
         raise TypeError(

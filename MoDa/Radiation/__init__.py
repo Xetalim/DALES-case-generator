@@ -1,4 +1,10 @@
-"""Public API for radiation modules."""
+"""#TODO
+- Purpose: Public API for radiation modules
+- State the relevant inputs, outputs, and behavior from this implementation
+[Previous docstring:
+Public API for radiation modules.
+]
+"""
 
 from .backrad_profile import BackradInterpolatedProfile, BackradPressureProfile
 from .radiation import RadiationModule

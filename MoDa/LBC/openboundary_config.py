@@ -1,4 +1,10 @@
-"""Typed configuration objects for open-boundary preprocessing."""
+"""#TODO
+- Purpose: Typed configuration objects for open-boundary preprocessing
+- identify public entry points `OpenBoundaryConfig`
+[Previous docstring:
+Typed configuration objects for open-boundary preprocessing.
+]
+"""
 
 from __future__ import annotations
 
@@ -8,7 +14,13 @@ from typing import Any
 
 @dataclass
 class OpenBoundaryConfig:
-    """Typed configuration shared by open-boundary preprocessors."""
+    """#TODO
+    - Purpose: Typed configuration shared by open-boundary preprocessors
+    - document fields `e12`, `tracernames`, `tchunk`, `start`, `author`
+    [Previous docstring:
+    Typed configuration shared by open-boundary preprocessors.
+    ]
+    """
 
     e12: float
     tracernames: list[str] = field(default_factory=list)

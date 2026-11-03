@@ -15,7 +15,13 @@ from moda.vars import ua
 
 
 def test_ordinary_dataclass_filters_defaults_and_runtime_fields():
-    """Serialization omits defaults and runtime-only fields but retains user-set values."""
+    """#TODO
+    - Purpose: Serialization omits defaults and runtime-only fields but retains user-set values
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Serialization omits defaults and runtime-only fields but retains user-set values.
+    ]
+    """
 
     @dataclass
     class Configuration:
@@ -29,7 +35,13 @@ def test_ordinary_dataclass_filters_defaults_and_runtime_fields():
 
 
 def test_nested_containers_preserve_registered_values():
-    """Nested containers preserve registered values and serialize paths and variables."""
+    """#TODO
+    - Purpose: Nested containers preserve registered values and serialize paths and variables
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Nested containers preserve registered values and serialize paths and variables.
+    ]
+    """
     scalar = TimeDependentScalar(times=[0.0, 60.0], values=[2.0, 4.0])
     source = {"nested": ["plain", {"scalar": scalar, "path": Path("input.nc")}]}
     serialized = asdict_user_set(source)
@@ -40,7 +52,13 @@ def test_nested_containers_preserve_registered_values():
 
 
 def test_time_dependent_surface_flux_roundtrips_from_quoted_annotation():
-    """A time-dependent surface flux roundtrips through a quoted field annotation."""
+    """#TODO
+    - Purpose: A time-dependent surface flux roundtrips through a quoted field annotation
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    A time-dependent surface flux roundtrips through a quoted field annotation.
+    ]
+    """
     original = ConstantFluxesModule(
         wtsurf=TimeDependentScalar(times=[0.0, 60.0], values=[2.0, 4.0])
     )
@@ -52,7 +70,13 @@ def test_time_dependent_surface_flux_roundtrips_from_quoted_annotation():
 
 
 def test_typed_container_recursively_constructs_dataclasses():
-    """Deserializing a typed nested container recursively constructs its dataclass elements."""
+    """#TODO
+    - Purpose: Deserializing a typed nested container recursively constructs its dataclass elements
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Deserializing a typed nested container recursively constructs its dataclass elements.
+    ]
+    """
 
     @dataclass
     class Configuration:
@@ -65,7 +89,13 @@ def test_typed_container_recursively_constructs_dataclasses():
 
 
 def test_selected_union_constructor_errors_are_not_swallowed():
-    """Errors from the selected union member constructor propagate to the caller."""
+    """#TODO
+    - Purpose: Errors from the selected union member constructor propagate to the caller
+    - document errors `ValueError`
+    [Previous docstring:
+    Errors from the selected union member constructor propagate to the caller.
+    ]
+    """
 
     @dataclass
     class Configuration:
@@ -79,7 +109,13 @@ def test_selected_union_constructor_errors_are_not_swallowed():
 
 
 def test_runtime_fields_are_not_passed_to_constructor():
-    """Serialized runtime fields are ignored when reconstructing init-disabled fields."""
+    """#TODO
+    - Purpose: Serialized runtime fields are ignored when reconstructing init-disabled fields
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Serialized runtime fields are ignored when reconstructing init-disabled fields.
+    ]
+    """
 
     @dataclass
     class Configuration:
@@ -92,7 +128,13 @@ def test_runtime_fields_are_not_passed_to_constructor():
 
 
 def test_module_binding_and_runtime_flags_are_not_serialized():
-    """Module attachment and lifecycle state stay runtime-only across serialization."""
+    """#TODO
+    - Purpose: Module attachment and lifecycle state stay runtime-only across serialization
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Module attachment and lifecycle state stay runtime-only across serialization.
+    ]
+    """
     module = DefaultNamelistModule()
     configured = asdict_user_set(module)
     sim = dales_simulation("test", {})

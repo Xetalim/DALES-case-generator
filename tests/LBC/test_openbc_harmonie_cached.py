@@ -1,4 +1,10 @@
-"""Open boundaries from the locally cached KNMI HARMONIE 2026032618 cycle."""
+"""#TODO
+- Purpose: Open boundaries from the locally cached KNMI HARMONIE 2026032618 cycle
+- identify public entry points `extract_zip`, `openbc_harmonie_cached_case`, `openbc_harmonie_cached_case_timedep`
+[Previous docstring:
+Open boundaries from the locally cached KNMI HARMONIE 2026032618 cycle.
+]
+"""
 
 import shutil
 from pathlib import Path
@@ -33,10 +39,16 @@ def extract_zip(path):
 
 
 def openbc_harmonie_cached_case(machine_conf: dict) -> dales_simulation:
-    """Use cached P5/P3 archives through the standard download/convert workflow.
+    """#TODO
+    - Purpose: Use cached P5/P3 archives through the standard download/convert workflow
+    - Key detail: The 18 UTC forecast supplies one hour of boundaries for a 60-second run
+    [Previous docstring:
+    Use cached P5/P3 archives through the standard download/convert workflow.
 
-    The 18 UTC forecast supplies one hour of boundaries for a 60-second run.
-    Missing local archives skip this machine-specific case, never download them.
+        The 18 UTC forecast supplies one hour of boundaries for a 60-second run.
+        Missing local archives skip this machine-specific case, never download them.
+
+    ]
     """
     extract_zip(machine_conf["case_conf"]["BASE_OUTPUT_PATH"])
     cdo_path = shutil.which("cdo")
@@ -115,10 +127,16 @@ def openbc_harmonie_cached_case(machine_conf: dict) -> dales_simulation:
 
 
 def openbc_harmonie_cached_case_timedep(machine_conf: dict) -> dales_simulation:
-    """Use cached P5/P3 archives through the standard download/convert workflow.
+    """#TODO
+    - Purpose: Use cached P5/P3 archives through the standard download/convert workflow
+    - Key detail: The 18 UTC forecast supplies one hour of boundaries for a 60-second run
+    [Previous docstring:
+    Use cached P5/P3 archives through the standard download/convert workflow.
 
-    The 18 UTC forecast supplies one hour of boundaries for a 60-second run.
-    Missing local archives skip this machine-specific case, never download them.
+        The 18 UTC forecast supplies one hour of boundaries for a 60-second run.
+        Missing local archives skip this machine-specific case, never download them.
+
+    ]
     """
     extract_zip(machine_conf["case_conf"]["BASE_OUTPUT_PATH"])
 

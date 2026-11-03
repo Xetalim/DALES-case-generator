@@ -1,4 +1,8 @@
-"""Common container and merge logic for data exchanged between modules.
+"""#TODO
+- Purpose: Common container and merge logic for data exchanged between modules
+- Key detail: Every simulation module can act as a provider by implementing
+[Previous docstring:
+Common container and merge logic for data exchanged between modules.
 
 Every simulation module can act as a provider by implementing
 ``provide_forcings()``; it is evaluated once per module. Requesters use
@@ -12,6 +16,8 @@ All data are ``xr.DataArray`` objects keyed by variable name (see
 * soil profiles ``zs`` and radiation soundings ``lev`` (pressure),
 * series have ``time`` (seconds) and, for profiles, ``zt``. Every series
   keeps its own time axis until it is resampled with :meth:`ForcingSet.series_dataset`.
+
+]
 """
 
 from __future__ import annotations
@@ -41,14 +47,26 @@ def var_attrs(var_definition: VariableDefinition, suffix: str = "") -> dict[str,
 
 
 def named(values: xr.DataArray, var_definition: VariableDefinition) -> xr.DataArray:
-    """``values`` named and annotated as ``var_definition``."""
+    """#TODO
+    - Purpose: ``values`` named and annotated as ``var_definition``
+    - document inputs `values`, `var_definition`; result `out`
+    [Previous docstring:
+    ``values`` named and annotated as ``var_definition``.
+    ]
+    """
     out = values.rename(var_definition.name)
     out.attrs = var_attrs(var_definition)
     return out
 
 
 def sounding_forcings(sounding: xr.Dataset) -> dict[str, xr.DataArray]:
-    """Radiation sounding (``T``, ``q``, optional ``o3`` on pressure ``lev``) as provided variables."""
+    """#TODO
+    - Purpose: Radiation sounding (``T``, ``q``, optional ``o3`` on pressure ``lev``) as provided variables
+    - document inputs `sounding`
+    [Previous docstring:
+    Radiation sounding (``T``, ``q``, optional ``o3`` on pressure ``lev``) as provided variables.
+    ]
+    """
     return {
         var_definition.name: named(sounding[name].astype(float), var_definition)
         for var_definition, name in (
@@ -62,7 +80,13 @@ def sounding_forcings(sounding: xr.Dataset) -> dict[str, xr.DataArray]:
 
 @dataclass
 class ForcingSet:
-    """Time-independent values (``initial``) and time series (``series``) per variable."""
+    """#TODO
+    - Purpose: Time-independent values (``initial``) and time series (``series``) per variable
+    - document fields `initial`, `series`
+    [Previous docstring:
+    Time-independent values (``initial``) and time series (``series``) per variable.
+    ]
+    """
 
     initial: dict[str, xr.DataArray] = field(default_factory=dict)
     series: dict[str, xr.DataArray] = field(default_factory=dict)
@@ -79,7 +103,13 @@ class ForcingSet:
     def series_dataset(
         self, times: Iterable[float], names: Iterable[str] | None = None
     ) -> xr.Dataset:
-        """Selected series, linearly interpolated onto the common axis ``times``."""
+        """#TODO
+        - Purpose: Selected series, linearly interpolated onto the common axis ``times``
+        - document inputs `times`, `names`; result `to_dataset`
+        [Previous docstring:
+        Selected series, linearly interpolated onto the common axis ``times``.
+        ]
+        """
         selected = self.series if names is None else {n: self.series[n] for n in names}
         return to_dataset(
             {name: resample_time(da, times) for name, da in selected.items()}
@@ -87,7 +117,13 @@ class ForcingSet:
 
 
 def to_dataset(arrays: Mapping[str, xr.DataArray]) -> xr.Dataset:
-    """Dataset of named arrays; their coordinates (``zt``, ``time``) must match exactly."""
+    """#TODO
+    - Purpose: Dataset of named arrays; their coordinates (``zt``, ``time``) must match exactly
+    - document inputs `arrays`; result `xr.Dataset`
+    [Previous docstring:
+    Dataset of named arrays; their coordinates (``zt``, ``time``) must match exactly.
+    ]
+    """
     names = list(arrays)
     aligned = xr.align(*(arrays[name] for name in names), join="exact")
     return xr.Dataset(
@@ -99,10 +135,16 @@ def to_dataset(arrays: Mapping[str, xr.DataArray]) -> xr.Dataset:
 
 
 def collect_forcings(providers: Iterable[simulation_module]) -> ForcingSet:
-    """Merge the (cached) forcings of ``providers``.
+    """#TODO
+    - Purpose: Merge the (cached) forcings of ``providers``
+    - Key detail: Per variable (and per category) the provider with the highest
+    [Previous docstring:
+    Merge the (cached) forcings of ``providers``.
 
-    Per variable (and per category) the provider with the highest
-    ``forcing_priority`` wins as a whole; equal priorities conflict.
+        Per variable (and per category) the provider with the highest
+        ``forcing_priority`` wins as a whole; equal priorities conflict.
+
+    ]
     """
 
     merged = ForcingSet()

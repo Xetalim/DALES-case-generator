@@ -13,7 +13,13 @@ logger.debug("Entered module: %s", __name__)
 
 
 class GeometryModifier(Protocol):
-    """Horizontal meshes required to evaluate geometry masks."""
+    """#TODO
+    - Purpose: Horizontal meshes required to evaluate geometry masks
+    - document fields `meshx`, `meshy`, `idxmesh`, `idymesh`; base contract `Protocol`
+    [Previous docstring:
+    Horizontal meshes required to evaluate geometry masks.
+    ]
+    """
 
     meshx: npt.NDArray[np.floating[Any]]
     meshy: npt.NDArray[np.floating[Any]]
@@ -24,7 +30,13 @@ class GeometryModifier(Protocol):
 @register_module
 @dataclass
 class AllMask:
-    """Select the full 2D horizontal domain."""
+    """#TODO
+    - Purpose: Select the full 2D horizontal domain
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Select the full 2D horizontal domain.
+    ]
+    """
 
     def to_mask(self, modifier: GeometryModifier) -> npt.NDArray[np.bool_]:
         return np.ones_like(modifier.meshx, dtype=bool)
@@ -33,7 +45,13 @@ class AllMask:
 @register_module
 @dataclass
 class CircleRealMask:
-    """Circular mask in real-space coordinates (meters)."""
+    """#TODO
+    - Purpose: Circular mask in real-space coordinates (meters)
+    - document fields `x0`, `y0`, `size`
+    [Previous docstring:
+    Circular mask in real-space coordinates (meters).
+    ]
+    """
 
     x0: float
     y0: float
@@ -49,7 +67,13 @@ class CircleRealMask:
 @register_module
 @dataclass
 class RectangleRealMask:
-    """Rectangular mask in real-space coordinates (meters)."""
+    """#TODO
+    - Purpose: Rectangular mask in real-space coordinates (meters)
+    - document fields `minx`, `maxx`, `miny`, `maxy`
+    [Previous docstring:
+    Rectangular mask in real-space coordinates (meters).
+    ]
+    """
 
     minx: float
     maxx: float
@@ -68,7 +92,13 @@ class RectangleRealMask:
 @register_module
 @dataclass
 class RectangleIdxMask:
-    """Rectangular mask in index-space coordinates."""
+    """#TODO
+    - Purpose: Rectangular mask in index-space coordinates
+    - document fields `minx`, `maxx`, `miny`, `maxy`
+    [Previous docstring:
+    Rectangular mask in index-space coordinates.
+    ]
+    """
 
     minx: int
     maxx: int
@@ -87,7 +117,13 @@ class RectangleIdxMask:
 @register_module
 @dataclass
 class CircleIdxMask:
-    """Circular mask in index-space coordinates."""
+    """#TODO
+    - Purpose: Circular mask in index-space coordinates
+    - document fields `idx0`, `idy0`, `size`
+    [Previous docstring:
+    Circular mask in index-space coordinates.
+    ]
+    """
 
     idx0: int
     idy0: int
@@ -102,10 +138,16 @@ class CircleIdxMask:
 @register_module
 @dataclass
 class ExplicitArrayMask:
-    """Explicit boolean mask geometry.
+    """#TODO
+    - Purpose: Explicit boolean mask geometry
+    - Key detail: The provided mask must have shape ``(jtot, itot)`` after conversion to a
+    [Previous docstring:
+    Explicit boolean mask geometry.
 
-    The provided mask must have shape ``(jtot, itot)`` after conversion to a
-    numpy array and will be interpreted as a boolean selection.
+        The provided mask must have shape ``(jtot, itot)`` after conversion to a
+        numpy array and will be interpreted as a boolean selection.
+
+    ]
     """
 
     mask: Any
@@ -123,10 +165,16 @@ class ExplicitArrayMask:
 @register_module
 @dataclass
 class FuncMask:
-    """Explicit boolean function geometry.
+    """#TODO
+    - Purpose: Explicit boolean function geometry
+    - Key detail: The provided function must return a boolean array with shape ``(jtot, itot)``
+    [Previous docstring:
+    Explicit boolean function geometry.
 
-    The provided function must return a boolean array with shape ``(jtot, itot)``
-    after conversion to a numpy array and will be interpreted as a boolean selection.
+        The provided function must return a boolean array with shape ``(jtot, itot)``
+        after conversion to a numpy array and will be interpreted as a boolean selection.
+
+    ]
     """
 
     func: Callable[[GeometryModifier], np.ndarray]
@@ -144,10 +192,16 @@ class FuncMask:
 @register_module
 @dataclass
 class CheckerboardIdxMask:
-    """Checkerboard mask in index-space coordinates.
+    """#TODO
+    - Purpose: Checkerboard mask in index-space coordinates
+    - Key detail: Cells are grouped in square blocks of size ``block`` (in grid cells)
+    [Previous docstring:
+    Checkerboard mask in index-space coordinates.
 
-    Cells are grouped in square blocks of size ``block`` (in grid cells).
-    ``phase_x`` and ``phase_y`` shift the checkerboard pattern in index space.
+        Cells are grouped in square blocks of size ``block`` (in grid cells).
+        ``phase_x`` and ``phase_y`` shift the checkerboard pattern in index space.
+
+    ]
     """
 
     block: int = 1

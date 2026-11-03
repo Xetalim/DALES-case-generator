@@ -1,4 +1,8 @@
-"""Emission module for tracer and emission handling.
+"""#TODO
+- Purpose: Emission module for tracer and emission handling
+- Key detail: This module mirrors the IBM module pattern:
+[Previous docstring:
+Emission module for tracer and emission handling.
 
 This module mirrors the IBM module pattern:
 
@@ -7,6 +11,8 @@ This module mirrors the IBM module pattern:
 - The module then constructs the internal emissions data structures and writes
     the required NetCDF files during ``prepare_calculation`` / ``write_files``.
 
+
+]
 """
 
 import logging
@@ -29,10 +35,16 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class EmissionTracer:
-    """Single tracer configuration.
+    """#TODO
+    - Purpose: Single tracer configuration
+    - Key detail: This closely follows ``tracer_info`` in ``create_emis`` so that it can be
+    [Previous docstring:
+    Single tracer configuration.
 
-    This closely follows ``tracer_info`` in ``create_emis`` so that it can be
-    converted directly when constructing the internal ``emissions`` object.
+        This closely follows ``tracer_info`` in ``create_emis`` so that it can be
+        converted directly when constructing the internal ``emissions`` object.
+
+    ]
     """
 
     name: str
@@ -47,10 +59,16 @@ class EmissionTracer:
 
 @dataclass
 class EmissionPointSource:
-    """Single emission point source tied to a tracer.
+    """#TODO
+    - Purpose: Single emission point source tied to a tracer
+    - Key detail: ``tracer_name`` must match the ``name`` of an ``EmissionTracer`` that is
+    [Previous docstring:
+    Single emission point source tied to a tracer.
 
-    ``tracer_name`` must match the ``name`` of an ``EmissionTracer`` that is
-    added to the same ``EmissionModule``.
+        ``tracer_name`` must match the ``name`` of an ``EmissionTracer`` that is
+        added to the same ``EmissionModule``.
+
+    ]
     """
 
     tracer_name: str
@@ -66,31 +84,37 @@ class EmissionPointSource:
 @register_module
 @dataclass
 class EmissionModule(simulation_module):
-    """Emission simulation module for tracer and emission handling.
+    """#TODO
+    - Purpose: Emission simulation module for tracer and emission handling
+    - Key detail: Tracers and point sources can be added directly to this module, e.g.::
+    [Previous docstring:
+    Emission simulation module for tracer and emission handling.
 
-    Tracers and point sources can be added directly to this module, e.g.::
+        Tracers and point sources can be added directly to this module, e.g.::
 
-        emis = EmissionModule()
-        emis.add(EmissionTracer(
-            name="co2",
-            long_name="Carbon Dioxide (CO2)",
-            unit="ppm",
-            molar_mass=44.009,
-            lemis=True,
-        ))
-        emis.add(EmissionPointSource(
-            tracer_name="co2",
-            x_idx=8,
-            y_idx=8,
-            height=10,
-            temperature=293.0,
-            volume=1.0,
-            emission=10.0,
-            stack_exit_area=1.0,
-        ))
+            emis = EmissionModule()
+            emis.add(EmissionTracer(
+                name="co2",
+                long_name="Carbon Dioxide (CO2)",
+                unit="ppm",
+                molar_mass=44.009,
+                lemis=True,
+            ))
+            emis.add(EmissionPointSource(
+                tracer_name="co2",
+                x_idx=8,
+                y_idx=8,
+                height=10,
+                temperature=293.0,
+                volume=1.0,
+                emission=10.0,
+                stack_exit_area=1.0,
+            ))
 
-    Args:
-      sim: Parent simulation instance
+        Args:
+          sim: Parent simulation instance
+
+    ]
     """
 
     # User-configurable content
@@ -154,9 +178,15 @@ class EmissionModule(simulation_module):
     # Public API for adding tracers / point sources
     # ------------------------------------------------------------------
     def add(self, item: Any) -> Self:
-        """Add a tracer or point source to the module.
+        """#TODO
+        - Purpose: Add a tracer or point source to the module
+        - Key detail: This allows users to configure emissions programmatically
+        [Previous docstring:
+        Add a tracer or point source to the module.
 
-        This allows users to configure emissions programmatically.
+                This allows users to configure emissions programmatically.
+
+        ]
         """
 
         if isinstance(item, EmissionTracer):
@@ -174,7 +204,13 @@ class EmissionModule(simulation_module):
         return self.add(item)
 
     def __iadd__(self, item: Any) -> Self:
-        """In-place addition for ``+=`` syntax."""
+        """#TODO
+        - Purpose: In-place addition for ``+=`` syntax
+        - document inputs `item`; result `self.add`
+        [Previous docstring:
+        In-place addition for ``+=`` syntax.
+        ]
+        """
         warnings.warn(
             "Using '+=' to add emission items is deprecated; use add() instead.",
             DeprecationWarning,
@@ -183,10 +219,16 @@ class EmissionModule(simulation_module):
         return self.add(item)
 
     def prepare_calculation(self) -> None:
-        """Set up emission tracers and update namelist.
+        """#TODO
+        - Purpose: Set up emission tracers and update namelist
+        - Key detail: If no tracers or point sources have been added, emissions are disabled
+        [Previous docstring:
+        Set up emission tracers and update namelist.
 
-        If no tracers or point sources have been added, emissions are disabled
-        and this method is a no-op.
+                If no tracers or point sources have been added, emissions are disabled
+                and this method is a no-op.
+
+        ]
         """
 
         # Build emissions instance directly from dataclasses
@@ -222,10 +264,16 @@ class EmissionModule(simulation_module):
         self.emissions_instance = emis
 
     def check_settings(self) -> None:
-        """Check emission settings validity.
+        """#TODO
+        - Purpose: Check emission settings validity
+        - Key detail: If this module configures emissions, ensure the runtime knows the
+        [Previous docstring:
+        Check emission settings validity.
 
-        If this module configures emissions, ensure the runtime knows the
-        ``emissions`` folder is required so the job script can link/copy it.
+                If this module configures emissions, ensure the runtime knows the
+                ``emissions`` folder is required so the job script can link/copy it.
+
+        ]
         """
 
         if not (self.tracers or self.point_sources):
@@ -251,7 +299,13 @@ class EmissionModule(simulation_module):
             folders.append("emissions")
 
     def write_files(self) -> None:
-        """Write emission files to disk."""
+        """#TODO
+        - Purpose: Write emission files to disk
+        - State the relevant inputs, outputs, and behavior from this implementation
+        [Previous docstring:
+        Write emission files to disk.
+        ]
+        """
 
         if self.emissions_instance is None:
             return

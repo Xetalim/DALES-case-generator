@@ -41,7 +41,13 @@ from moda.vars import *
 
 
 def IBM_delft_case(machine_conf: dict) -> dales_simulation:
-    """Construct an AHN-based Delft case with constant surface temperature."""
+    """#TODO
+    - Purpose: Construct an AHN-based Delft case with constant surface temperature
+    - document inputs `machine_conf`; result `sim`
+    [Previous docstring:
+    Construct an AHN-based Delft case with constant surface temperature.
+    ]
+    """
     center_x, center_y = 85270.024211, 446047.945184
     rd_crs = CRS.from_epsg(28992)
     longitude, latitude = Transformer.from_crs(
@@ -120,7 +126,13 @@ def IBM_delft_case(machine_conf: dict) -> dales_simulation:
 
 
 def IBM_case(machine_conf: dict) -> dales_simulation:
-    """Construct a simulation including an IBM configuration."""
+    """#TODO
+    - Purpose: Construct a simulation including an IBM configuration
+    - document inputs `machine_conf`; result `sim`
+    [Previous docstring:
+    Construct a simulation including an IBM configuration.
+    ]
+    """
     sim = dales_simulation("IBM", machine_conf)
 
     sim.add(DefaultNamelistModule())
@@ -193,7 +205,13 @@ def IBM_case(machine_conf: dict) -> dales_simulation:
 
 
 def assert_ibm_files_written(machine_conf) -> None:
-    """Test that IBM files are written correctly."""
+    """#TODO
+    - Purpose: Test that IBM files are written correctly
+    - document inputs `machine_conf`
+    [Previous docstring:
+    Test that IBM files are written correctly.
+    ]
+    """
 
     sim = IBM_case(machine_conf("ibm_files"))
     sim.sim_preprocessing_pipeline()
@@ -232,7 +250,13 @@ def ibm_sources(machine_conf):
 def test_ibm_modification_priority_relative_to_terrain(
     ibm_sources, monkeypatch, priority, expected
 ):
-    """Higher-priority modifications run after terrain; lower-priority ones are replaced."""
+    """#TODO
+    - Purpose: Higher-priority modifications run after terrain; lower-priority ones are replaced
+    - document inputs `ibm_sources`, `monkeypatch`, `priority`, `expected`
+    [Previous docstring:
+    Higher-priority modifications run after terrain; lower-priority ones are replaced.
+    ]
+    """
     monkeypatch.setattr(
         ibm_module, "get_process_ahn", lambda *args, **kwargs: np.full((4, 4), 10.0)
     )
@@ -247,7 +271,13 @@ def test_ibm_modification_priority_relative_to_terrain(
 
 
 def test_ibm_sources_preserve_equal_priority_order_and_groups(ibm_sources):
-    """Equal-priority sources retain insertion order and apply grouped modifications."""
+    """#TODO
+    - Purpose: Equal-priority sources retain insertion order and apply grouped modifications
+    - document inputs `ibm_sources`
+    [Previous docstring:
+    Equal-priority sources retain insertion order and apply grouped modifications.
+    ]
+    """
     ibm_sources.add(
         [
             IBMModification(mask=AllMask(), height=10.0),
@@ -267,7 +297,13 @@ def test_ibm_sources_preserve_equal_priority_order_and_groups(ibm_sources):
 
 @pytest.mark.parametrize("ahn_priority, expected", [(-10, 10.0), (10, 20.0)])
 def test_ibm_terrain_order_and_holes(ibm_sources, monkeypatch, ahn_priority, expected):
-    """Terrain sources follow priority while zero-valued AHN holes keep the prior terrain."""
+    """#TODO
+    - Purpose: Terrain sources follow priority while zero-valued AHN holes keep the prior terrain
+    - document inputs `ibm_sources`, `monkeypatch`, `ahn_priority`, `expected`
+    [Previous docstring:
+    Terrain sources follow priority while zero-valued AHN holes keep the prior terrain.
+    ]
+    """
     ahn = np.full((4, 4), 20.0)
     ahn[0, 0] = 0.0
     monkeypatch.setattr(ibm_module, "get_process_ahn", lambda *args, **kwargs: ahn)
@@ -290,7 +326,13 @@ def test_ibm_terrain_order_and_holes(ibm_sources, monkeypatch, ahn_priority, exp
     "mode, height, expected", [("replace", 0, 0), ("subtract", 20, 0)]
 )
 def test_ibm_modifications_can_clear_heights(ibm_sources, mode, height, expected):
-    """Replace-zero and subtractive modifications can clear existing building heights."""
+    """#TODO
+    - Purpose: Replace-zero and subtractive modifications can clear existing building heights
+    - document inputs `ibm_sources`, `mode`, `height`, `expected`
+    [Previous docstring:
+    Replace-zero and subtractive modifications can clear existing building heights.
+    ]
+    """
     ibm_sources.add(IBMModification(mask=AllMask(), height=10), priority=0)
     ibm_sources.add(
         IBMModification(mask=AllMask(), height=height, mode=mode), priority=100
@@ -300,7 +342,13 @@ def test_ibm_modifications_can_clear_heights(ibm_sources, mode, height, expected
 
 
 def test_ibm_rejects_terrain_shape_mismatch(ibm_sources, monkeypatch):
-    """A terrain array whose shape differs from the grid raises ValueError."""
+    """#TODO
+    - Purpose: A terrain array whose shape differs from the grid raises ValueError
+    - document inputs `ibm_sources`, `monkeypatch`
+    [Previous docstring:
+    A terrain array whose shape differs from the grid raises ValueError.
+    ]
+    """
     monkeypatch.setattr(
         ibm_module, "get_process_ahn", lambda *args, **kwargs: np.ones((2, 2))
     )
@@ -310,14 +358,26 @@ def test_ibm_rejects_terrain_shape_mismatch(ibm_sources, monkeypatch):
 
 
 def test_ibm_without_sources_starts_flat(ibm_sources):
-    """An IBM module without terrain sources prepares an all-zero height field."""
+    """#TODO
+    - Purpose: An IBM module without terrain sources prepares an all-zero height field
+    - document inputs `ibm_sources`
+    [Previous docstring:
+    An IBM module without terrain sources prepares an all-zero height field.
+    ]
+    """
     assert not ibm_sources.has_terrain_source()
     ibm_sources.prepare_calculation()
     np.testing.assert_array_equal(ibm_sources.ibm_generator.bc_height, 0.0)
 
 
 def test_ibm_sources_roundtrip_through_yaml():
-    """YAML roundtrip preserves typed sources, priorities, and source configuration."""
+    """#TODO
+    - Purpose: YAML roundtrip preserves typed sources, priorities, and source configuration
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    YAML roundtrip preserves typed sources, priorities, and source configuration.
+    ]
+    """
     original = IBMModule(thlibm=293.15, thlroof=293.15)
     original.add(IBMModification(mask=AllMask(), height=2.0, mode="add"), priority=100)
     original.add(
@@ -348,7 +408,13 @@ def test_ibm_sources_roundtrip_through_yaml():
 def test_ibm_terrain_loaders_only_receive_source_parameters(
     ibm_sources, monkeypatch, tmp_path
 ):
-    """AHN and DEM loaders receive only the grid and configured source options."""
+    """#TODO
+    - Purpose: AHN and DEM loaders receive only the grid and configured source options
+    - document inputs `ibm_sources`, `monkeypatch`, `tmp_path`
+    [Previous docstring:
+    AHN and DEM loaders receive only the grid and configured source options.
+    ]
+    """
     ahn_loader = Mock(return_value=np.full((4, 4), 10.0))
     dem_loader = Mock(return_value=np.full((4, 4), 20.0))
     monkeypatch.setattr(ibm_module, "get_process_ahn", ahn_loader)
@@ -390,7 +456,13 @@ def test_ibm_terrain_loaders_only_receive_source_parameters(
 def test_ibm_postprocessing_combines_sources_without_changing_previous_layers(
     ibm_sources,
 ):
-    """Postprocessing combines its modifications without overwriting prior layers elsewhere."""
+    """#TODO
+    - Purpose: Postprocessing combines its modifications without overwriting prior layers elsewhere
+    - document inputs `ibm_sources`
+    [Previous docstring:
+    Postprocessing combines its modifications without overwriting prior layers elsewhere.
+    ]
+    """
     ibm_sources.add(IBMModification(mask=AllMask(), height=3), priority=0)
     ibm_sources.add(
         IBMPostProcessing(
@@ -413,7 +485,13 @@ def test_ibm_postprocessing_combines_sources_without_changing_previous_layers(
 
 
 def test_ibm_accepts_custom_source(ibm_sources):
-    """A custom source implementing apply_source can set the IBM height field."""
+    """#TODO
+    - Purpose: A custom source implementing apply_source can set the IBM height field
+    - document inputs `ibm_sources`
+    [Previous docstring:
+    A custom source implementing apply_source can set the IBM height field.
+    ]
+    """
 
     class CustomSource:
         def apply_source(self, context):
@@ -428,7 +506,13 @@ def test_ibm_accepts_custom_source(ibm_sources):
 def test_ibm_postprocessing_mode_and_zero_width_buffer(
     ibm_sources, monkeypatch, subtract_mode, expected
 ):
-    """Zero-width postprocessing supports both DEM subtraction and direct replacement."""
+    """#TODO
+    - Purpose: Zero-width postprocessing supports both DEM subtraction and direct replacement
+    - document inputs `ibm_sources`, `monkeypatch`, `subtract_mode`, `expected`
+    [Previous docstring:
+    Zero-width postprocessing supports both DEM subtraction and direct replacement.
+    ]
+    """
     terrain = np.full((4, 4), 2.0)
     terrain[0, 0] = 0
     terrain[-1, -1] = 7.9
@@ -445,7 +529,13 @@ def test_ibm_postprocessing_mode_and_zero_width_buffer(
 
 
 def test_ibm_postprocessing_nested_layers_roundtrip_and_apply(ibm_sources):
-    """Nested postprocessing sources survive YAML and apply their configured layers."""
+    """#TODO
+    - Purpose: Nested postprocessing sources survive YAML and apply their configured layers
+    - document inputs `ibm_sources`
+    [Previous docstring:
+    Nested postprocessing sources survive YAML and apply their configured layers.
+    ]
+    """
     source = IBMPostProcessing(
         IBMPostProcessing(
             [
@@ -475,7 +565,13 @@ def test_ibm_postprocessing_nested_layers_roundtrip_and_apply(ibm_sources):
 
 @pytest.mark.parametrize("width", [-1, 1.5])
 def test_ibm_postprocessing_rejects_invalid_buffer(ibm_sources, width):
-    """Negative or non-integer zero buffers raise ValueError during preparation."""
+    """#TODO
+    - Purpose: Negative or non-integer zero buffers raise ValueError during preparation
+    - document inputs `ibm_sources`, `width`
+    [Previous docstring:
+    Negative or non-integer zero buffers raise ValueError during preparation.
+    ]
+    """
     ibm_sources.add(IBMPostProcessing(FromAHN(), zeroes_buffer=width), priority=0)
     with pytest.raises(ValueError, match="non-negative integer"):
         ibm_sources.prepare_calculation()
@@ -486,7 +582,13 @@ def test_ibm_postprocessing_rejects_invalid_buffer(ibm_sources, width):
     [(object(), 0, "Unsupported IBM source"), (FromAHN(), "high", "integer")],
 )
 def test_ibm_rejects_invalid_source_entries(source, priority, message):
-    """Unsupported source types and non-integer priorities are rejected without mutation."""
+    """#TODO
+    - Purpose: Unsupported source types and non-integer priorities are rejected without mutation
+    - document inputs `source`, `priority`, `message`
+    [Previous docstring:
+    Unsupported source types and non-integer priorities are rejected without mutation.
+    ]
+    """
     module = IBMModule()
     with pytest.raises(TypeError, match=message):
         module.add(source, priority=priority)
@@ -494,14 +596,26 @@ def test_ibm_rejects_invalid_source_entries(source, priority, message):
 
 
 def test_ibm_validates_sources_before_preparation(ibm_sources):
-    """Directly appended legacy sources fail validation before calculation begins."""
+    """#TODO
+    - Purpose: Directly appended legacy sources fail validation before calculation begins
+    - document inputs `ibm_sources`
+    [Previous docstring:
+    Directly appended legacy sources fail validation before calculation begins.
+    ]
+    """
     ibm_sources.sources.append(FromAHN())
     with pytest.raises(TypeError, match=r"add\(source, priority="):
         ibm_sources.prepare_calculation()
 
 
 def test_ibm_checks_grouped_modification_modes():
-    """Invalid modification modes inside a source group fail settings validation."""
+    """#TODO
+    - Purpose: Invalid modification modes inside a source group fail settings validation
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Invalid modification modes inside a source group fail settings validation.
+    ]
+    """
     module = IBMModule(thlibm=293.15, thlroof=293.15)
     module.add(
         IBMModifications([IBMModification(mask=AllMask(), mode="invalid")]), priority=0
@@ -511,7 +625,13 @@ def test_ibm_checks_grouped_modification_modes():
 
 
 def test_ibm_checks_each_dem_source(tmp_path):
-    """Settings validation checks every DEM path and reports a missing source file."""
+    """#TODO
+    - Purpose: Settings validation checks every DEM path and reports a missing source file
+    - document inputs `tmp_path`
+    [Previous docstring:
+    Settings validation checks every DEM path and reports a missing source file.
+    ]
+    """
     existing = tmp_path / "terrain.tif"
     existing.touch()
     module = IBMModule(thlibm=293.15, thlroof=293.15)

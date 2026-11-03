@@ -38,7 +38,13 @@ def set_nml_section(
     value: Any,
     raise_conflict: bool = False,
 ) -> None:
-    """Set multiple key-value pairs in a namelist section."""
+    """#TODO
+    - Purpose: Set multiple key-value pairs in a namelist section
+    - document inputs `nml`, `nml_docs`, `nml_module_setter`, `section`, `key`; errors `ValueError`
+    [Previous docstring:
+    Set multiple key-value pairs in a namelist section.
+    ]
+    """
     if section not in nml:
         nml[section] = {}
     if section not in nml_docs:
@@ -53,7 +59,13 @@ def set_nml_section(
 
 @dataclass
 class simulation_module(ABC):
-    """Detached configuration bound explicitly to a simulation via ``sim.add()``."""
+    """#TODO
+    - Purpose: Detached configuration bound explicitly to a simulation via ``sim.add()``
+    - document fields `_sim`, `module_name`, `do_config_done`, `prepare_calculation_done`, `_prepare_in_progress`
+    [Previous docstring:
+    Detached configuration bound explicitly to a simulation via ``sim.add()``.
+    ]
+    """
 
     _sim: "dales_simulation | None" = field(
         default=None,
@@ -104,7 +116,13 @@ class simulation_module(ABC):
 
     @property
     def sim(self) -> "dales_simulation":
-        """Return the bound simulation, raising for detached configurations."""
+        """#TODO
+        - Purpose: Return the bound simulation, raising for detached configurations
+        - document errors `RuntimeError`
+        [Previous docstring:
+        Return the bound simulation, raising for detached configurations.
+        ]
+        """
         if self._sim is None:
             raise RuntimeError(
                 "Module is detached; attach it with sim.add(module) first"
@@ -112,7 +130,13 @@ class simulation_module(ABC):
         return self._sim
 
     def _attach_to_sim(self, sim: "dales_simulation") -> None:
-        """Bind before invoking subclass attachment hooks."""
+        """#TODO
+        - Purpose: Bind before invoking subclass attachment hooks
+        - document inputs `sim`; errors `TypeError`, `ValueError`
+        [Previous docstring:
+        Bind before invoking subclass attachment hooks.
+        ]
+        """
         from moda.modular.dales_simulation import dales_simulation
 
         if not isinstance(sim, dales_simulation):
@@ -126,13 +150,19 @@ class simulation_module(ABC):
         self._attachment_initialized = True
 
     def apply_namelist_from_fields(self) -> None:
-        """Apply dataclass field values to the namelist using field metadata.
+        """#TODO
+        - Purpose: Apply dataclass field values to the namelist using field metadata
+        - Key detail: Namelist bindings are declared with ``nml_field`` / ``NamelistSpec``
+        [Previous docstring:
+        Apply dataclass field values to the namelist using field metadata.
 
-        Namelist bindings are declared with ``nml_field`` / ``NamelistSpec``.
-                Other field metadata keys include:
+                Namelist bindings are declared with ``nml_field`` / ``NamelistSpec``.
+                        Other field metadata keys include:
 
-                * ``forcing_var``: Variable whose t=0 value (from another module's time
-                    series, such as LS2D) replaces a plain value of this field.
+                        * ``forcing_var``: Variable whose t=0 value (from another module's time
+                            series, such as LS2D) replaces a plain value of this field.
+
+        ]
         """
 
         for dataclass_field in fields(self):
@@ -188,7 +218,13 @@ class simulation_module(ABC):
         value: Any,
         raise_conflict: bool = False,
     ) -> None:
-        """Helper to set a single namelist section/key from within module methods."""
+        """#TODO
+        - Purpose: Helper to set a single namelist section/key from within module methods
+        - document inputs `section`, `key`, `value`, `raise_conflict`
+        [Previous docstring:
+        Helper to set a single namelist section/key from within module methods.
+        ]
+        """
         set_nml_section(
             self.nml,
             self.nml_docs,
@@ -201,29 +237,59 @@ class simulation_module(ABC):
 
     @property
     def grid(self) -> "GridDales":
-        """Access grid from parent simulation."""
+        """#TODO
+        - Purpose: Access grid from parent simulation
+        - document errors `ValueError`
+        [Previous docstring:
+        Access grid from parent simulation.
+        ]
+        """
         if self.sim.grid is None:
             raise ValueError("Grid is not initialized in the parent simulation.")
         return self.sim.grid
 
     @property
     def output_path(self) -> Path:
-        """Access output_path from parent simulation."""
+        """#TODO
+        - Purpose: Access output_path from parent simulation
+        - State the relevant inputs, outputs, and behavior from this implementation
+        [Previous docstring:
+        Access output_path from parent simulation.
+        ]
+        """
         return self.sim.output_path
 
     @property
     def nml(self) -> Namelist:
-        """Access namelist from parent simulation."""
+        """#TODO
+        - Purpose: Access namelist from parent simulation
+        - State the relevant inputs, outputs, and behavior from this implementation
+        [Previous docstring:
+        Access namelist from parent simulation.
+        ]
+        """
         return self.sim.nml
 
     @property
     def nml_docs(self) -> NamelistDoc:
-        """Access namelist documentation from parent simulation."""
+        """#TODO
+        - Purpose: Access namelist documentation from parent simulation
+        - State the relevant inputs, outputs, and behavior from this implementation
+        [Previous docstring:
+        Access namelist documentation from parent simulation.
+        ]
+        """
         return self.sim.nml_docs
 
     @property
     def exp_id(self) -> int:
-        """Access experiment ID from parent simulation."""
+        """#TODO
+        - Purpose: Access experiment ID from parent simulation
+        - document result `exp_id`; errors `RuntimeError`
+        [Previous docstring:
+        Access experiment ID from parent simulation.
+        ]
+        """
         exp_id = self.sim.exp_id
         if exp_id is None:
             raise RuntimeError("Experiment ID is not initialized")
@@ -231,17 +297,29 @@ class simulation_module(ABC):
 
     @property
     def required_folder_list(self) -> list[str]:
-        """Access required_folder_list from parent simulation.
+        """#TODO
+        - Purpose: Access required_folder_list from parent simulation
+        - Key detail: This is used by modules that need to register additional
+        [Previous docstring:
+        Access required_folder_list from parent simulation.
 
-        This is used by modules that need to register additional
-        folders whose contents must be linked or copied to the
-        runtime directory (e.g. emissions, radiation tables).
+                This is used by modules that need to register additional
+                folders whose contents must be linked or copied to the
+                runtime directory (e.g. emissions, radiation tables).
+
+        ]
         """
 
         return self.sim.required_folder_list
 
     def retrieve_module[T: simulation_module](self, module_name: type[T]) -> T:
-        """Helper to retrieve another module from the parent simulation by name."""
+        """#TODO
+        - Purpose: Helper to retrieve another module from the parent simulation by name
+        - document inputs `module_name`; result `self.sim.retrieve_module`; errors `KeyError`
+        [Previous docstring:
+        Helper to retrieve another module from the parent simulation by name.
+        ]
+        """
         try:
             return self.sim.retrieve_module(module_name)
         except KeyError:
@@ -250,41 +328,83 @@ class simulation_module(ABC):
             )
 
     def module_exists(self, module_name: type["simulation_module"]) -> bool:
-        """Check if a module with the given name exists in the parent simulation."""
+        """#TODO
+        - Purpose: Check if a module with the given name exists in the parent simulation
+        - document inputs `module_name`; result `self.sim.module_exists`
+        [Previous docstring:
+        Check if a module with the given name exists in the parent simulation.
+        ]
+        """
         return self.sim.module_exists(module_name)
 
     def _initialize_from_sim(self, sim: "dales_simulation") -> None:
-        """Optional hook for simulation-specific attachment side effects."""
+        """#TODO
+        - Purpose: Optional hook for simulation-specific attachment side effects
+        - document inputs `sim`
+        [Previous docstring:
+        Optional hook for simulation-specific attachment side effects.
+        ]
+        """
         # TODO add sim here?
 
     def do_config(self) -> None:
-        """Configure namelist and settings for this module.
+        """#TODO
+        - Purpose: Configure namelist and settings for this module
+        - Key detail: This is called before prepare_calculation() and should be used by
+        [Previous docstring:
+        Configure namelist and settings for this module.
 
-        This is called before prepare_calculation() and should be used by
-        configuration modules (like DomainConfigModule, RunConfigModule, etc.)
-        to set up namelist parameters.
+                This is called before prepare_calculation() and should be used by
+                configuration modules (like DomainConfigModule, RunConfigModule, etc.)
+                to set up namelist parameters.
 
-        Default implementation does nothing. Override in subclasses as needed.
+                Default implementation does nothing. Override in subclasses as needed.
+
+        ]
         """
 
     def check_settings(self) -> None:
-        """Check and validate settings for this module.
+        """#TODO
+        - Purpose: Check and validate settings for this module
+        - Key detail: This is called after all do_config() methods have completed, allowing
+        [Previous docstring:
+        Check and validate settings for this module.
 
-        This is called after all do_config() methods have completed, allowing
-        modules to check for conflicts and validate that the full configuration
-        is valid.
+                This is called after all do_config() methods have completed, allowing
+                modules to check for conflicts and validate that the full configuration
+                is valid.
 
-        Default implementation does nothing. Override in subclasses as needed.
+                Default implementation does nothing. Override in subclasses as needed.
+
+        ]
         """
 
     def prepare_calculation(self) -> None:
-        """Prepare data and setup for calculations."""
+        """#TODO
+        - Purpose: Prepare data and setup for calculations
+        - State the relevant inputs, outputs, and behavior from this implementation
+        [Previous docstring:
+        Prepare data and setup for calculations.
+        ]
+        """
 
     def write_files(self) -> None:
-        """Write output files for this module."""
+        """#TODO
+        - Purpose: Write output files for this module
+        - State the relevant inputs, outputs, and behavior from this implementation
+        [Previous docstring:
+        Write output files for this module.
+        ]
+        """
 
     def ensure_prepared(self) -> None:
-        """Run ``prepare_calculation`` once; safe to call from dependent modules."""
+        """#TODO
+        - Purpose: Run ``prepare_calculation`` once; safe to call from dependent modules
+        - document errors `RuntimeError`
+        [Previous docstring:
+        Run ``prepare_calculation`` once; safe to call from dependent modules.
+        ]
+        """
 
         if self.prepare_calculation_done:
             return
@@ -310,7 +430,13 @@ class simulation_module(ABC):
         return None
 
     def provided_forcings(self) -> ForcingSet:
-        """``provide_forcings()``, evaluated only once."""
+        """#TODO
+        - Purpose: ``provide_forcings()``, evaluated only once
+        - document errors `RuntimeError`
+        [Previous docstring:
+        ``provide_forcings()``, evaluated only once.
+        ]
+        """
         if getattr(self, "_provided_forcings", None) is None:
             self._provided_forcings = self.provide_forcings()
         if self._provided_forcings is None:
@@ -318,11 +444,17 @@ class simulation_module(ABC):
         return self._provided_forcings
 
     def provide_forcings(self) -> ForcingSet:
-        """Forcings provided by this module.
+        """#TODO
+        - Purpose: Forcings provided by this module
+        - Key detail: The default exposes dataclass fields holding a ``TimeDependentScalar``
+        [Previous docstring:
+        Forcings provided by this module.
 
-        The default exposes dataclass fields holding a ``TimeDependentScalar``
-        as time series of the variable named by ``metadata["forcing_var"]``
-        (or by the field name). Override for richer providers.
+                The default exposes dataclass fields holding a ``TimeDependentScalar``
+                as time series of the variable named by ``metadata["forcing_var"]``
+                (or by the field name). Override for richer providers.
+
+        ]
         """
 
         forcings = ForcingSet()
@@ -344,7 +476,13 @@ class simulation_module(ABC):
         return forcings
 
     def _external_forcing_start_value(self, var_name: str) -> float | None:
-        """t=0 value of a series for ``var_name`` provided by another module, if any."""
+        """#TODO
+        - Purpose: t=0 value of a series for ``var_name`` provided by another module, if any
+        - document inputs `var_name`; result `float`
+        [Previous docstring:
+        t=0 value of a series for ``var_name`` provided by another module, if any.
+        ]
+        """
 
         if not self.check_settings_done:
             return None

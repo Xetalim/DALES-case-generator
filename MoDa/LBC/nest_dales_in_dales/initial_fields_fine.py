@@ -17,23 +17,29 @@ logger.debug("Entered module: %s", __name__)
 def initial_fields_fine(
     input_json: OpenBoundaryConfig, grid: GridDalesOpenBC, output_path: Path
 ) -> xr.Dataset:
-    """Get initial fields for the fine grid in a nested DALES simulation.
+    """#TODO
+    - Purpose: Get initial fields for the fine grid in a nested DALES simulation
+    - Key detail: This function attempts to load the initial fields from the host simulation's
+    [Previous docstring:
+    Get initial fields for the fine grid in a nested DALES simulation.
 
-    This function attempts to load the initial fields from the host simulation's
-    ``initfields.inp.*.nc`` files. If those are not available, it falls back to
-    the vertical-profile file ``init.*.nc`` and constructs horizontally uniform
-    3D fields on the fine grid.
+        This function attempts to load the initial fields from the host simulation's
+        ``initfields.inp.*.nc`` files. If those are not available, it falls back to
+        the vertical-profile file ``init.*.nc`` and constructs horizontally uniform
+        3D fields on the fine grid.
 
-    :param input_json: Configuration dict for LBC
-    :param grid: Grid object describing the output grid for open boundaries, which is different from the normal DALES grid.
-    :type grid: GridDalesOpenBC
-    :param output_path: Where the data should be output.
-    :type output_path: Path
+        :param input_json: Configuration dict for LBC
+        :param grid: Grid object describing the output grid for open boundaries, which is different from the normal DALES grid.
+        :type grid: GridDalesOpenBC
+        :param output_path: Where the data should be output.
+        :type output_path: Path
 
-    Gets the initial fields for the current simulation from the host
-    ``initfields.inp.*.nc``. If that file is not available, fall back to the
-    vertical-profile file ``init.*.nc`` (where zh == zt) and build a
-    horizontally uniform 3D initial field from those profiles.
+        Gets the initial fields for the current simulation from the host
+        ``initfields.inp.*.nc``. If that file is not available, fall back to the
+        vertical-profile file ``init.*.nc`` (where zh == zt) and build a
+        horizontally uniform 3D initial field from those profiles.
+
+    ]
     """
     if input_json.inpath is None:
         raise ValueError("input_json.inpath must be specified")
@@ -121,10 +127,16 @@ def initial_fields_fine(
         def _make_uniform_field(
             profile: np.ndarray, dims: tuple[str, ...]
         ) -> np.ndarray:
-            """Broadcast 1D vertical profile over the given spatial dims.
+            """#TODO
+            - Purpose: Broadcast 1D vertical profile over the given spatial dims
+            - Key detail: dims is a tuple like ("yt", "xm", "zt") or ("yt", "xt", "zm")
+            [Previous docstring:
+            Broadcast 1D vertical profile over the given spatial dims.
 
-            dims is a tuple like ("yt", "xm", "zt") or ("yt", "xt", "zm").
-            The vertical dimension is assumed to be either "zt" or "zm".
+                        dims is a tuple like ("yt", "xm", "zt") or ("yt", "xt", "zm").
+                        The vertical dimension is assumed to be either "zt" or "zm".
+
+            ]
             """
 
             shape = [len(coords[d][1]) for d in dims]

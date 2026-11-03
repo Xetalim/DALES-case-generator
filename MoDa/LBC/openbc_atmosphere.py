@@ -1,4 +1,10 @@
-"""Atmosphere-profile open-boundary module."""
+"""#TODO
+- Purpose: Atmosphere-profile open-boundary module
+- identify public entry points `Nest_in_AtmosphereProfiles`
+[Previous docstring:
+Atmosphere-profile open-boundary module.
+]
+"""
 
 import logging
 from dataclasses import dataclass, field
@@ -29,7 +35,13 @@ logger = logging.getLogger(__name__)
 
 @dataclass(kw_only=True)
 class _AtmosphereProfilesOpenBCOptions:
-    """Explicit homogeneous boundary and initialization profiles."""
+    """#TODO
+    - Purpose: Explicit homogeneous boundary and initialization profiles
+    - document fields `u`, `v`, `w`, `thl`, `qt`
+    [Previous docstring:
+    Explicit homogeneous boundary and initialization profiles.
+    ]
+    """
 
     u: AtmosphericProfile | InterpolatedProfile | list[TimedAtmosphereProfile]
     v: AtmosphericProfile | InterpolatedProfile | list[TimedAtmosphereProfile]

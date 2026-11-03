@@ -1,4 +1,10 @@
-"""Base classes for DALES simulation modules."""
+"""#TODO
+- Purpose: Base classes for DALES simulation modules
+- identify public entry points `yaml_equivalent_of_path`, `check_core_amounts`, `DefaultNamelistModule`, `TimeModule`
+[Previous docstring:
+Base classes for DALES simulation modules.
+]
+"""
 
 import logging
 import os
@@ -44,28 +50,34 @@ yaml.add_multi_representer(PosixPath, yaml_equivalent_of_path)
 
 
 def check_core_amounts(machine_conf: Any, nml: Namelist) -> tuple[int, int, int]:
-    """Adjust core count and MPI decomposition for DALES.
+    """#TODO
+    - Purpose: Adjust core count and MPI decomposition for DALES
+    - Key detail: This helper chooses a decomposition (nprocx, nprocy, nprocs) such that:
+    [Previous docstring:
+    Adjust core count and MPI decomposition for DALES.
 
-    This helper chooses a decomposition (nprocx, nprocy, nprocs) such that:
+        This helper chooses a decomposition (nprocx, nprocy, nprocs) such that:
 
-    - The total number of cores is as large as possible but not larger than
-      the requested ``machine_conf["job_conf"]["numcores"]``.
-    - The decomposition is as "square" as possible, with a slight preference
-      for more cores in the y-direction (nprocy >= nprocx). Examples:
-        - 8 cores  -> nprocx = 2, nprocy = 4
-        - 16 cores -> nprocx = 4, nprocy = 4
-    - Each subdomain is at least 4 grid points wide in both x and y
-      directions: itot / nprocx >= 4 and jtot / nprocy >= 4.
+        - The total number of cores is as large as possible but not larger than
+          the requested ``machine_conf["job_conf"]["numcores"]``.
+        - The decomposition is as "square" as possible, with a slight preference
+          for more cores in the y-direction (nprocy >= nprocx). Examples:
+            - 8 cores  -> nprocx = 2, nprocy = 4
+            - 16 cores -> nprocx = 4, nprocy = 4
+        - Each subdomain is at least 4 grid points wide in both x and y
+          directions: itot / nprocx >= 4 and jtot / nprocy >= 4.
 
-    If no such decomposition exists for the requested core count, the number
-    of cores is reduced until a valid decomposition is found. If even a single
-    core cannot satisfy the minimum subdomain size, we fall back to a fully
-    serial configuration (numcores = nprocx = nprocy = nprocs = 1).
+        If no such decomposition exists for the requested core count, the number
+        of cores is reduced until a valid decomposition is found. If even a single
+        core cannot satisfy the minimum subdomain size, we fall back to a fully
+        serial configuration (numcores = nprocx = nprocy = nprocs = 1).
 
-    If the user has already specified nprocx, nprocy and nprocs in the RUN
-    group, this function leaves the configuration unchanged.
+        If the user has already specified nprocx, nprocy and nprocs in the RUN
+        group, this function leaves the configuration unchanged.
 
-    Returns: ncores_final, nprocx, nprocy
+        Returns: ncores_final, nprocx, nprocy
+
+    ]
     """
 
     ncores_available = int(machine_conf["job_conf"]["numcores"])
@@ -185,12 +197,18 @@ def check_core_amounts(machine_conf: Any, nml: Namelist) -> tuple[int, int, int]
 @register_module
 @dataclass
 class DefaultNamelistModule(simulation_module):
-    """Module that configures default RUN section.
+    """#TODO
+    - Purpose: Module that configures default RUN section
+    - Key detail: This module sets up default values for the RUN section
+    [Previous docstring:
+    Module that configures default RUN section.
 
-    This module sets up default values for the RUN section.
+        This module sets up default values for the RUN section.
 
-    Args:
-        sim: Parent dales_simulation instance
+        Args:
+            sim: Parent dales_simulation instance
+
+    ]
     """
 
     iexpnr: int = nml_field(
@@ -256,17 +274,23 @@ class DefaultNamelistModule(simulation_module):
 @register_module
 @dataclass
 class TimeModule(simulation_module):
-    """Simulation time configuration module.
+    """#TODO
+    - Purpose: Simulation time configuration module
+    - Key detail: Handles time-related parameters in the RUN and DOMAIN sections
+    [Previous docstring:
+    Simulation time configuration module.
 
-    Handles time-related parameters in the RUN and DOMAIN sections.
+        Handles time-related parameters in the RUN and DOMAIN sections.
 
-    Args:
-        sim: Parent dales_simulation instance
-        xtime: Time within the day in hours (0-24)
-        xday: Day of year (1-365/366)
-        xyear: Year
-        runtime: Total runtime in seconds
-        trestart: Restart file write interval in seconds
+        Args:
+            sim: Parent dales_simulation instance
+            xtime: Time within the day in hours (0-24)
+            xday: Day of year (1-365/366)
+            xyear: Year
+            runtime: Total runtime in seconds
+            trestart: Restart file write interval in seconds
+
+    ]
     """
 
     xtime: float = nml_field(
@@ -351,7 +375,13 @@ class TimeModule(simulation_module):
     )
 
     def _apply_datetime_inference(self) -> None:
-        """Infer DOMAIN xyear/xday from NAMDATETIME start date when enabled."""
+        """#TODO
+        - Purpose: Infer DOMAIN xyear/xday from NAMDATETIME start date when enabled
+        - State the relevant inputs, outputs, and behavior from this implementation
+        [Previous docstring:
+        Infer DOMAIN xyear/xday from NAMDATETIME start date when enabled.
+        ]
+        """
         if not self.inferfromdatetime:
             return
 
@@ -360,7 +390,13 @@ class TimeModule(simulation_module):
         self.xday = int(start_dt.timetuple().tm_yday)
 
     def check_settings(self) -> None:
-        """Check time settings validity."""
+        """#TODO
+        - Purpose: Check time settings validity
+        - State the relevant inputs, outputs, and behavior from this implementation
+        [Previous docstring:
+        Check time settings validity.
+        ]
+        """
         self._apply_datetime_inference()
         if self.xyear != self.startyear:
             logger.warning(
@@ -371,19 +407,25 @@ class TimeModule(simulation_module):
 
 
 class dales_simulation:
-    """Main simulation class that manages multiple simulation modules.
+    """#TODO
+    - Purpose: Main simulation class that manages multiple simulation modules
+    - Key detail: Usage:
+    [Previous docstring:
+    Main simulation class that manages multiple simulation modules.
 
-    Usage:
-        sim = dales_simulation(case_name, machine_conf)
-        sim.add(DefaultNamelistModule())
-        sim.add(GridModule())
-        sim.add(LSM.LSMModule())
-        # ... add other modules ...
-        sim._initialize_modules()  # Initialize grid and validation
-        sim.do_config()             # Configure namelist
-        sim.check_settings()        # Validate settings
-        sim.prepare_all_calculations()  # Prepare calculations
-        sim.write_module_files()       # Write output files
+        Usage:
+            sim = dales_simulation(case_name, machine_conf)
+            sim.add(DefaultNamelistModule())
+            sim.add(GridModule())
+            sim.add(LSM.LSMModule())
+            # ... add other modules ...
+            sim._initialize_modules()  # Initialize grid and validation
+            sim.do_config()             # Configure namelist
+            sim.check_settings()        # Validate settings
+            sim.prepare_all_calculations()  # Prepare calculations
+            sim.write_module_files()       # Write output files
+
+    ]
     """
 
     def __init__(
@@ -393,15 +435,21 @@ class dales_simulation:
         *,
         timesteps: list[float] | np.ndarray | None = None,
     ):
-        """Initialize DALES simulation with case name and machine settings.
+        """#TODO
+        - Purpose: Initialize DALES simulation with case name and machine settings
+        - Key detail: Only reads configuration at this stage. All work is deferred to
+        [Previous docstring:
+        Initialize DALES simulation with case name and machine settings.
 
-        Only reads configuration at this stage. All work is deferred to
-        explicit method calls (_initialize_modules, do_config, check_settings,
-        prepare_all_calculations, write_module_files).
+                Only reads configuration at this stage. All work is deferred to
+                explicit method calls (_initialize_modules, do_config, check_settings,
+                prepare_all_calculations, write_module_files).
 
-        Args:
-            case_name: Name of the simulation case
-            machine_conf: Machine configuration dictionary
+                Args:
+                    case_name: Name of the simulation case
+                    machine_conf: Machine configuration dictionary
+
+        ]
         """
         self.case_name = case_name
         self.machine_conf = machine_conf
@@ -427,7 +475,13 @@ class dales_simulation:
         self.timedep = xr.Dataset()
 
     def prepare_time_dependent_forcings(self) -> None:
-        """Interpolate module forcings onto their combined time axis by default."""
+        """#TODO
+        - Purpose: Interpolate module forcings onto their combined time axis by default
+        - document errors `ValueError`
+        [Previous docstring:
+        Interpolate module forcings onto their combined time axis by default.
+        ]
+        """
         self.timedep = xr.Dataset()
         vars_by_name = get_var_by_name()
         forcings = self.forcings()
@@ -479,7 +533,13 @@ class dales_simulation:
             )
 
     def forcings(self) -> ForcingSet:
-        """Merged data provided by all modules; computed once and then reused."""
+        """#TODO
+        - Purpose: Merged data provided by all modules; computed once and then reused
+        - document errors `RuntimeError`
+        [Previous docstring:
+        Merged data provided by all modules; computed once and then reused.
+        ]
+        """
         if self._forcings is None:
             if self._forcings_in_progress:
                 raise RuntimeError(
@@ -500,9 +560,15 @@ class dales_simulation:
         return self.output_path_
 
     def init_output_folder(self) -> None:
-        """Initialize output folder and paths.
+        """#TODO
+        - Purpose: Initialize output folder and paths
+        - Key detail: This method is called explicitly at the start of the workflow
+        [Previous docstring:
+        Initialize output folder and paths.
 
-        This method is called explicitly at the start of the workflow.
+                This method is called explicitly at the start of the workflow.
+
+        ]
         """
         if self._initialized:
             return
@@ -529,13 +595,19 @@ class dales_simulation:
         self._initialized = True
 
     def add(self, module: "simulation_module") -> Self:
-        """Add a module to the simulation registry.
+        """#TODO
+        - Purpose: Add a module to the simulation registry
+        - Key detail: module: A simulation_module instance to add
+        [Previous docstring:
+        Add a module to the simulation registry.
 
-        Args:
-            module: A simulation_module instance to add
+                Args:
+                    module: A simulation_module instance to add
 
-        Returns:
-            self: Returns the simulation instance for chaining
+                Returns:
+                    self: Returns the simulation instance for chaining
+
+        ]
         """
 
         if not isinstance(module, simulation_module):
@@ -562,13 +634,19 @@ class dales_simulation:
         return self.add(module)
 
     def __iadd__(self, module: "simulation_module") -> Self:
-        """In-place addition of a module (+=).
+        """#TODO
+        - Purpose: In-place addition of a module (+=)
+        - Key detail: module: A simulation_module instance to add
+        [Previous docstring:
+        In-place addition of a module (+=).
 
-        Args:
-            module: A simulation_module instance to add
+                Args:
+                    module: A simulation_module instance to add
 
-        Returns:
-            self: Returns the simulation instance
+                Returns:
+                    self: Returns the simulation instance
+
+        ]
         """
         warnings.warn(
             "Using '+=' to add simulation modules is deprecated; use add() instead.",
@@ -578,18 +656,30 @@ class dales_simulation:
         return self.add(module)
 
     def do_config(self) -> None:
-        """Configure all modules.
+        """#TODO
+        - Purpose: Configure all modules
+        - Key detail: Call this explicitly after adding all modules but before check_settings()
+        [Previous docstring:
+        Configure all modules.
 
-        Call this explicitly after adding all modules but before check_settings().
+                Call this explicitly after adding all modules but before check_settings().
+
+        ]
         """
         for module in self.modules:
             module.do_config()
             module.do_config_done = True
 
     def check_settings(self) -> None:
-        """Check settings and validate configuration for all modules.
+        """#TODO
+        - Purpose: Check settings and validate configuration for all modules
+        - Key detail: Call this explicitly after do_config() but before prepare_all_calculations()
+        [Previous docstring:
+        Check settings and validate configuration for all modules.
 
-        Call this explicitly after do_config() but before prepare_all_calculations().
+                Call this explicitly after do_config() but before prepare_all_calculations().
+
+        ]
         """
         # Global checks that depend on a configured namelist
 
@@ -613,11 +703,17 @@ class dales_simulation:
             module.check_settings_done = True
 
     def prepare_all_calculations(self) -> None:
-        """Prepare all modules for calculations.
+        """#TODO
+        - Purpose: Prepare all modules for calculations
+        - Key detail: Call this explicitly after check_settings()
+        [Previous docstring:
+        Prepare all modules for calculations.
 
-        Call this explicitly after check_settings().
-        Modules that depend on others (e.g. forcing consumers) prepare their
-        dependencies on demand via ``ensure_prepared()``.
+                Call this explicitly after check_settings().
+                Modules that depend on others (e.g. forcing consumers) prepare their
+                dependencies on demand via ``ensure_prepared()``.
+
+        ]
         """
         for module in self.modules:
             module.ensure_prepared()
@@ -641,18 +737,36 @@ class dales_simulation:
             self.exp_id = self.nml["RUN"]["iexpnr"]
 
     def retrieve_module[T: simulation_module](self, module_type: type[T]) -> T:
-        """Retrieve a module instance matching the supplied module class."""
+        """#TODO
+        - Purpose: Retrieve a module instance matching the supplied module class
+        - document inputs `module_type`; result `module`; errors `KeyError`
+        [Previous docstring:
+        Retrieve a module instance matching the supplied module class.
+        ]
+        """
         for module in self.modules:
             if isinstance(module, module_type):
                 return module
         raise KeyError(f"Module with type '{module_type}' not found!")
 
     def module_exists(self, module_type: type["simulation_module"]) -> bool:
-        """Check if a module with the given type exists."""
+        """#TODO
+        - Purpose: Check if a module with the given type exists
+        - document inputs `module_type`; result `any`
+        [Previous docstring:
+        Check if a module with the given type exists.
+        ]
+        """
         return any(isinstance(module, module_type) for module in self.modules)
 
     def write_module_files(self) -> None:
-        """Call write_files on all registered modules."""
+        """#TODO
+        - Purpose: Call write_files on all registered modules
+        - document errors `ValueError`
+        [Previous docstring:
+        Call write_files on all registered modules.
+        ]
+        """
         if self.exp_id is None:
             raise ValueError("Experiment ID (exp_id) is not set.")
 
@@ -666,7 +780,13 @@ class dales_simulation:
             )
 
     def write_simulation_files(self) -> None:
-        """Write namelist and required files to case directory."""
+        """#TODO
+        - Purpose: Write namelist and required files to case directory
+        - State the relevant inputs, outputs, and behavior from this implementation
+        [Previous docstring:
+        Write namelist and required files to case directory.
+        ]
+        """
         for file, originalpath in self.required_files.items():
             subprocess.call(
                 [
@@ -714,7 +834,13 @@ class dales_simulation:
             logger.critical("Failed to save simulation configuration to YAML: %s", exc)
 
     def apply_job_configuration(self) -> None:
-        """Apply job configuration and set up file transfers."""
+        """#TODO
+        - Purpose: Apply job configuration and set up file transfers
+        - document errors `ValueError`
+        [Previous docstring:
+        Apply job configuration and set up file transfers.
+        ]
+        """
         job_conf = self.machine_conf.get("job_conf", {})
         configured_template = job_conf.get("job_template", None)
         if configured_template is None:
@@ -801,17 +927,23 @@ class dales_simulation:
         return f"{cls}:\n{parts}"
 
     def sim_preprocessing_pipeline(self) -> None:
-        """Run the full modular pipeline to produce input files.
+        """#TODO
+        - Purpose: Run the full modular pipeline to produce input files
+        - Key detail: This matches the intended workflow:
+        [Previous docstring:
+        Run the full modular pipeline to produce input files.
 
-        This matches the intended workflow:
-        - init_output_folder
-        - setup_module_links
-        - do_config
-        - check_settings
-        - prepare_all_calculations
-        - apply_job_configuration
-        - write_module_files (per-module outputs)
-        - write_simulation_files (namelist and required files)
+                This matches the intended workflow:
+                - init_output_folder
+                - setup_module_links
+                - do_config
+                - check_settings
+                - prepare_all_calculations
+                - apply_job_configuration
+                - write_module_files (per-module outputs)
+                - write_simulation_files (namelist and required files)
+
+        ]
         """
         self.init_output_folder()
         with case_logging(self.output_path):
@@ -824,11 +956,17 @@ class dales_simulation:
             self.write_simulation_files()
 
     def save_sim_to_yaml(self) -> str:
-        """
-        Save a dales_simulation instance to YAML including case_name and modules.
+        """#TODO
+        - Purpose: Save a dales_simulation instance to YAML including case_name and modules
+        - Key detail: sim: dales_simulation instance
+        [Previous docstring:
 
-        Args:
-            sim: dales_simulation instance
+                Save a dales_simulation instance to YAML including case_name and modules.
+
+                Args:
+                    sim: dales_simulation instance
+
+        ]
         """
         # Build a more concise, module-centric representation:
         #
@@ -864,15 +1002,21 @@ class dales_simulation:
 
     @staticmethod
     def load_sim_from_yaml(txt: str, machine_conf: Any = None) -> "dales_simulation":
-        """
-        Load a YAML file into a dales_simulation instance.
+        """#TODO
+        - Purpose: Load a YAML file into a dales_simulation instance
+        - Key detail: txt: str containing YAML content
+        [Previous docstring:
 
-        Args:
-            txt: str containing YAML content
-            machine_conf: machine configuration object
+                Load a YAML file into a dales_simulation instance.
 
-        Returns:
-            sim: populated dales_simulation
+                Args:
+                    txt: str containing YAML content
+                    machine_conf: machine configuration object
+
+                Returns:
+                    sim: populated dales_simulation
+
+        ]
         """
 
         data = yaml.safe_load(txt)

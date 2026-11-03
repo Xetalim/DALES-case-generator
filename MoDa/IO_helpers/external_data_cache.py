@@ -1,4 +1,10 @@
-"""Generic helpers for caching generated and downloaded data."""
+"""#TODO
+- Purpose: Generic helpers for caching generated and downloaded data
+- identify public entry points `cache_root`
+[Previous docstring:
+Generic helpers for caching generated and downloaded data.
+]
+"""
 
 from __future__ import annotations
 
@@ -18,7 +24,13 @@ CASE_ATTRIBUTION_DIRNAME = "external_data_attribution"
 
 
 def cache_root(cache_name: str, sim: dales_simulation | None = None) -> pathlib.Path:
-    """Return the cache directory for a named helper cache."""
+    """#TODO
+    - Purpose: Return the cache directory for a named helper cache
+    - document inputs `cache_name`, `sim`; result `root`
+    [Previous docstring:
+    Return the cache directory for a named helper cache.
+    ]
+    """
     machine_root = _machine_conf_value(
         sim,
         "external_data_cache_root",

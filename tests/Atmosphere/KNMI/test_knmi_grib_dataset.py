@@ -8,7 +8,13 @@ from moda.LBC.nest_dales_in_HARMONIE import nest_dales_in_KNMI as knmi
 
 
 def test_grib_variables_keep_independent_height_coordinates(monkeypatch):
-    """GRIB variables retain separate height coordinates and select the intended level."""
+    """#TODO
+    - Purpose: GRIB variables retain separate height coordinates and select the intended level
+    - document inputs `monkeypatch`; result `SimpleNamespace`
+    [Previous docstring:
+    GRIB variables retain separate height coordinates and select the intended level.
+    ]
+    """
     import earthkit.data as ekd
 
     heights = {"grad": [0], "t": [0, 2, 10, 50, 100, 300], "td": [2]}

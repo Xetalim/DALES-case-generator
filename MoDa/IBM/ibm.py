@@ -1,4 +1,10 @@
-"""Immersed Boundary Method (IBM) module for building and geometry representation."""
+"""#TODO
+- Purpose: Immersed Boundary Method (IBM) module for building and geometry representation
+- identify public entry points `IBMCreatorClass`, `IBMModule`
+[Previous docstring:
+Immersed Boundary Method (IBM) module for building and geometry representation.
+]
+"""
 
 import logging
 from dataclasses import dataclass, field
@@ -24,16 +30,22 @@ logger = logging.getLogger(__name__)
 
 
 class IBMCreatorClass(ModifierClass[IBMModification]):
-    """
-    A class for creating and managing IBM (Immersed Boundary Method) modifications to DALES grid geometry.
+    """#TODO
+    - Purpose: A class for creating and managing IBM (Immersed Boundary Method) modifications to DALES grid geometry
+    - Key detail: This class handles the creation and output of boundary condition heights for immersed boundary
+    [Previous docstring:
 
-    This class handles the creation and output of boundary condition heights for immersed boundary
-    method simulations. It maintains a 2D array of boundary condition heights that can be modified
-    based on geometry specifications and exported to NetCDF format.
+        A class for creating and managing IBM (Immersed Boundary Method) modifications to DALES grid geometry.
 
-    Attributes:
-        bc_height (np.ndarray): A 2D array storing boundary condition heights, initialized with zeros
-                                matching the grid mesh dimensions.
+        This class handles the creation and output of boundary condition heights for immersed boundary
+        method simulations. It maintains a 2D array of boundary condition heights that can be modified
+        based on geometry specifications and exported to NetCDF format.
+
+        Attributes:
+            bc_height (np.ndarray): A 2D array storing boundary condition heights, initialized with zeros
+                                    matching the grid mesh dimensions.
+
+    ]
     """
 
     def __init__(self, grid: GridDales):
@@ -85,11 +97,17 @@ class IBMCreatorClass(ModifierClass[IBMModification]):
 @register_module
 @dataclass
 class IBMModule(simulation_module):
-    """Build IBM heights from terrain and geometric sources in priority order.
+    """#TODO
+    - Purpose: Build IBM heights from terrain and geometric sources in priority order
+    - Key detail: Add sources with ``add(source, priority=...)``. Higher priorities apply
+    [Previous docstring:
+    Build IBM heights from terrain and geometric sources in priority order.
 
-    Add sources with ``add(source, priority=...)``. Higher priorities apply
-    later; equal priorities preserve insertion order. Terrain overlays replace
-    positive cells, while geometric sources can replace, add or subtract heights.
+        Add sources with ``add(source, priority=...)``. Higher priorities apply
+        later; equal priorities preserve insertion order. Terrain overlays replace
+        positive cells, while geometric sources can replace, add or subtract heights.
+
+    ]
     """
 
     sources: list[_PrioritizedIBMSource] = field(
@@ -213,13 +231,25 @@ class IBMModule(simulation_module):
         *,
         priority: int,
     ) -> None:
-        """Add sources at an explicit priority; higher priorities apply later."""
+        """#TODO
+        - Purpose: Add sources at an explicit priority; higher priorities apply later
+        - document inputs `obj`, `priority`
+        [Previous docstring:
+        Add sources at an explicit priority; higher priorities apply later.
+        ]
+        """
         providers = obj if isinstance(obj, list) else [obj]
         entries = [_PrioritizedIBMSource(source, priority) for source in providers]
         self.sources.extend(entries)
 
     def _validate_sources(self) -> None:
-        """Require validated, explicitly prioritized source entries."""
+        """#TODO
+        - Purpose: Require validated, explicitly prioritized source entries
+        - document errors `TypeError`
+        [Previous docstring:
+        Require validated, explicitly prioritized source entries.
+        ]
+        """
         for entry in self.sources:
             if not isinstance(entry, _PrioritizedIBMSource):
                 raise TypeError(
@@ -228,14 +258,26 @@ class IBMModule(simulation_module):
             entry.validate()
 
     def has_terrain_source(self) -> bool:
-        """Return whether any terrain source was configured."""
+        """#TODO
+        - Purpose: Return whether any terrain source was configured
+        - document result `any`
+        [Previous docstring:
+        Return whether any terrain source was configured.
+        ]
+        """
 
         return any(
             getattr(entry.source, "has_terrain_source", False) for entry in self.sources
         )
 
     def _apply_sources(self) -> None:
-        """Apply terrain and geometry from lowest to highest priority."""
+        """#TODO
+        - Purpose: Apply terrain and geometry from lowest to highest priority
+        - document errors `RuntimeError`
+        [Previous docstring:
+        Apply terrain and geometry from lowest to highest priority.
+        ]
+        """
         if self.ibm_generator is None:
             raise RuntimeError("IBM generator has not been initialized")
         self._validate_sources()
@@ -243,7 +285,13 @@ class IBMModule(simulation_module):
             entry.source.apply_source(self.ibm_generator)
 
     def prepare_calculation(self) -> None:
-        """Set up IBM geometry and update namelist."""
+        """#TODO
+        - Purpose: Set up IBM geometry and update namelist
+        - State the relevant inputs, outputs, and behavior from this implementation
+        [Previous docstring:
+        Set up IBM geometry and update namelist.
+        ]
+        """
 
         self.ibm_generator = IBMCreatorClass(self.grid)
         self._apply_sources()
@@ -251,7 +299,13 @@ class IBMModule(simulation_module):
         logger.info("IBMModule: IBM configured and namelist updated")
 
     def check_settings(self) -> None:
-        """Check IBM settings validity."""
+        """#TODO
+        - Purpose: Check IBM settings validity
+        - document errors `ValueError`
+        [Previous docstring:
+        Check IBM settings validity.
+        ]
+        """
 
         self._validate_sources()
         for entry in self.sources:
@@ -277,7 +331,13 @@ class IBMModule(simulation_module):
             raise ValueError("IBMModule.iadv_mom is fixed and must be 2")
 
     def write_files(self) -> None:
-        """Write IBM files."""
+        """#TODO
+        - Purpose: Write IBM files
+        - State the relevant inputs, outputs, and behavior from this implementation
+        [Previous docstring:
+        Write IBM files.
+        ]
+        """
         if self.ibm_generator is not None:
             self.ibm_generator.output_nc(
                 self.output_path / "input" / f"ibm.inp_{self.exp_id:03d}.nc"

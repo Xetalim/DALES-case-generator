@@ -1,4 +1,10 @@
-"""DALES external-data resolution helpers."""
+"""#TODO
+- Purpose: DALES external-data resolution helpers
+- identify public entry points `ExternalDataPaths`, `RrtmgDataPaths`, `resolve_external_data_paths`
+[Previous docstring:
+DALES external-data resolution helpers.
+]
+"""
 
 from __future__ import annotations
 
@@ -32,7 +38,13 @@ CASE_ATTRIBUTION_DIRNAME = "external_data_attribution"
 
 @dataclass(frozen=True)
 class ExternalDataPaths:
-    """Concrete cached paths to external DALES assets."""
+    """#TODO
+    - Purpose: Concrete cached paths to external DALES assets
+    - document fields `rrtmg_lw`, `rrtmg_sw`, `rrtmgp_data_dir`, `van_genuchten_parameters`
+    [Previous docstring:
+    Concrete cached paths to external DALES assets.
+    ]
+    """
 
     rrtmg_lw: pathlib.Path
     rrtmg_sw: pathlib.Path
@@ -42,7 +54,13 @@ class ExternalDataPaths:
 
 @dataclass(frozen=True)
 class RrtmgDataPaths:
-    """Concrete cached paths to RRTMG/RRTMGP assets."""
+    """#TODO
+    - Purpose: Concrete cached paths to RRTMG/RRTMGP assets
+    - document fields `rrtmg_lw`, `rrtmg_sw`, `rrtmgp_data_dir`
+    [Previous docstring:
+    Concrete cached paths to RRTMG/RRTMGP assets.
+    ]
+    """
 
     rrtmg_lw: pathlib.Path
     rrtmg_sw: pathlib.Path
@@ -127,7 +145,13 @@ def _dales_checkout_dir(sim: dales_simulation) -> pathlib.Path:
 
 
 def _has_cached_external_data(repo: pathlib.Path) -> bool:
-    """Return True when all required cached DALES external assets are present."""
+    """#TODO
+    - Purpose: Return True when all required cached DALES external assets are present
+    - document inputs `repo`
+    [Previous docstring:
+    Return True when all required cached DALES external assets are present.
+    ]
+    """
     required_files = [
         repo / "data" / "van_genuchten_parameters.nc",
         repo / "external" / "RRTMG" / "RRTMG_LW" / "data" / "rrtmg_lw.nc",
@@ -166,7 +190,13 @@ def _repo_line(repo_url: str, ref: str, rel_path: str) -> str:
 def _copy_docs_from_roots_to_target(
     roots: list[pathlib.Path], target_dir: pathlib.Path
 ) -> None:
-    """Copy README/LICENSE-like files from source roots into target dir."""
+    """#TODO
+    - Purpose: Copy README/LICENSE-like files from source roots into target dir
+    - document inputs `roots`, `target_dir`
+    [Previous docstring:
+    Copy README/LICENSE-like files from source roots into target dir.
+    ]
+    """
     target_dir.mkdir(parents=True, exist_ok=True)
     for root in roots:
         if not root.exists() or not root.is_dir():
@@ -184,7 +214,13 @@ def _stage_case_attribution(
     include_rrtmg: bool,
     include_van_genuchten: bool,
 ) -> None:
-    """Stage licenses/readmes and source links in case input folder."""
+    """#TODO
+    - Purpose: Stage licenses/readmes and source links in case input folder
+    - document inputs `sim`, `repo`, `include_rrtmg`, `include_van_genuchten`
+    [Previous docstring:
+    Stage licenses/readmes and source links in case input folder.
+    ]
+    """
     input_dir = _resolve_case_input_dir(sim)
     if input_dir is None:
         return
@@ -352,7 +388,13 @@ def _ensure_dales_dev_checkout(sim: dales_simulation) -> pathlib.Path:
 
 
 def _stage_attribution_files(repo: pathlib.Path, target_dir: pathlib.Path) -> None:
-    """Copy README/LICEN?E markdown docs from RRTMG sources into cache metadata."""
+    """#TODO
+    - Purpose: Copy README/LICEN?E markdown docs from RRTMG sources into cache metadata
+    - document inputs `repo`, `target_dir`
+    [Previous docstring:
+    Copy README/LICEN?E markdown docs from RRTMG sources into cache metadata.
+    ]
+    """
     roots = [repo / RRTMG_LW_PATH, repo / RRTMG_SW_PATH, repo / RRTMGP_DATA_PATH]
     _copy_docs_from_roots_to_target(roots, target_dir)
 
@@ -370,7 +412,13 @@ def _require_dir(path: pathlib.Path, hint: str) -> pathlib.Path:
 
 
 def resolve_external_data_paths(sim: dales_simulation) -> ExternalDataPaths:
-    """Resolve radiation and LSM datasets from fixed DALES dev checkout."""
+    """#TODO
+    - Purpose: Resolve radiation and LSM datasets from fixed DALES dev checkout
+    - document inputs `sim`; result `ExternalDataPaths`
+    [Previous docstring:
+    Resolve radiation and LSM datasets from fixed DALES dev checkout.
+    ]
+    """
     repo = _ensure_dales_dev_checkout(sim)
     _stage_case_attribution(
         sim,
@@ -402,7 +450,13 @@ def resolve_external_data_paths(sim: dales_simulation) -> ExternalDataPaths:
 
 
 def resolve_rrtmg_data_paths(sim: dales_simulation) -> RrtmgDataPaths:
-    """Resolve only RRTMG/RRTMGP datasets needed by radiation schemes."""
+    """#TODO
+    - Purpose: Resolve only RRTMG/RRTMGP datasets needed by radiation schemes
+    - document inputs `sim`; result `RrtmgDataPaths`
+    [Previous docstring:
+    Resolve only RRTMG/RRTMGP datasets needed by radiation schemes.
+    ]
+    """
     repo = _ensure_dales_dev_checkout(sim)
     _stage_case_attribution(
         sim,
@@ -429,7 +483,13 @@ def resolve_rrtmg_data_paths(sim: dales_simulation) -> RrtmgDataPaths:
 
 
 def resolve_van_genuchten_path(sim: dales_simulation) -> pathlib.Path:
-    """Resolve only the LSM van Genuchten parameter file."""
+    """#TODO
+    - Purpose: Resolve only the LSM van Genuchten parameter file
+    - document inputs `sim`; result `_require_file`
+    [Previous docstring:
+    Resolve only the LSM van Genuchten parameter file.
+    ]
+    """
     repo = _ensure_dales_dev_checkout(sim)
     _stage_case_attribution(
         sim,

@@ -1,4 +1,10 @@
-"""Define prioritized LSM sources and map datasets onto typed land-use state."""
+"""#TODO
+- Purpose: Define prioritized LSM sources and map datasets onto typed land-use state
+- identify public entry points `distribute_fraction`, `apply_lcz`, `apply_from_netcdf`, `FromLCZ`
+[Previous docstring:
+Define prioritized LSM sources and map datasets onto typed land-use state.
+]
+"""
 
 import pathlib
 from dataclasses import dataclass, field
@@ -43,7 +49,13 @@ def _validate_lcz_options(source: "FromLCZ | FromTop10") -> None:
 def distribute_fraction(
     land_use: dict[LandUseName, LandUseState], fraction: FloatArray, ifs_id: int
 ) -> None:
-    """Share an IFS fraction equally between tiles with the same mapping."""
+    """#TODO
+    - Purpose: Share an IFS fraction equally between tiles with the same mapping
+    - document inputs `land_use`, `fraction`, `ifs_id`
+    [Previous docstring:
+    Share an IFS fraction equally between tiles with the same mapping.
+    ]
+    """
     matching = [
         state for state in land_use.values() if state.definition.ifs_id == ifs_id
     ]
@@ -54,7 +66,13 @@ def distribute_fraction(
 def apply_lcz(
     land_use: dict[LandUseName, LandUseState], soil: SoilFields, dataset: xr.Dataset
 ) -> None:
-    """Populate soil classes and land-use fractions from an LCZ dataset."""
+    """#TODO
+    - Purpose: Populate soil classes and land-use fractions from an LCZ dataset
+    - document inputs `land_use`, `soil`, `dataset`
+    [Previous docstring:
+    Populate soil classes and land-use fractions from an LCZ dataset.
+    ]
+    """
     soil.index_soil[:] = dataset["index_soil"].values
     cover = dataset["ifs_land_cover"].values
     ifs_ids = {state.definition.ifs_id for state in land_use.values()}
@@ -68,7 +86,13 @@ def apply_lcz(
 def apply_from_netcdf(
     land_use: dict[LandUseName, LandUseState], soil: SoilFields, ds: xr.Dataset
 ) -> None:
-    """Populate soil classes and clipped fractional land cover from NetCDF."""
+    """#TODO
+    - Purpose: Populate soil classes and clipped fractional land cover from NetCDF
+    - document inputs `land_use`, `soil`, `ds`
+    [Previous docstring:
+    Populate soil classes and clipped fractional land cover from NetCDF.
+    ]
+    """
     soil.index_soil[:] = ds["index_soil"].values
     water = np.asarray(ds["frac_water"].values, dtype=np.float64).clip(0, 1)
     sea = np.asarray(ds["frac_sea"].values, dtype=np.float64).clip(0, 1)
@@ -96,7 +120,13 @@ def apply_from_netcdf(
 @register_module
 @dataclass
 class FromLCZ:
-    """LCZ classification source; supports the IFS and DEPAC land-use sets."""
+    """#TODO
+    - Purpose: LCZ classification source; supports the IFS and DEPAC land-use sets
+    - document fields `SUPPORTED_LAND_USE_SETS`, `urban_natural_lcz_to_10`, `urban_natural_lcz_to_natural_lsm`
+    [Previous docstring:
+    LCZ classification source; supports the IFS and DEPAC land-use sets.
+    ]
+    """
 
     SUPPORTED_LAND_USE_SETS: ClassVar[frozenset[str]] = frozenset({"ifs", "depac"})
 
@@ -144,12 +174,18 @@ class FromLCZ:
 @register_module
 @dataclass
 class FromTop10:
-    """Apply Top10NL land-use classes to LSM fractions.
+    """#TODO
+    - Purpose: Apply Top10NL land-use classes to LSM fractions
+    - Key detail: This can be combined with ``FromLCZ`` as an overlay. When both are used,
+    [Previous docstring:
+    Apply Top10NL land-use classes to LSM fractions.
 
-    This can be combined with ``FromLCZ`` as an overlay. When both are used,
-    LCZ-derived values are built first and Top10 fractions are then applied.
-    Supports all land-use sets, using direct Top10 ids where available and IFS
-    mappings for catalogues that define IFS classes.
+        This can be combined with ``FromLCZ`` as an overlay. When both are used,
+        LCZ-derived values are built first and Top10 fractions are then applied.
+        Supports all land-use sets, using direct Top10 ids where available and IFS
+        mappings for catalogues that define IFS classes.
+
+    ]
     """
 
     SUPPORTED_LAND_USE_SETS: ClassVar[frozenset[str]] = frozenset(
@@ -198,7 +234,13 @@ class FromTop10:
 @register_module
 @dataclass
 class FromBofek:
-    """Apply BOFEK soil classes to ``index_soil`` for any land-use set."""
+    """#TODO
+    - Purpose: Apply BOFEK soil classes to ``index_soil`` for any land-use set
+    - document fields `SUPPORTED_LAND_USE_SETS`, `spatial_data_path`, `bofek_filename`, `bofek_profile_csv`
+    [Previous docstring:
+    Apply BOFEK soil classes to ``index_soil`` for any land-use set.
+    ]
+    """
 
     SUPPORTED_LAND_USE_SETS: ClassVar[frozenset[str]] = frozenset(
         {"basic", "build", "crop", "depac", "ifs"}
@@ -238,16 +280,22 @@ class FromBofek:
 @register_module
 @dataclass
 class FromNetCDF:
-    """Use a user-supplied NetCDF file as land-surface data source.
+    """#TODO
+    - Purpose: Use a user-supplied NetCDF file as land-surface data source
+    - Key detail: The file must contain:
+    [Previous docstring:
+    Use a user-supplied NetCDF file as land-surface data source.
 
-    The file must contain:
-        * ``FRAC_WATER``, ``FRAC_SEA``: water and ocean fractions.
-        * ``FRAC_NATURE``: natural land fraction, subtyped using ESA WorldCover.
-        * ``FRAC_TOWN``: urban fraction used by SLUrb.
-        * ``D_Z0_town``, ``D_BLD``, ``D_BLD_HEIG``, ``WALL_O_HOR``: optional SLUrb
-            morphology.
+        The file must contain:
+            * ``FRAC_WATER``, ``FRAC_SEA``: water and ocean fractions.
+            * ``FRAC_NATURE``: natural land fraction, subtyped using ESA WorldCover.
+            * ``FRAC_TOWN``: urban fraction used by SLUrb.
+            * ``D_Z0_town``, ``D_BLD``, ``D_BLD_HEIG``, ``WALL_O_HOR``: optional SLUrb
+                morphology.
 
-    This source supports the IFS and DEPAC land-use sets.
+        This source supports the IFS and DEPAC land-use sets.
+
+    ]
     """
 
     SUPPORTED_LAND_USE_SETS: ClassVar[frozenset[str]] = frozenset({"ifs", "depac"})
@@ -280,10 +328,16 @@ LSMSourceSpec = Source[LSMSourceContext]
 @register_module
 @dataclass
 class _PrioritizedSource:
-    """Internal serializable record of a source added with an explicit priority.
+    """#TODO
+    - Purpose: Internal serializable record of a source added with an explicit priority
+    - Key detail: Sources are applied from lowest to highest priority, so higher-priority
+    [Previous docstring:
+    Internal serializable record of a source added with an explicit priority.
 
-    Sources are applied from lowest to highest priority, so higher-priority
-    sources can override values supplied by earlier sources.
+        Sources are applied from lowest to highest priority, so higher-priority
+        sources can override values supplied by earlier sources.
+
+    ]
     """
 
     source: LSMSourceSpec = field(metadata={"serialize": True})
@@ -293,7 +347,13 @@ class _PrioritizedSource:
         self.validate()
 
     def validate(self) -> None:
-        """Reject unsupported providers and non-integer priorities at runtime."""
+        """#TODO
+        - Purpose: Reject unsupported providers and non-integer priorities at runtime
+        - document errors `TypeError`
+        [Previous docstring:
+        Reject unsupported providers and non-integer priorities at runtime.
+        ]
+        """
         if not isinstance(self.source, Source):
             raise TypeError(f"Unsupported LSM source type: {type(self.source)}")
         if not isinstance(self.priority, int):

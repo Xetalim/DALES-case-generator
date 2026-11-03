@@ -10,7 +10,13 @@ from moda.Surface.LSM.LCZ.get_from_lcz import (
 
 
 def test_map_lcz_to_fields_maps_values_for_valid_lcz_cells():
-    """Valid LCZ classes map to the expected building fraction and roughness values."""
+    """#TODO
+    - Purpose: Valid LCZ classes map to the expected building fraction and roughness values
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Valid LCZ classes map to the expected building fraction and roughness values.
+    ]
+    """
     lcz_da = xr.DataArray(
         np.array([[1.0, 1.0], [2.0, 2.0]], dtype=float),
         dims=("y", "x"),
@@ -34,7 +40,13 @@ def test_map_lcz_to_fields_maps_values_for_valid_lcz_cells():
 
 
 def test_apply_urban_natural_lcz_overrides_sets_lcz_to_10_for_urban_pixels():
-    """The urban-natural override changes urban LCZ codes to 10 without changing IFS codes."""
+    """#TODO
+    - Purpose: The urban-natural override changes urban LCZ codes to 10 without changing IFS codes
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    The urban-natural override changes urban LCZ codes to 10 without changing IFS codes.
+    ]
+    """
     lcz_da = xr.DataArray(
         np.array([[11.0, 12.0], [10.0, 14.0]], dtype=float),
         dims=("y", "x"),
@@ -56,7 +68,13 @@ def test_apply_urban_natural_lcz_overrides_sets_lcz_to_10_for_urban_pixels():
 
 
 def test_apply_urban_natural_lcz_overrides_maps_ifs_for_urban_pixels():
-    """The natural-LSM override maps urban LCZ classes to IFS codes while preserving LCZ values."""
+    """#TODO
+    - Purpose: The natural-LSM override maps urban LCZ classes to IFS codes while preserving LCZ values
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    The natural-LSM override maps urban LCZ classes to IFS codes while preserving LCZ values.
+    ]
+    """
     lcz_da = xr.DataArray(
         np.array([[11.0, 12.0], [16.0, 17.0]], dtype=float),
         dims=("y", "x"),

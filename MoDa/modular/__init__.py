@@ -1,7 +1,13 @@
-"""Public API for modular simulation helpers.
+"""#TODO
+- Purpose: Public API for modular simulation helpers
+- Key detail: This subpackage contains the main simulation driver and time-dependent
+[Previous docstring:
+Public API for modular simulation helpers.
 
 This subpackage contains the main simulation driver and time-dependent
 forcing helpers.
+
+]
 """
 
 from ..Core import namelist

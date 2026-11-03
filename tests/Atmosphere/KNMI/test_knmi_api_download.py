@@ -25,7 +25,13 @@ def _response(
 def test_download_resumes_after_connection_interrupt(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """An interrupted download resumes from the partial file and produces the complete payload."""
+    """#TODO
+    - Purpose: An interrupted download resumes from the partial file and produces the complete payload
+    - document inputs `tmp_path`, `monkeypatch`
+    [Previous docstring:
+    An interrupted download resumes from the partial file and produces the complete payload.
+    ]
+    """
     target_path = tmp_path / "forecast.tar"
     interrupted_response = _response(
         200,
@@ -63,7 +69,13 @@ def test_download_resumes_after_connection_interrupt(
 def test_download_restarts_when_server_returns_wrong_range(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """An invalid range response discards the partial file and restarts the download."""
+    """#TODO
+    - Purpose: An invalid range response discards the partial file and restarts the download
+    - document inputs `tmp_path`, `monkeypatch`
+    [Previous docstring:
+    An invalid range response discards the partial file and restarts the download.
+    ]
+    """
     target_path = tmp_path / "forecast.tar"
     partial_path = target_path.with_suffix(".tar.part")
     partial_path.write_bytes(b"old")

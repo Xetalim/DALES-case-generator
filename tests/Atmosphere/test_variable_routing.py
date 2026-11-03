@@ -23,7 +23,13 @@ from moda.modular.dales_simulation import dales_simulation
     ],
 )
 def test_variable_groups(group, names):
-    """Built-in atmospheric and surface variables use their expected variable subclasses."""
+    """#TODO
+    - Purpose: Built-in atmospheric and surface variables use their expected variable subclasses
+    - document inputs `group`, `names`
+    [Previous docstring:
+    Built-in atmospheric and surface variables use their expected variable subclasses.
+    ]
+    """
     assert all(type(getattr(vars, name)) is group for name in names)
 
 
@@ -38,7 +44,13 @@ def test_variable_groups(group, names):
     ],
 )
 def test_nudging_derives_routing_from_target(nudging, target, file_name, boundary_name):
-    """Each nudging variable inherits routing metadata from its physical target variable."""
+    """#TODO
+    - Purpose: Each nudging variable inherits routing metadata from its physical target variable
+    - document inputs `nudging`, `target`, `file_name`, `boundary_name`
+    [Previous docstring:
+    Each nudging variable inherits routing metadata from its physical target variable.
+    ]
+    """
     assert isinstance(nudging, vars.NudgingVariable)
     assert nudging.physical_variable is target
     assert not hasattr(nudging, "fallback")
@@ -55,7 +67,13 @@ def test_nudging_derives_routing_from_target(nudging, target, file_name, boundar
 
 
 def test_custom_nudging_variable():
-    """A custom state variable creates a correctly named, hashable nudging variable."""
+    """#TODO
+    - Purpose: A custom state variable creates a correctly named, hashable nudging variable
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    A custom state variable creates a correctly named, hashable nudging variable.
+    ]
+    """
     target = vars.UVariable("custom_u", "Custom eastward wind", "m/s")
     nudging = vars.NudgingVariable(target)
     assert nudging.name == "custom_u_nudge"
@@ -66,7 +84,13 @@ def test_custom_nudging_variable():
 
 
 def test_custom_variable_nudger_is_registered_once():
-    """Accessing a custom variable's nudger registers one stable instance."""
+    """#TODO
+    - Purpose: Accessing a custom variable's nudger registers one stable instance
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Accessing a custom variable's nudger registers one stable instance.
+    ]
+    """
     target = vars.UVariable("routing_test_u", "Test wind", "m/s")
     previous = list(vars.ALL_VARIABLES)
     try:
@@ -84,14 +108,26 @@ def test_custom_variable_nudger_is_registered_once():
 
 @pytest.mark.parametrize("variable", [vars.dudt_ls, vars.nudging_constant_ua])
 def test_non_state_profiles_have_no_nudger(variable):
-    """Variables that are not state profiles reject nudger creation with TypeError."""
+    """#TODO
+    - Purpose: Variables that are not state profiles reject nudger creation with TypeError
+    - document inputs `variable`
+    [Previous docstring:
+    Variables that are not state profiles reject nudger creation with TypeError.
+    ]
+    """
     with pytest.raises(TypeError, match="state profile"):
         _ = variable.nudger
 
 
 @pytest.mark.parametrize("variable", [vars.ua, vars.va, vars.w, vars.thetal, vars.qt])
 def test_add_routes_physical_profiles_by_destination(variable):
-    """Timed profiles route to nudging series while untimed profiles populate initial fields."""
+    """#TODO
+    - Purpose: Timed profiles route to nudging series while untimed profiles populate initial fields
+    - document inputs `variable`
+    [Previous docstring:
+    Timed profiles route to nudging series while untimed profiles populate initial fields.
+    ]
+    """
     atmo = AtmosphereModule()
     sim = dales_simulation("routing", {})
     sim.grid = SimpleNamespace(zt=np.array([5.0, 15.0]))
@@ -116,7 +152,13 @@ def test_add_routes_physical_profiles_by_destination(variable):
 
 
 def test_profile_addition_operators_are_removed():
-    """Atmosphere profiles must be added through the module API, not arithmetic operators."""
+    """#TODO
+    - Purpose: Atmosphere profiles must be added through the module API, not arithmetic operators
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Atmosphere profiles must be added through the module API, not arithmetic operators.
+    ]
+    """
     atmo = AtmosphereModule()
     configured = AtmosphericProfile(variable=vars.ua, shape=lin(surf_val=2.0, ddz=0.0))
     with pytest.raises(TypeError):
@@ -126,7 +168,13 @@ def test_profile_addition_operators_are_removed():
 
 
 def test_nudging_requires_a_state_profile():
-    """Nudging variables reject surface variables and other nudging variables as targets."""
+    """#TODO
+    - Purpose: Nudging variables reject surface variables and other nudging variables as targets
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Nudging variables reject surface variables and other nudging variables as targets.
+    ]
+    """
     with pytest.raises(TypeError, match="non-nudging profile"):
         vars.NudgingVariable(vars.thls)
     with pytest.raises(TypeError, match="non-nudging profile"):

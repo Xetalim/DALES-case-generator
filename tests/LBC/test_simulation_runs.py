@@ -22,10 +22,16 @@ from moda.vars import *
 
 @pytest.mark.slow
 def test_triple_nested_simulation_setup(machine_conf):
-    """Build a triple-nested simulation (coarse -> mid -> fine) and run preprocessing.
+    """#TODO
+    - Purpose: Build a triple-nested simulation (coarse -> mid -> fine) and run preprocessing
+    - Key detail: This test verifies the nested topology can be constructed and the
+    [Previous docstring:
+    Build a triple-nested simulation (coarse -> mid -> fine) and run preprocessing.
 
-    This test verifies the nested topology can be constructed and the
-    preprocessing pipeline runs without invoking the external DALES binary.
+        This test verifies the nested topology can be constructed and the
+        preprocessing pipeline runs without invoking the external DALES binary.
+
+    ]
     """
 
     conf = machine_conf("triple_nested_sim")

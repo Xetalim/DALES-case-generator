@@ -91,7 +91,13 @@ def prepare_point_indices(
     z_idx: int | Sequence[int] | None = None,
     z: float | Sequence[float] | None = None,
 ) -> tuple[list[int], list[int], list[int] | None] | tuple[int, int, int | None]:
-    """Resolve one-based indices as lists or first-point scalars, with optional z."""
+    """#TODO
+    - Purpose: Resolve one-based indices as lists or first-point scalars, with optional z
+    - document inputs `module_label`, `grid`, `allow_idx_list`, `x_idx`, `y_idx`; result `resolved_x[0]`
+    [Previous docstring:
+    Resolve one-based indices as lists or first-point scalars, with optional z.
+    ]
+    """
 
     def resolve_axis(
         indices: int | Sequence[int] | None,
@@ -137,15 +143,21 @@ def prepare_point_indices(
 @register_module
 @dataclass
 class EasyOutputModule(simulation_module):
-    """Output configuration module for DALES simulation.
-    Outputs fielddumps, cape, cross-sections, and statistics at specified intervals.
-    When added to a simulation, automatically updates the corresponding namelist parameters in the appropriate sections.
+    """#TODO
+    - Purpose: Output configuration module for DALES simulation
+    - Key detail: Outputs fielddumps, cape, cross-sections, and statistics at specified intervals
+    [Previous docstring:
+    Output configuration module for DALES simulation.
+        Outputs fielddumps, cape, cross-sections, and statistics at specified intervals.
+        When added to a simulation, automatically updates the corresponding namelist parameters in the appropriate sections.
 
-    Args:
-        sim: Parent dales_simulation instance
-        output_interval: Time interval(s) for output (can be a single value or list for different output types)
-        enable_output: Whether to enable output (controls lfielddump, lcape, lcross, lstat in namelist)
+        Args:
+            sim: Parent dales_simulation instance
+            output_interval: Time interval(s) for output (can be a single value or list for different output types)
+            enable_output: Whether to enable output (controls lfielddump, lcape, lcross, lstat in namelist)
 
+
+    ]
     """
 
     output_interval: int | list[int] | None = nml_field(
@@ -212,7 +224,13 @@ class EasyOutputModule(simulation_module):
 @register_module
 @dataclass
 class CapeModule(simulation_module):
-    """Dedicated output module for NAMCAPE statistics."""
+    """#TODO
+    - Purpose: Dedicated output module for NAMCAPE statistics
+    - document fields `enabled`, `dtav`, `module_name`; base contract `simulation_module`
+    [Previous docstring:
+    Dedicated output module for NAMCAPE statistics.
+    ]
+    """
 
     enabled: bool = nml_field(
         default=False,
@@ -235,7 +253,13 @@ class CapeModule(simulation_module):
 @register_module
 @dataclass
 class LSMCrossModule(simulation_module):
-    """Dedicated output module for NAMLSMCROSSSECTION statistics."""
+    """#TODO
+    - Purpose: Dedicated output module for NAMLSMCROSSSECTION statistics
+    - document fields `enabled`, `dtav`, `module_name`; base contract `simulation_module`
+    [Previous docstring:
+    Dedicated output module for NAMLSMCROSSSECTION statistics.
+    ]
+    """
 
     enabled: bool = nml_field(
         default=False,
@@ -258,7 +282,13 @@ class LSMCrossModule(simulation_module):
 @register_module
 @dataclass
 class TimestatModule(simulation_module):
-    """Dedicated output module for NAMTIMESTAT statistics."""
+    """#TODO
+    - Purpose: Dedicated output module for NAMTIMESTAT statistics
+    - document fields `enabled`, `dtav`, `module_name`; base contract `simulation_module`
+    [Previous docstring:
+    Dedicated output module for NAMTIMESTAT statistics.
+    ]
+    """
 
     enabled: bool = nml_field(
         default=False,
@@ -281,7 +311,13 @@ class TimestatModule(simulation_module):
 @register_module
 @dataclass
 class StatsModule(simulation_module):
-    """Combined profile-statistics module for GENSTAT, BUDGET, and RADSTAT."""
+    """#TODO
+    - Purpose: Combined profile-statistics module for GENSTAT, BUDGET, and RADSTAT
+    - document fields `enabled`, `dtav`, `timeav`, `radstat_clear_air`, `module_name`; base contract `simulation_module`
+    [Previous docstring:
+    Combined profile-statistics module for GENSTAT, BUDGET, and RADSTAT.
+    ]
+    """
 
     enabled: bool = nml_field(
         default=False,
@@ -316,7 +352,13 @@ class StatsModule(simulation_module):
 @register_module
 @dataclass
 class RadfieldModule(simulation_module):
-    """Dedicated output module for NAMRADFIELD sampling."""
+    """#TODO
+    - Purpose: Dedicated output module for NAMRADFIELD sampling
+    - document fields `enabled`, `dtav`, `timeav`, `module_name`; base contract `simulation_module`
+    [Previous docstring:
+    Dedicated output module for NAMRADFIELD sampling.
+    ]
+    """
 
     enabled: bool = nml_field(
         default=False,
@@ -344,10 +386,16 @@ class RadfieldModule(simulation_module):
 @register_module
 @dataclass
 class CrossSectionOutputModule(simulation_module):
-    """Output configuration module for cross-sections only.
+    """#TODO
+    - Purpose: Output configuration module for cross-sections only
+    - Key detail: This module controls atmospheric cross-section output interval, selected
+    [Previous docstring:
+    Output configuration module for cross-sections only.
 
-    This module controls atmospheric cross-section output interval, selected
-    planes, and their corresponding indices.
+        This module controls atmospheric cross-section output interval, selected
+        planes, and their corresponding indices.
+
+    ]
     """
 
     cross_enabled: bool = nml_field(
@@ -511,22 +559,28 @@ class CrossSectionOutputModule(simulation_module):
 @register_module
 @dataclass
 class CheckSimulationModule(simulation_module):
-    """
-    Module for checking simulation validity and configuration.
+    """#TODO
+    - Purpose: Module for checking simulation validity and configuration
+    - Key detail: This module provides functionality to monitor and validate a DALES simulation
+    [Previous docstring:
 
-    This module provides functionality to monitor and validate a DALES simulation
-    during runtime. It allows output at an interval of `check_interval` seconds, at which DALES prints
-    the currrent simulation time and ETA. It can also check for invalid values, verify tendencies, and
-    optionally stop the simulation if invalid conditions are detected.
+        Module for checking simulation validity and configuration.
 
-    Attributes:
-        check_interval (Optional[int]): Time interval (in seconds) between output.
-            Default is 60 seconds. Mapped to NAMCHECKSIM:tcheck in Fortran namelist.
-            If 0, DALES prints every timestep.
-        stop_on_invalid (bool): If True, stops the simulation when invalid values are detected.
-            Default is False. Mapped to NAMCHECKSIM:lstop in Fortran namelist.
-        check_tendencies (bool): If True, validates model tendencies during runtime checks.
-            Default is False. Mapped to NAMCHECKSIM:lchecktend in Fortran namelist.
+        This module provides functionality to monitor and validate a DALES simulation
+        during runtime. It allows output at an interval of `check_interval` seconds, at which DALES prints
+        the currrent simulation time and ETA. It can also check for invalid values, verify tendencies, and
+        optionally stop the simulation if invalid conditions are detected.
+
+        Attributes:
+            check_interval (Optional[int]): Time interval (in seconds) between output.
+                Default is 60 seconds. Mapped to NAMCHECKSIM:tcheck in Fortran namelist.
+                If 0, DALES prints every timestep.
+            stop_on_invalid (bool): If True, stops the simulation when invalid values are detected.
+                Default is False. Mapped to NAMCHECKSIM:lstop in Fortran namelist.
+            check_tendencies (bool): If True, validates model tendencies during runtime checks.
+                Default is False. Mapped to NAMCHECKSIM:lchecktend in Fortran namelist.
+
+    ]
     """
 
     check_interval: int | None = nml_field(
@@ -562,15 +616,21 @@ class CheckSimulationModule(simulation_module):
 @register_module
 @dataclass
 class SamplingModule(simulation_module):
-    """Output configuration module for DALES simulation.
-    Outputs samples at specified intervals.
-    When added to a simulation, automatically updates the corresponding namelist parameters in the appropriate sections.
+    """#TODO
+    - Purpose: Output configuration module for DALES simulation
+    - Key detail: Outputs samples at specified intervals
+    [Previous docstring:
+    Output configuration module for DALES simulation.
+        Outputs samples at specified intervals.
+        When added to a simulation, automatically updates the corresponding namelist parameters in the appropriate sections.
 
-    Args:
-        sim: Parent dales_simulation instance
-        output_interval: Time interval(s) for output (can be a single value or list for different output types)
-        enable_output: Whether to enable output (controls lsampcl, lsampco, lsampup, etc. in namelist)
+        Args:
+            sim: Parent dales_simulation instance
+            output_interval: Time interval(s) for output (can be a single value or list for different output types)
+            enable_output: Whether to enable output (controls lsampcl, lsampco, lsampup, etc. in namelist)
 
+
+    ]
     """
 
     output_interval: int | list[int] | None = nml_field(
@@ -630,7 +690,13 @@ class SamplingModule(simulation_module):
 @register_module
 @dataclass
 class FielddumpModule(simulation_module):
-    """Dedicated output module for NAMFIELDDUMP with individual variable switches."""
+    """#TODO
+    - Purpose: Dedicated output module for NAMFIELDDUMP with individual variable switches
+    - document fields `dtav`, `lfielddump`, `klow`, `khigh`, `ncoarse`; base contract `simulation_module`
+    [Previous docstring:
+    Dedicated output module for NAMFIELDDUMP with individual variable switches.
+    ]
+    """
 
     dtav: int = nml_field(
         default=60,
@@ -834,7 +900,13 @@ class FielddumpModule(simulation_module):
 @register_module
 @dataclass
 class NetCDFStatisticsSyncModule(simulation_module):
-    """Configure NAMNETCDFSTATS synchronization settings."""
+    """#TODO
+    - Purpose: Configure NAMNETCDFSTATS synchronization settings
+    - document fields `lsync`, `module_name`; base contract `simulation_module`
+    [Previous docstring:
+    Configure NAMNETCDFSTATS synchronization settings.
+    ]
+    """
 
     lsync: bool = nml_field(
         default=True,
@@ -851,7 +923,13 @@ class NetCDFStatisticsSyncModule(simulation_module):
 @register_module
 @dataclass
 class BulkMicrophysicsStatisticsOutputModule(simulation_module):
-    """Configure NAMBULKMICROSTAT output."""
+    """#TODO
+    - Purpose: Configure NAMBULKMICROSTAT output
+    - document fields `enabled`, `dtav`, `timeav`, `module_name`; base contract `simulation_module`
+    [Previous docstring:
+    Configure NAMBULKMICROSTAT output.
+    ]
+    """
 
     enabled: bool = nml_field(
         default=True,
@@ -882,10 +960,16 @@ class BulkMicrophysicsStatisticsOutputModule(simulation_module):
 @register_module
 @dataclass
 class VirtualMeasurementOutputModule(simulation_module):
-    """Configure NAMVIRTUALMEASUREMENT point output.
+    """#TODO
+    - Purpose: Configure NAMVIRTUALMEASUREMENT point output
+    - Key detail: Points can be specified directly via DALES indices or by providing real
+    [Previous docstring:
+    Configure NAMVIRTUALMEASUREMENT point output.
 
-    Points can be specified directly via DALES indices or by providing real
-    horizontal coordinates, which are snapped to the nearest cell center.
+        Points can be specified directly via DALES indices or by providing real
+        horizontal coordinates, which are snapped to the nearest cell center.
+
+    ]
     """
 
     enabled: bool = nml_field(
@@ -941,10 +1025,16 @@ class VirtualMeasurementOutputModule(simulation_module):
 @register_module
 @dataclass
 class ColumnStatisticsOutputModule(simulation_module):
-    """Configure NAMCOLSTAT point output.
+    """#TODO
+    - Purpose: Configure NAMCOLSTAT point output
+    - Key detail: Points can be specified directly via DALES indices or by providing real
+    [Previous docstring:
+    Configure NAMCOLSTAT point output.
 
-    Points can be specified directly via DALES indices or by providing real
-    horizontal coordinates, which are snapped to the nearest cell center.
+        Points can be specified directly via DALES indices or by providing real
+        horizontal coordinates, which are snapped to the nearest cell center.
+
+    ]
     """
 
     enabled: bool = nml_field(

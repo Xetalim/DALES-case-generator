@@ -16,10 +16,16 @@ logger = logging.getLogger(__name__)
 @register_module
 @dataclass
 class NestingTopology(simulation_module):
-    """Nesting topology module to determine grid relationships for nested simulations.
+    """#TODO
+    - Purpose: Nesting topology module to determine grid relationships for nested simulations
+    - Key detail: sim: Parent simulation instance
+    [Previous docstring:
+    Nesting topology module to determine grid relationships for nested simulations.
 
-    Args:
-        sim: Parent simulation instance
+        Args:
+            sim: Parent simulation instance
+
+    ]
     """
 
     subnest_subgrid: Optional["GridDalesOpenBC"] = field(
@@ -66,7 +72,13 @@ class NestingTopology(simulation_module):
     )
 
     def add(self, other: GridDales) -> Self:
-        """Combine nesting topologies if needed."""
+        """#TODO
+        - Purpose: Combine nesting topologies if needed
+        - document inputs `other`; result `self`; errors `TypeError`
+        [Previous docstring:
+        Combine nesting topologies if needed.
+        ]
+        """
         if isinstance(other, GridDales):
             logger.info("Adding GridDales to nesting_topology: %s", other)
             self.nestings.append(other)
@@ -78,7 +90,13 @@ class NestingTopology(simulation_module):
         return self.add(other)
 
     def __iadd__(self, other: GridDales) -> Self:
-        """In-place addition for combining nesting topologies."""
+        """#TODO
+        - Purpose: In-place addition for combining nesting topologies
+        - document inputs `other`; result `self.add`
+        [Previous docstring:
+        In-place addition for combining nesting topologies.
+        ]
+        """
         warnings.warn(
             "Using '+=' to add grids to NestingTopology is deprecated; use add() instead.",
             DeprecationWarning,
@@ -99,7 +117,13 @@ class NestingTopology(simulation_module):
         return f"nesting_topology with {len(self.nestings)} nestings:{parts}"
 
     def prepare_calculation(self) -> None:
-        """Return nesting info for a specific index if available."""
+        """#TODO
+        - Purpose: Return nesting info for a specific index if available
+        - document errors `ValueError`
+        [Previous docstring:
+        Return nesting info for a specific index if available.
+        ]
+        """
 
         if self.my_idx is None or not 0 <= self.my_idx < len(self.nestings):
             raise ValueError("NestingTopology.my_idx must identify a grid in nestings")

@@ -17,7 +17,13 @@ SimulationReport = Callable[[str, Any], None]
 
 
 def load_machine_conf() -> dict:
-    """Load the machine configuration YAML as a dictionary."""
+    """#TODO
+    - Purpose: Load the machine configuration YAML as a dictionary
+    - document result `yaml.safe_load`
+    [Previous docstring:
+    Load the machine configuration YAML as a dictionary.
+    ]
+    """
     with MACHINE_CONF_PATH.open("r") as f:
         return yaml.safe_load(f)
 
@@ -25,7 +31,13 @@ def load_machine_conf() -> dict:
 def open_dataset(
     path: Path, dataset_type: Literal["fielddump", "crossxy", "crossxz", "crossyz"]
 ) -> xr.Dataset:
-    """Open an xarray dataset from the given path."""
+    """#TODO
+    - Purpose: Open an xarray dataset from the given path
+    - document inputs `path`, `dataset_type`; result `xr.open_mfdataset`; errors `ValueError`
+    [Previous docstring:
+    Open an xarray dataset from the given path.
+    ]
+    """
     if dataset_type not in {"fielddump", "crossxy", "crossxz", "crossyz"}:
         raise ValueError(f"Unsupported dataset type: {dataset_type}")
     # first try if it exists as a multi-file
@@ -34,9 +46,15 @@ def open_dataset(
 
 
 def assert_dirs_equal(left: Path, right: Path) -> None:
-    """Recursively assert that two directories have identical contents.
+    """#TODO
+    - Purpose: Recursively assert that two directories have identical contents
+    - Key detail: Raises a ValueError describing the differences if any are found
+    [Previous docstring:
+    Recursively assert that two directories have identical contents.
 
-    Raises a ValueError describing the differences if any are found.
+        Raises a ValueError describing the differences if any are found.
+
+    ]
     """
     problems = []
 

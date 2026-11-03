@@ -40,15 +40,21 @@ class ShapeFunction:
 @register_module
 @dataclass
 class lin(ShapeFunction):
-    """
-    Linear shape function.
+    """#TODO
+    - Purpose: Linear shape function
+    - Key detail: Parameters
+    [Previous docstring:
 
-    Parameters
-    ----------
-    surf_val : float
-        Surface value of the shape function.
-    ddz : float
-        Vertical gradient of the shape function.
+        Linear shape function.
+
+        Parameters
+        ----------
+        surf_val : float
+            Surface value of the shape function.
+        ddz : float
+            Vertical gradient of the shape function.
+
+    ]
     """
 
     name: str = field(default="lin", init=False)
@@ -72,19 +78,25 @@ class lin(ShapeFunction):
 @register_module
 @dataclass
 class expsinw(ShapeFunction):
-    """
-    Exponentially decaying sinusoidal shape function.
+    """#TODO
+    - Purpose: Exponentially decaying sinusoidal shape function
+    - Key detail: Parameters
+    [Previous docstring:
 
-    Parameters
-    ----------
-    surf_val : float
-        Surface value of the shape function.
-    H : float
-        Scale height for the exponential decay.
-    amp : float
-        Amplitude of the sinusoidal component.
-    Hp : float
-        Height above which the sinusoidal component is zero.
+        Exponentially decaying sinusoidal shape function.
+
+        Parameters
+        ----------
+        surf_val : float
+            Surface value of the shape function.
+        H : float
+            Scale height for the exponential decay.
+        amp : float
+            Amplitude of the sinusoidal component.
+        Hp : float
+            Height above which the sinusoidal component is zero.
+
+    ]
     """
 
     name: str = field(default="expsinw", init=False)
@@ -123,19 +135,25 @@ class expsinw(ShapeFunction):
 @register_module
 @dataclass
 class linmlsurf(ShapeFunction):
-    """
-    Linear mixed-layer surface shape function.
+    """#TODO
+    - Purpose: Linear mixed-layer surface shape function
+    - Key detail: Parameters
+    [Previous docstring:
 
-    Parameters
-    ----------
-    lapse_rate : float
-        Lapse rate above the mixed-layer height.
-    surf_val : float
-        Surface value of the shape function.
-    offset_val : float, optional
-        Offset value below the mixed-layer height (default is 1.25).
-    z_ml : float, optional
-        Mixed-layer height (default is 500).
+        Linear mixed-layer surface shape function.
+
+        Parameters
+        ----------
+        lapse_rate : float
+            Lapse rate above the mixed-layer height.
+        surf_val : float
+            Surface value of the shape function.
+        offset_val : float, optional
+            Offset value below the mixed-layer height (default is 1.25).
+        z_ml : float, optional
+            Mixed-layer height (default is 500).
+
+    ]
     """
 
     name: str = field(default="linmlsurf", init=False)
@@ -174,17 +192,23 @@ class linmlsurf(ShapeFunction):
 @register_module
 @dataclass
 class exp(ShapeFunction):
-    """
-    Exponential shape function.
+    """#TODO
+    - Purpose: Exponential shape function
+    - Key detail: Parameters
+    [Previous docstring:
 
-    Parameters
-    ----------
-    surf_val : float
-        Surface value of the shape function.
-    lambda_val : float
-        Scale height for the exponential decay.
-    z_ml : float, optional
-        Reference height for the exponential decay (default is 500).
+        Exponential shape function.
+
+        Parameters
+        ----------
+        surf_val : float
+            Surface value of the shape function.
+        lambda_val : float
+            Scale height for the exponential decay.
+        z_ml : float, optional
+            Reference height for the exponential decay (default is 500).
+
+    ]
     """
 
     name: str = field(default="exp", init=False)

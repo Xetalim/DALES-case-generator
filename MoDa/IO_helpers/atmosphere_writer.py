@@ -19,7 +19,13 @@ def _to_netcdf(ds: xr.Dataset, path: str | Path) -> None:
 
 
 class AtmosphereProfileWriter:
-    """Helper class for writing atmosphere profiles and time-dependent forcings."""
+    """#TODO
+    - Purpose: Helper class for writing atmosphere profiles and time-dependent forcings
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Helper class for writing atmosphere profiles and time-dependent forcings.
+    ]
+    """
 
     def _plot_time_series(
         self,
@@ -105,7 +111,13 @@ class AtmosphereProfileWriter:
                     )
 
     def write_init(self, ds: xr.Dataset, output_path: Path, exp_id: int) -> None:
-        """Write ``init.<exp_id>.nc``: profiles on ``zt`` and optional ``(time, zt)`` fields."""
+        """#TODO
+        - Purpose: Write ``init.<exp_id>.nc``: profiles on ``zt`` and optional ``(time, zt)`` fields
+        - document inputs `ds`, `output_path`, `exp_id`
+        [Previous docstring:
+        Write ``init.<exp_id>.nc``: profiles on ``zt`` and optional ``(time, zt)`` fields.
+        ]
+        """
         ds = ds.transpose(TIME_DIM, Z_DIM, missing_dims="ignore")
         ds[Z_DIM].attrs.update(long_name="Height of vertical levels", units="m")
         if TIME_DIM in ds.dims:
@@ -113,9 +125,15 @@ class AtmosphereProfileWriter:
         _to_netcdf(ds, output_path / f"init.{exp_id:03d}.nc")
 
     def write_forcings(self, ds: xr.Dataset, output_path: Path, exp_id: int) -> None:
-        """Write ``forcings.<exp_id>.nc`` from series on a common axis starting at t=0.
+        """#TODO
+        - Purpose: Write ``forcings.<exp_id>.nc`` from series on a common axis starting at t=0
+        - Key detail: The t=0 entry is dropped: DALES takes it from the initial profiles
+        [Previous docstring:
+        Write ``forcings.<exp_id>.nc`` from series on a common axis starting at t=0.
 
-        The t=0 entry is dropped: DALES takes it from the initial profiles.
+                The t=0 entry is dropped: DALES takes it from the initial profiles.
+
+        ]
         """
         ds = ds.isel({TIME_DIM: slice(1, None)}).transpose(
             Z_DIM, TIME_DIM, missing_dims="ignore"
@@ -129,7 +147,13 @@ class AtmosphereProfileWriter:
     def plot_profiles(
         self, profiles: xr.Dataset, output_path: Path, exp_id: int
     ) -> None:
-        """Plot initial profiles and the written init/forcings fields for quick inspection."""
+        """#TODO
+        - Purpose: Plot initial profiles and the written init/forcings fields for quick inspection
+        - document inputs `profiles`, `output_path`, `exp_id`
+        [Previous docstring:
+        Plot initial profiles and the written init/forcings fields for quick inspection.
+        ]
+        """
         profiles_path = output_path / ".." / "profiles"
         os.makedirs(profiles_path, exist_ok=True)
         for name, da in profiles.data_vars.items():

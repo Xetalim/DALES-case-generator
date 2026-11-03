@@ -40,7 +40,13 @@ from tests.helpers import run_command_with_report
 
 
 def simple_LSM_case(machine_conf: dict) -> dales_simulation:
-    """Construct a simple simulation including an LSM configuration."""
+    """#TODO
+    - Purpose: Construct a simple simulation including an LSM configuration
+    - document inputs `machine_conf`; result `sim`
+    [Previous docstring:
+    Construct a simple simulation including an LSM configuration.
+    ]
+    """
     sim = dales_simulation("LSM_case", machine_conf)
 
     sim.add(DefaultNamelistModule())
@@ -103,7 +109,13 @@ def simple_LSM_case(machine_conf: dict) -> dales_simulation:
 
 
 def assert_lsm_files_written(machine_conf) -> None:
-    """Test that LSM files are written correctly for simple_LSM_case."""
+    """#TODO
+    - Purpose: Test that LSM files are written correctly for simple_LSM_case
+    - document inputs `machine_conf`
+    [Previous docstring:
+    Test that LSM files are written correctly for simple_LSM_case.
+    ]
+    """
 
     sim = simple_LSM_case(machine_conf("lsm_files"))
     sim.sim_preprocessing_pipeline()
@@ -118,7 +130,13 @@ def assert_lsm_files_written(machine_conf) -> None:
 
 
 def lsm_emission_ags_co2_case(machine_conf: dict) -> dales_simulation:
-    """Construct an LSM + emission case with AGS switch and CO2 open boundaries."""
+    """#TODO
+    - Purpose: Construct an LSM + emission case with AGS switch and CO2 open boundaries
+    - document inputs `machine_conf`; result `sim`
+    [Previous docstring:
+    Construct an LSM + emission case with AGS switch and CO2 open boundaries.
+    ]
+    """
 
     sim = dales_simulation("lsm_emission_ags_co2_case", machine_conf)
 
@@ -216,12 +234,18 @@ def lsm_emission_ags_co2_case(machine_conf: dict) -> dales_simulation:
 
 @pytest.mark.slow
 def test_lsm_emission_ags_co2_openbc_run(machine_conf, simulation_report) -> None:
-    """Run test for AGS+LSM with CO2 tracer/emission.
+    """#TODO
+    - Purpose: Run test for AGS+LSM with CO2 tracer/emission
+    - Key detail: The pipeline generates init.001.nc and tracers.001.nc. backrad.inp.001.nc
+    [Previous docstring:
+    Run test for AGS+LSM with CO2 tracer/emission.
 
-    The pipeline generates init.001.nc and tracers.001.nc.  backrad.inp.001.nc
-    and rrtmg_*.nc are provided via the normal required_files mechanism.
-    The generated namoptions.001 is then overwritten with the hand-crafted
-    reference namoptions from tests/Surface/crossags/.
+        The pipeline generates init.001.nc and tracers.001.nc.  backrad.inp.001.nc
+        and rrtmg_*.nc are provided via the normal required_files mechanism.
+        The generated namoptions.001 is then overwritten with the hand-crafted
+        reference namoptions from tests/Surface/crossags/.
+
+    ]
     """
     CROSSAGS = Path(__file__).parent / "crossags"
 
@@ -252,7 +276,13 @@ def test_lsm_emission_ags_co2_openbc_run(machine_conf, simulation_report) -> Non
 
 @pytest.mark.slow
 def test_depcross(tmp_path: Path, machine_conf, simulation_report) -> None:
-    """Manual crossdep run: copy folder to tmp and run DALES in-place."""
+    """#TODO
+    - Purpose: Manual crossdep run: copy folder to tmp and run DALES in-place
+    - document inputs `tmp_path`, `machine_conf`, `simulation_report`
+    [Previous docstring:
+    Manual crossdep run: copy folder to tmp and run DALES in-place.
+    ]
+    """
 
     source_dir = Path(__file__).parent / "crossdep"
     if not source_dir.is_dir():

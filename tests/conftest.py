@@ -118,11 +118,17 @@ def pytest_html_results_table_html(report, data):
 
 @pytest.fixture
 def machine_conf(tmp_path: Path) -> Callable[[str], dict]:
-    """Provide a machine configuration with a temporary BASE_OUTPUT_PATH.
+    """#TODO
+    - Purpose: Provide a machine configuration with a temporary BASE_OUTPUT_PATH
+    - Key detail: Returns a function that takes a case name and returns a machine
+    [Previous docstring:
+    Provide a machine configuration with a temporary BASE_OUTPUT_PATH.
 
-    Returns a function that takes a case name and returns a machine
-    configuration dict with BASE_OUTPUT_PATH pointing to a unique
-    temporary directory for that case.
+        Returns a function that takes a case name and returns a machine
+        configuration dict with BASE_OUTPUT_PATH pointing to a unique
+        temporary directory for that case.
+
+    ]
     """
 
     def _machine_conf(tmp_path: Path, casename: str) -> dict:

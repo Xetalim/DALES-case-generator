@@ -1,4 +1,10 @@
-"""Own and modify DALES land-surface state using typed grid fields."""
+"""#TODO
+- Purpose: Own and modify DALES land-surface state using typed grid fields
+- identify public entry points `LSM_output_dales`, `iter_output_fields`, `save_netcdf`
+[Previous docstring:
+Own and modify DALES land-surface state using typed grid fields.
+]
+"""
 
 from __future__ import annotations
 
@@ -40,13 +46,19 @@ logger = logging.getLogger(__name__)
 
 
 class LSM_output_dales(ModifierClass[LandUseModification]):
-    """Land-surface fields on a DALES grid.
+    """#TODO
+    - Purpose: Land-surface fields on a DALES grid
+    - Key detail: ``land_use`` contains catalogue metadata and source fractions;
+    [Previous docstring:
+    Land-surface fields on a DALES grid.
 
-    ``land_use`` contains catalogue metadata and source fractions;
-    ``land_use_fields`` contains the resulting DALES tile parameters;
-    ``soil`` contains the three-dimensional soil fields. Flattened field names
-    exist only at the NetCDF output boundary. Geometric land-use modifications
-    are applied directly with ``apply_modification``.
+        ``land_use`` contains catalogue metadata and source fractions;
+        ``land_use_fields`` contains the resulting DALES tile parameters;
+        ``soil`` contains the three-dimensional soil fields. Flattened field names
+        exist only at the NetCDF output boundary. Geometric land-use modifications
+        are applied directly with ``apply_modification``.
+
+    ]
     """
 
     grid: GridDales
@@ -109,7 +121,13 @@ class LSM_output_dales(ModifierClass[LandUseModification]):
         return len(self.land_use)
 
     def standard_fill_geometry_modification(self) -> None:
-        """Initialize the four-layer reference soil and fill uncovered land."""
+        """#TODO
+        - Purpose: Initialize the four-layer reference soil and fill uncovered land
+        - State the relevant inputs, outputs, and behavior from this implementation
+        [Previous docstring:
+        Initialize the four-layer reference soil and fill uncovered land.
+        ]
+        """
         self.soil.index_soil.fill(3)
         self.soil.set_uniform_moisture([0.36867549, 0.25300502, 0.14997292, 0.16459982])
         self.soil.set_uniform_temperature(
@@ -120,7 +138,13 @@ class LSM_output_dales(ModifierClass[LandUseModification]):
         self.recalculate_remaining_cover()
 
     def trim_landuse(self) -> None:
-        """Remove unused tiles and all their parameters together."""
+        """#TODO
+        - Purpose: Remove unused tiles and all their parameters together
+        - State the relevant inputs, outputs, and behavior from this implementation
+        [Previous docstring:
+        Remove unused tiles and all their parameters together.
+        ]
+        """
         unused = [
             name
             for name, tile in self.land_use_fields.items()
@@ -139,7 +163,13 @@ class LSM_output_dales(ModifierClass[LandUseModification]):
         frac: float = 1.0,
         mode: Literal["replace", "add"] = "replace",
     ) -> None:
-        """Set or add a land-use source fraction in the masked cells."""
+        """#TODO
+        - Purpose: Set or add a land-use source fraction in the masked cells
+        - document inputs `mask`, `lu_type`, `frac`, `mode`; errors `ValueError`, `KeyError`
+        [Previous docstring:
+        Set or add a land-use source fraction in the masked cells.
+        ]
+        """
         if not np.isfinite(frac) or not 0 <= frac <= 1:
             raise ValueError(f"Land-use fraction must be in [0, 1], got {frac}")
         if mask.shape != self.shape:
@@ -202,7 +232,13 @@ class LSM_output_dales(ModifierClass[LandUseModification]):
             tile.tskin[:] = temperature_array
 
     def init_lutypes_ifs(self) -> None:
-        """Derive tile parameters from source fractions and IFS lookup tables."""
+        """#TODO
+        - Purpose: Derive tile parameters from source fractions and IFS lookup tables
+        - document errors `ValueError`
+        [Previous docstring:
+        Derive tile parameters from source fractions and IFS lookup tables.
+        ]
+        """
         for name, state in self.land_use.items():
             ifs_id = state.definition.ifs_id
             if ifs_id is None:
@@ -232,7 +268,13 @@ class LSM_output_dales(ModifierClass[LandUseModification]):
         self.c_veg_tot[:] = self.calc_totcover("c_veg")
 
     def recalculate_remaining_cover(self) -> None:
-        """Assign the uncovered fraction to the catalogue's bare-soil tile."""
+        """#TODO
+        - Purpose: Assign the uncovered fraction to the catalogue's bare-soil tile
+        - document errors `ValueError`
+        [Previous docstring:
+        Assign the uncovered fraction to the catalogue's bare-soil tile.
+        ]
+        """
         bare_soil = next(
             (
                 name
@@ -257,7 +299,13 @@ class LSM_output_dales(ModifierClass[LandUseModification]):
 
 
 def iter_output_fields(writer: LSM_output_dales) -> Iterator[tuple[str, LSMArray]]:
-    """Yield sorted DALES variable names and their backing arrays."""
+    """#TODO
+    - Purpose: Yield sorted DALES variable names and their backing arrays
+    - document inputs `writer`
+    [Previous docstring:
+    Yield sorted DALES variable names and their backing arrays.
+    ]
+    """
     output: list[tuple[str, LSMArray]] = [
         ("t_soil", writer.soil.t_soil),
         ("index_soil", writer.soil.index_soil),
@@ -279,7 +327,13 @@ def iter_output_fields(writer: LSM_output_dales) -> Iterator[tuple[str, LSMArray
 
 
 def save_netcdf(writer: LSM_output_dales, output_path: str | Path, exp_id: int) -> None:
-    """Write grid fields, fixed-width tile metadata, and optional LCZ data."""
+    """#TODO
+    - Purpose: Write grid fields, fixed-width tile metadata, and optional LCZ data
+    - document inputs `writer`, `output_path`, `exp_id`
+    [Previous docstring:
+    Write grid fields, fixed-width tile metadata, and optional LCZ data.
+    ]
+    """
     output_path = Path(output_path)
     with nc4.Dataset(output_path / f"lsm.inp_{exp_id:03d}.nc", "w") as dataset:
         for name, size in (

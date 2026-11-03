@@ -8,7 +8,13 @@ from moda.module_registry import register_module
 @register_module
 @dataclass
 class BulkMicrophysicsSettingsModule(simulation_module):
-    """Configure bulk microphysics and required tracer count."""
+    """#TODO
+    - Purpose: Configure bulk microphysics and required tracer count
+    - document fields `imicro`, `l_sb`, `nsv`, `module_name`; base contract `simulation_module`
+    [Previous docstring:
+    Configure bulk microphysics and required tracer count.
+    ]
+    """
 
     imicro: int = nml_field(
         default=2,
@@ -39,7 +45,13 @@ class BulkMicrophysicsSettingsModule(simulation_module):
 @register_module
 @dataclass
 class TracerSettingsModule(simulation_module):
-    """Configure passive/active tracer count in RUN."""
+    """#TODO
+    - Purpose: Configure passive/active tracer count in RUN
+    - document fields `nsv`, `module_name`; base contract `simulation_module`
+    [Previous docstring:
+    Configure passive/active tracer count in RUN.
+    ]
+    """
 
     nsv: int = nml_field(
         default=0,

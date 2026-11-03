@@ -1,4 +1,10 @@
-"""Simulation module for downloading KNMI HARMONIE forecast archives."""
+"""#TODO
+- Purpose: Simulation module for downloading KNMI HARMONIE forecast archives
+- identify public entry points `resolve_knmi_harmonie_download_module`, `KNMIHarmonieForecastDownloadModule`
+[Previous docstring:
+Simulation module for downloading KNMI HARMONIE forecast archives.
+]
+"""
 
 import logging
 from dataclasses import dataclass, field
@@ -32,13 +38,19 @@ def resolve_knmi_harmonie_download_module(
 @register_module
 @dataclass
 class KNMIHarmonieForecastDownloadModule(simulation_module):
-    """Download and convert a KNMI HARMONIE forecast pair before preprocessing.
+    """#TODO
+    - Purpose: Download and convert a KNMI HARMONIE forecast pair before preprocessing
+    - Key detail: The module downloads the operational P5 and P3 tar archives for a
+    [Previous docstring:
+    Download and convert a KNMI HARMONIE forecast pair before preprocessing.
 
-    The module downloads the operational P5 and P3 tar archives for a
-    specific forecast run, unpacks them into a cache folder and converts
-    each GRIB member to NetCDF using CDO. The resulting NetCDF globs are
-    exposed as ``ml_glob`` and ``sfc_glob`` so that the standard KNMI
-    preprocessing pipeline can consume them.
+        The module downloads the operational P5 and P3 tar archives for a
+        specific forecast run, unpacks them into a cache folder and converts
+        each GRIB member to NetCDF using CDO. The resulting NetCDF globs are
+        exposed as ``ml_glob`` and ``sfc_glob`` so that the standard KNMI
+        preprocessing pipeline can consume them.
+
+    ]
     """
 
     forecast_datetime: str | None = field(

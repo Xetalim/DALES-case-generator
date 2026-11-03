@@ -41,7 +41,13 @@ from moda.vars import *
 
 
 def SLURB_LCZ_case(machine_conf: dict, tileset="IFS") -> dales_simulation:
-    """Construct a simulation combining SLURB and LCZ-based LSM configuration."""
+    """#TODO
+    - Purpose: Construct a simulation combining SLURB and LCZ-based LSM configuration
+    - document inputs `machine_conf`, `tileset`; result `sim`
+    [Previous docstring:
+    Construct a simulation combining SLURB and LCZ-based LSM configuration.
+    ]
+    """
     sim = dales_simulation("SLURB_case", machine_conf)
 
     sim.add(DefaultNamelistModule())
@@ -148,13 +154,25 @@ def SLURB_LCZ_case(machine_conf: dict, tileset="IFS") -> dales_simulation:
 
 
 def SLURB_DEPAC_case(machine_conf: dict) -> dales_simulation:
-    """Derive DEPAC tile fractions and SLuRB morphology from LCZ data."""
+    """#TODO
+    - Purpose: Derive DEPAC tile fractions and SLuRB morphology from LCZ data
+    - document inputs `machine_conf`; result `sim`
+    [Previous docstring:
+    Derive DEPAC tile fractions and SLuRB morphology from LCZ data.
+    ]
+    """
     sim = SLURB_LCZ_case(machine_conf, tileset="DEPAC")
     return sim
 
 
 def assert_slurb_depac_files_written(machine_conf: Callable[[str], dict]) -> None:
-    """Check both output formats and the retained DEPAC/SLuRB tile fractions."""
+    """#TODO
+    - Purpose: Check both output formats and the retained DEPAC/SLuRB tile fractions
+    - document inputs `machine_conf`
+    [Previous docstring:
+    Check both output formats and the retained DEPAC/SLuRB tile fractions.
+    ]
+    """
     sim = SLURB_DEPAC_case(machine_conf("slurb_DEPAC"))
     sim.sim_preprocessing_pipeline()
     lsm = cast(LSMModule, sim.retrieve_module(LSMModule))

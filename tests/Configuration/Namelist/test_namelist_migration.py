@@ -30,7 +30,13 @@ def migrated_modules():
 
 
 def test_source_has_no_legacy_namelist_declarations():
-    """Production modules contain no legacy namelist declarations in field metadata."""
+    """#TODO
+    - Purpose: Production modules contain no legacy namelist declarations in field metadata
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Production modules contain no legacy namelist declarations in field metadata.
+    ]
+    """
     for path in (ROOT / "moda").rglob("*.py"):
         for node in ast.walk(ast.parse(path.read_text())):
             if not isinstance(node, ast.Call):
@@ -48,7 +54,13 @@ def test_source_has_no_legacy_namelist_declarations():
 
 @pytest.mark.parametrize("module_name", list(migrated_modules()))
 def test_active_bindings_are_typed(module_name):
-    """Every migrated dataclass binding uses typed metadata with valid targets."""
+    """#TODO
+    - Purpose: Every migrated dataclass binding uses typed metadata with valid targets
+    - document inputs `module_name`
+    [Previous docstring:
+    Every migrated dataclass binding uses typed metadata with valid targets.
+    ]
+    """
     module = importlib.import_module(module_name)
     count = 0
     for name, definition in inspect.getmembers(module, inspect.isclass):
@@ -74,7 +86,13 @@ def test_active_bindings_are_typed(module_name):
     ],
 )
 def test_docs_render_typed_bindings(section, key, targets):
-    """Generated API documentation includes each typed field target and description."""
+    """#TODO
+    - Purpose: Generated API documentation includes each typed field target and description
+    - document inputs `section`, `key`, `targets`
+    [Previous docstring:
+    Generated API documentation includes each typed field target and description.
+    ]
+    """
 
     @dataclass
     class Documented(NamelistModule):
@@ -98,7 +116,13 @@ def test_docs_render_typed_bindings(section, key, targets):
 
 
 def test_docs_reject_legacy_metadata():
-    """Documentation generation rejects dataclasses that still use legacy metadata."""
+    """#TODO
+    - Purpose: Documentation generation rejects dataclasses that still use legacy metadata
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Documentation generation rejects dataclasses that still use legacy metadata.
+    ]
+    """
 
     @dataclass
     class Invalid(NamelistModule):
@@ -110,14 +134,26 @@ def test_docs_reject_legacy_metadata():
 
 @pytest.mark.parametrize("obj", [None, int, SimpleNamespace(), simulation_module])
 def test_docs_ignore_non_dataclass_modules(obj):
-    """Documentation generation leaves non-dataclass objects unchanged."""
+    """#TODO
+    - Purpose: Documentation generation leaves non-dataclass objects unchanged
+    - document inputs `obj`
+    [Previous docstring:
+    Documentation generation leaves non-dataclass objects unchanged.
+    ]
+    """
     lines = []
     _append_namelist_field_docs("class", obj, lines)
     assert lines == []
 
 
 def test_migrated_forcing_metadata(monkeypatch):
-    """Migrated surface pressure metadata routes the external forcing into every target."""
+    """#TODO
+    - Purpose: Migrated surface pressure metadata routes the external forcing into every target
+    - document inputs `monkeypatch`
+    [Previous docstring:
+    Migrated surface pressure metadata routes the external forcing into every target.
+    ]
+    """
     from moda.Surface.surfacemodules import ConstantFluxesModule
 
     definition = next(

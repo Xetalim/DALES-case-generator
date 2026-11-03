@@ -24,7 +24,13 @@ def build_warmstart_base_sim(
     lwarmstart: bool,
     extra_modules: list[Any] | None = None,
 ) -> dales_simulation:
-    """Construct a tiny DALES case suitable for warmstart continuity tests."""
+    """#TODO
+    - Purpose: Construct a tiny DALES case suitable for warmstart continuity tests
+    - document inputs `machine_conf`, `case_name`, `domain`, `tfinal`, `trestart`; result `sim`
+    [Previous docstring:
+    Construct a tiny DALES case suitable for warmstart continuity tests.
+    ]
+    """
     sim = dales_simulation(case_name, machine_conf)
     sim.add(DefaultNamelistModule(lwarmstart=bool(lwarmstart), trestart=int(trestart)))
 

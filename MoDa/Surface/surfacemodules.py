@@ -15,7 +15,13 @@ logger = logging.getLogger(__name__)
 
 @register_module
 class SurfaceModule(simulation_module):
-    """Surface simulation module base class."""
+    """#TODO
+    - Purpose: Surface simulation module base class
+    - document base contract `simulation_module`
+    [Previous docstring:
+    Surface simulation module base class.
+    ]
+    """
 
     def _initialize_from_sim(self, sim: dales_simulation) -> None:
         sim.has_surface_module = True
@@ -24,20 +30,26 @@ class SurfaceModule(simulation_module):
 @register_module
 @dataclass
 class ConstantFluxesModule(SurfaceModule):
-    """Constant heat and moisture fluxes without shear stress (isurf=4).
+    """#TODO
+    - Purpose: Constant heat and moisture fluxes without shear stress (isurf=4)
+    - Key detail: When added to a simulation, automatically enables isurf=4 in the namelist
+    [Previous docstring:
+    Constant heat and moisture fluxes without shear stress (isurf=4).
 
-    When added to a simulation, automatically enables isurf=4 in the namelist.
-    Requires surface config to contain 'wtsurf', 'wqsurf', and 'ps' parameters.
+        When added to a simulation, automatically enables isurf=4 in the namelist.
+        Requires surface config to contain 'wtsurf', 'wqsurf', and 'ps' parameters.
 
-    Args:
-      sim: Parent simulation instance
-      isurf: Surface scheme selector (4 for constant fluxes)
-      wtsurf: Heat flux (K m/s)
-      wqsurf: Moisture flux (kg/kg m/s)
-      ps: Surface pressure (Pa)
-      z0mav: Momentum roughness length (m)
-      z0hav: Heat roughness length (m)
-      albedoav: Surface albedo (dimensionless)
+        Args:
+          sim: Parent simulation instance
+          isurf: Surface scheme selector (4 for constant fluxes)
+          wtsurf: Heat flux (K m/s)
+          wqsurf: Moisture flux (kg/kg m/s)
+          ps: Surface pressure (Pa)
+          z0mav: Momentum roughness length (m)
+          z0hav: Heat roughness length (m)
+          albedoav: Surface albedo (dimensionless)
+
+    ]
     """
 
     isurf: int = nml_field(default=4, init=False, section="NAMSURFACE", key="isurf")
@@ -91,20 +103,26 @@ class ConstantFluxesModule(SurfaceModule):
 @register_module
 @dataclass
 class ConstantFluxesWithShearModule(SurfaceModule):
-    """Constant heat and moisture fluxes with shear stress (isurf=3).
+    """#TODO
+    - Purpose: Constant heat and moisture fluxes with shear stress (isurf=3)
+    - Key detail: When added to a simulation, automatically enables isurf=3 in the namelist
+    [Previous docstring:
+    Constant heat and moisture fluxes with shear stress (isurf=3).
 
-    When added to a simulation, automatically enables isurf=3 in the namelist.
-    Requires surface config to contain 'wtsurf', 'wqsurf', and 'ustin' parameters.
-    Args:
-      sim: Parent simulation instance
-      isurf: Surface scheme selector (3 for constant fluxes with shear)
-      wtsurf: Heat flux (K m/s)
-      wqsurf: Moisture flux (kg/kg m/s)
-      ustin: Friction velocity (m/s)
-      ps: Surface pressure (Pa)
-      z0mav: Momentum roughness length (m)
-      z0hav: Heat roughness length (m)
-      albedoav: Surface albedo (dimensionless)
+        When added to a simulation, automatically enables isurf=3 in the namelist.
+        Requires surface config to contain 'wtsurf', 'wqsurf', and 'ustin' parameters.
+        Args:
+          sim: Parent simulation instance
+          isurf: Surface scheme selector (3 for constant fluxes with shear)
+          wtsurf: Heat flux (K m/s)
+          wqsurf: Moisture flux (kg/kg m/s)
+          ustin: Friction velocity (m/s)
+          ps: Surface pressure (Pa)
+          z0mav: Momentum roughness length (m)
+          z0hav: Heat roughness length (m)
+          albedoav: Surface albedo (dimensionless)
+
+    ]
     """
 
     isurf: int = nml_field(default=3, init=False, section="NAMSURFACE", key="isurf")
@@ -167,19 +185,25 @@ class ConstantFluxesWithShearModule(SurfaceModule):
 @register_module
 @dataclass
 class ConstantSurfaceTemperatureModule(SurfaceModule):
-    """Constant surface temperature boundary condition (isurf=2).
+    """#TODO
+    - Purpose: Constant surface temperature boundary condition (isurf=2)
+    - Key detail: When added to a simulation, automatically enables isurf=2 in the namelist
+    [Previous docstring:
+    Constant surface temperature boundary condition (isurf=2).
 
-    When added to a simulation, automatically enables isurf=2 in the namelist.
-    Expects surface config to contain 'thls' parameter.
+        When added to a simulation, automatically enables isurf=2 in the namelist.
+        Expects surface config to contain 'thls' parameter.
 
-    Args:
-      sim: Parent simulation instance
-      isurf: Surface scheme selector (2 for constant surface temperature)
-      thls: Surface liquid water potential temperature [K]
-      z0mav: Aerodynamic roughness length for momentum [m]
-      z0hav: Aerodynamic roughness length for heat and moisture [m]
-      ps: Surface pressure (Pa)
-      albedoav: Surface albedo (dimensionless)
+        Args:
+          sim: Parent simulation instance
+          isurf: Surface scheme selector (2 for constant surface temperature)
+          thls: Surface liquid water potential temperature [K]
+          z0mav: Aerodynamic roughness length for momentum [m]
+          z0hav: Aerodynamic roughness length for heat and moisture [m]
+          ps: Surface pressure (Pa)
+          albedoav: Surface albedo (dimensionless)
+
+    ]
     """
 
     isurf: int = nml_field(default=2, init=False, section="NAMSURFACE", key="isurf")

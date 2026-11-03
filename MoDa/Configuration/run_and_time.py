@@ -11,16 +11,22 @@ logger = logging.getLogger(__name__)
 @register_module
 @dataclass
 class RunModule(simulation_module):
-    """Run configuration module for DALES simulation.
+    """#TODO
+    - Purpose: Run configuration module for DALES simulation
+    - Key detail: Handles all run-related namelist parameters in the RUN section
+    [Previous docstring:
+    Run configuration module for DALES simulation.
 
-    Handles all run-related namelist parameters in the RUN section.
+        Handles all run-related namelist parameters in the RUN section.
 
-    Args:
-        sim: Parent dales_simulation instance
-        iexpnr: Experiment number
-        runtime: Total simulation time in seconds
-        ladaptive: Allow adaptive timestepping (highly recommended)
-        dtmax: Maximum timestep
+        Args:
+            sim: Parent dales_simulation instance
+            iexpnr: Experiment number
+            runtime: Total simulation time in seconds
+            ladaptive: Allow adaptive timestepping (highly recommended)
+            dtmax: Maximum timestep
+
+    ]
     """
 
     iexpnr: int | None = nml_field(default=None, section="RUN", key="iexpnr")

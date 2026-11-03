@@ -23,20 +23,26 @@ logger.debug("Entered module: %s", __name__)
 
 
 def raster_to_xarray(tif_path: str | Path, name: str) -> xr.DataArray:
-    """
-    Load a raster file and convert it to an xarray DataArray.
+    """#TODO
+    - Purpose: Load a raster file and convert it to an xarray DataArray
+    - Key detail: Parameters
+    [Previous docstring:
 
-    Parameters
-    ----------
-    tif_path : str or Path
-        Path to the input GeoTIFF raster file.
-    name : str
-        Name to assign to the resulting DataArray.
+        Load a raster file and convert it to an xarray DataArray.
 
-    Returns
-    -------
-    xr.DataArray
-        DataArray containing the raster data with the specified name.
+        Parameters
+        ----------
+        tif_path : str or Path
+            Path to the input GeoTIFF raster file.
+        name : str
+            Name to assign to the resulting DataArray.
+
+        Returns
+        -------
+        xr.DataArray
+            DataArray containing the raster data with the specified name.
+
+    ]
     """
     # with rasterio.open(tif_path) as ds:
     #     arr = ds.read(1).astype(float)
@@ -54,17 +60,23 @@ def ensure_sorted(ds: xr.DataArray) -> xr.DataArray: ...
 
 
 def ensure_sorted(ds: xr.Dataset | xr.DataArray) -> xr.Dataset | xr.DataArray:
-    """
-    Ensure that the x and y coordinates of a dataset are sorted in ascending order.
+    """#TODO
+    - Purpose: Ensure that the x and y coordinates of a dataset are sorted in ascending order
+    - Key detail: If the x or y coordinates are in descending order, the dataset is sorted along
+    [Previous docstring:
 
-    If the x or y coordinates are in descending order, the dataset is sorted along
-    that dimension to ensure consistent ordering.
+        Ensure that the x and y coordinates of a dataset are sorted in ascending order.
 
-    Args:
-        ds: An xarray Dataset or DataArray with x and y dimensions.
+        If the x or y coordinates are in descending order, the dataset is sorted along
+        that dimension to ensure consistent ordering.
 
-    Returns:
-        The dataset with x and y coordinates sorted in ascending order.
+        Args:
+            ds: An xarray Dataset or DataArray with x and y dimensions.
+
+        Returns:
+            The dataset with x and y coordinates sorted in ascending order.
+
+    ]
     """
     x = ds.x.values
     if x[0] > x[-1]:
@@ -85,29 +97,35 @@ def get_reproject(
     resampling: Resampling = Resampling.mode,
     fillnodata: bool = True,
 ) -> None:
-    """
-    Reproject a raster subset to a target grid and save to file.
+    """#TODO
+    - Purpose: Reproject a raster subset to a target grid and save to file
+    - Key detail: Reprojects raster data from a source CRS to a target CRS defined by the
+    [Previous docstring:
 
-    Reprojects raster data from a source CRS to a target CRS defined by the
-    GridDales object, filling no-data values if specified, and writes the
-    reprojected raster to an output file.
+        Reproject a raster subset to a target grid and save to file.
 
-    Args:
-        grid (GridDales): Target grid object containing coordinate system (proj4),
-            x-coordinates (xt), and y-coordinates (yt).
-        out_file (str or Path): Output file path where the reprojected raster
-            will be written.
-        data_to_reproject (np.ndarray): Source raster data to be reprojected.
-        src_transform (rasterio.transform.Affine): Affine transformation matrix
-            of the source raster.
-        src_crs (CRSInput): Coordinate reference system of the source
-            raster.
-        profile (dict): Rasterio profile dictionary containing metadata for the
-            source raster (e.g., nodata value, dtype).
-        resampling (rasterio.enums.Resampling, optional): Resampling method to use
-            during reprojection. Defaults to Resampling.mode (nearest neighbor).
-        fillnodata (bool, optional): Whether to fill no-data values in the
-            reprojected raster. Defaults to True.
+        Reprojects raster data from a source CRS to a target CRS defined by the
+        GridDales object, filling no-data values if specified, and writes the
+        reprojected raster to an output file.
+
+        Args:
+            grid (GridDales): Target grid object containing coordinate system (proj4),
+                x-coordinates (xt), and y-coordinates (yt).
+            out_file (str or Path): Output file path where the reprojected raster
+                will be written.
+            data_to_reproject (np.ndarray): Source raster data to be reprojected.
+            src_transform (rasterio.transform.Affine): Affine transformation matrix
+                of the source raster.
+            src_crs (CRSInput): Coordinate reference system of the source
+                raster.
+            profile (dict): Rasterio profile dictionary containing metadata for the
+                source raster (e.g., nodata value, dtype).
+            resampling (rasterio.enums.Resampling, optional): Resampling method to use
+                during reprojection. Defaults to Resampling.mode (nearest neighbor).
+            fillnodata (bool, optional): Whether to fill no-data values in the
+                reprojected raster. Defaults to True.
+
+    ]
     """
     dst_crs = CRS(grid.crs)
 
@@ -154,18 +172,24 @@ def get_reproject(
 
 
 def fix_lambert_offsets(ds: xr.Dataset) -> xr.Dataset:
-    """Fix Lambert false_easting/false_northing by shifting x/y coordinates.
+    """#TODO
+    - Purpose: Fix Lambert false_easting/false_northing by shifting x/y coordinates
+    - Key detail: With ``decode_coords='all'`` xarray may change how CF grid mapping
+    [Previous docstring:
+    Fix Lambert false_easting/false_northing by shifting x/y coordinates.
 
-    With ``decode_coords='all'`` xarray may change how CF grid mapping
-    information is represented, so this helper tries multiple strategies
-    to locate the grid-mapping variable:
+        With ``decode_coords='all'`` xarray may change how CF grid mapping
+        information is represented, so this helper tries multiple strategies
+        to locate the grid-mapping variable:
 
-    1. Look for a ``grid_mapping`` attribute on data variables.
-    2. Fallback: search all variables for typical grid-mapping attributes
-       (``grid_mapping_name``, ``false_easting``, ``false_northing``).
+        1. Look for a ``grid_mapping`` attribute on data variables.
+        2. Fallback: search all variables for typical grid-mapping attributes
+           (``grid_mapping_name``, ``false_easting``, ``false_northing``).
 
-    If no suitable variable is found or no offsets are present, the input
-    dataset is returned unchanged.
+        If no suitable variable is found or no offsets are present, the input
+        dataset is returned unchanged.
+
+    ]
     """
 
     # 1) Try the classic CF pattern: data_var.attrs['grid_mapping']

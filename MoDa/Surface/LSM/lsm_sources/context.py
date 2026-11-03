@@ -1,4 +1,10 @@
-"""Runtime state shared by LSM sources without coupling their implementations."""
+"""#TODO
+- Purpose: Runtime state shared by LSM sources without coupling their implementations
+- identify public entry points `LSMSourceContext`
+[Previous docstring:
+Runtime state shared by LSM sources without coupling their implementations.
+]
+"""
 
 from __future__ import annotations
 

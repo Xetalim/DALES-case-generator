@@ -1,4 +1,10 @@
-"""Typed land-use definitions and grid fields used by the DALES LSM writer."""
+"""#TODO
+- Purpose: Typed land-use definitions and grid fields used by the DALES LSM writer
+- identify public entry points `AGSFields`, `LandUseDefinition`, `LandUseState`, `SoilFields`
+[Previous docstring:
+Typed land-use definitions and grid fields used by the DALES LSM writer.
+]
+"""
 
 from __future__ import annotations
 
@@ -82,7 +88,13 @@ type AGSParameter = Literal[
 
 @dataclass
 class AGSFields:
-    """Optional assimilation-conductance parameters on the horizontal grid."""
+    """#TODO
+    - Purpose: Optional assimilation-conductance parameters on the horizontal grid
+    - document fields `gm25`, `Ammax25`, `f0`, `alpha0`, `co2_comp298`
+    [Previous docstring:
+    Optional assimilation-conductance parameters on the horizontal grid.
+    ]
+    """
 
     gm25: FloatArray
     Ammax25: FloatArray
@@ -101,10 +113,16 @@ class AGSFields:
 
 @dataclass(frozen=True, slots=True)
 class LandUseDefinition:
-    """Static metadata; missing IFS ids require an explicit caller mapping.
+    """#TODO
+    - Purpose: Static metadata; missing IFS ids require an explicit caller mapping
+    - Key detail: Source ids are ordered, with the last id used as the default
+    [Previous docstring:
+    Static metadata; missing IFS ids require an explicit caller mapping.
 
-    Source ids are ordered, with the last id used as the default.
-    An empty tuple means no source ids have been assigned.
+        Source ids are ordered, with the last id used as the default.
+        An empty tuple means no source ids have been assigned.
+
+    ]
     """
 
     lu_long: str
@@ -119,7 +137,13 @@ class LandUseDefinition:
 
 @dataclass
 class LandUseState:
-    """A definition and the mutable float64 arrays owned by one writer instance."""
+    """#TODO
+    - Purpose: A definition and the mutable float64 arrays owned by one writer instance
+    - document fields `definition`, `lu_frac`, `lu_domid`
+    [Previous docstring:
+    A definition and the mutable float64 arrays owned by one writer instance.
+    ]
+    """
 
     definition: LandUseDefinition
     lu_frac: FloatArray
@@ -170,7 +194,13 @@ class SoilFields:
 
 @dataclass
 class LandUseFields:
-    """DALES parameters for a single land-use tile, all on the (y, x) grid."""
+    """#TODO
+    - Purpose: DALES parameters for a single land-use tile, all on the (y, x) grid
+    - document fields `cover`, `c_veg`, `z0m`, `z0h`, `lai`
+    [Previous docstring:
+    DALES parameters for a single land-use tile, all on the (y, x) grid.
+    ]
+    """
 
     cover: FloatArray
     c_veg: FloatArray

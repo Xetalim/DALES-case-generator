@@ -1,4 +1,8 @@
-"""Read surface-cover and morphology data from a user-supplied NetCDF file.
+"""#TODO
+- Purpose: Read surface-cover and morphology data from a user-supplied NetCDF file
+- Key detail: Expected variables
+[Previous docstring:
+Read surface-cover and morphology data from a user-supplied NetCDF file.
 
 Expected variables
 ------------------
@@ -20,6 +24,8 @@ interpolated onto the DALES grid using rasterio/get_reproject.
 The returned xarray Dataset follows the same convention used by
 ``get_from_lcz.build_land_surface_dataset`` so it can be consumed by
 ``lsm_sources.apply_from_netcdf`` through ``LSMModule`` orchestration.
+
+]
 """
 
 from __future__ import annotations
@@ -65,7 +71,13 @@ NC_MORPH_VARS = ["D_Z0_town", "D_BLD", "D_BLD_HEIG", "WALL_O_HOR"]
 
 
 def _get_src_crs(ds_in: xr.Dataset) -> str | None:
-    """Best-effort extraction of CRS string from an xarray Dataset."""
+    """#TODO
+    - Purpose: Best-effort extraction of CRS string from an xarray Dataset
+    - document inputs `ds_in`; result `str`
+    [Previous docstring:
+    Best-effort extraction of CRS string from an xarray Dataset.
+    ]
+    """
     # 1. grid_mapping variable (CF convention)
     crs_wkt: str | None = None
     for var in ds_in.data_vars:
@@ -91,7 +103,13 @@ def _get_src_crs(ds_in: xr.Dataset) -> str | None:
 
 
 def _open_nc_normalised(nc_path: Path) -> xr.Dataset:
-    """Open the user NetCDF, fix Lambert offsets, and normalise dim names to x/y."""
+    """#TODO
+    - Purpose: Open the user NetCDF, fix Lambert offsets, and normalise dim names to x/y
+    - document inputs `nc_path`; result `ds`
+    [Previous docstring:
+    Open the user NetCDF, fix Lambert offsets, and normalise dim names to x/y.
+    ]
+    """
     ds = xr.open_dataset(nc_path, decode_coords="all")
     ds = fix_lambert_offsets(ds)
 
@@ -114,10 +132,16 @@ def _reproject_da(
     out_tif: Path,
     resampling: Resampling = Resampling.bilinear,
 ) -> np.ndarray:
-    """
-    Reproject a 2-D DataArray (dims 'y', 'x') onto ``grid`` via rasterio.
+    """#TODO
+    - Purpose: Reproject a 2-D DataArray (dims 'y', 'x') onto ``grid`` via rasterio
+    - Key detail: Returns a (jtot, itot) float32 array
+    [Previous docstring:
 
-    Returns a (jtot, itot) float32 array.
+        Reproject a 2-D DataArray (dims 'y', 'x') onto ``grid`` via rasterio.
+
+        Returns a (jtot, itot) float32 array.
+
+    ]
     """
     data_to_reproject = np.asarray(da.values, dtype=np.float32)
     if data_to_reproject.ndim == 2:
@@ -167,7 +191,13 @@ def _reproject_da(
 
 
 def _derive_slurb_fields(raw: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
-    """Convert raw NetCDF morph fields to SLuRB-named arrays."""
+    """#TODO
+    - Purpose: Convert raw NetCDF morph fields to SLuRB-named arrays
+    - document inputs `raw`; result `out`
+    [Previous docstring:
+    Convert raw NetCDF morph fields to SLuRB-named arrays.
+    ]
+    """
     out = {}
     if "D_Z0_town" in raw:
         out["z0_urb"] = raw["D_Z0_town"]
@@ -192,30 +222,36 @@ def load_from_netcdf(
     grid: GridDales,
     esa_cache_dir: Path | None = None,
 ) -> xr.Dataset:
-    """
-    Load a surface-cover + morphology NetCDF and return an xarray Dataset
-    projected onto the DALES grid.
+    """#TODO
+    - Purpose: Load a surface-cover + morphology NetCDF and return an xarray Dataset
+    - Key detail: projected onto the DALES grid
+    [Previous docstring:
 
-    The returned dataset contains:
+        Load a surface-cover + morphology NetCDF and return an xarray Dataset
+        projected onto the DALES grid.
 
-    Cover fields (all in [0, 1], shape (jtot, itot)):
-      ``frac_water``, ``frac_sea``, ``frac_town``, ``frac_nature``
+        The returned dataset contains:
 
-    ESA-derived fields for land-use sub-type distribution:
-      ``ifs_land_cover``, ``index_soil``
+        Cover fields (all in [0, 1], shape (jtot, itot)):
+          ``frac_water``, ``frac_sea``, ``frac_town``, ``frac_nature``
 
-    Morphology / SLuRB fields (where source variables were present):
-      ``z0_urb``, ``f_bld``, ``h_bld``, ``hw_can``
+        ESA-derived fields for land-use sub-type distribution:
+          ``ifs_land_cover``, ``index_soil``
 
-    Parameters
-    ----------
-    nc_path:
-        Path to the input NetCDF file.
-    grid:
-        DALES grid to project onto.
-    esa_cache_dir:
-        Directory used *only* to cache the reprojected ESA tile between runs.
-        When *None* a fresh temporary directory is used.
+        Morphology / SLuRB fields (where source variables were present):
+          ``z0_urb``, ``f_bld``, ``h_bld``, ``hw_can``
+
+        Parameters
+        ----------
+        nc_path:
+            Path to the input NetCDF file.
+        grid:
+            DALES grid to project onto.
+        esa_cache_dir:
+            Directory used *only* to cache the reprojected ESA tile between runs.
+            When *None* a fresh temporary directory is used.
+
+    ]
     """
     nc_path = Path(nc_path)
     if not nc_path.is_file():

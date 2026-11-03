@@ -147,22 +147,28 @@ def differentiate(
 
 @logwrap
 def interp_z(z: xr.DataArray, data: xr.DataArray, z_int: xr.DataArray) -> xr.DataArray:
-    """
-    Interpolate `data` onto new vertical levels `z_int`.
+    """#TODO
+    - Purpose: Interpolate `data` onto new vertical levels `z_int`
+    - Key detail: Parameters
+    [Previous docstring:
 
-    Parameters
-    ----------
-    z : xr.DataArray
-        Height coordinate, dims (time, z, y, x)
-    data : xr.DataArray
-        Data to interpolate, same dims as `z`
-    z_int : array-like
-        1D target height levels
+        Interpolate `data` onto new vertical levels `z_int`.
 
-    Returns
-    -------
-    xr.DataArray
-        Interpolated data with dims (time, z_int, y, x)
+        Parameters
+        ----------
+        z : xr.DataArray
+            Height coordinate, dims (time, z, y, x)
+        data : xr.DataArray
+            Data to interpolate, same dims as `z`
+        z_int : array-like
+            1D target height levels
+
+        Returns
+        -------
+        xr.DataArray
+            Interpolated data with dims (time, z_int, y, x)
+
+    ]
     """
 
     # z_int = xr.DataArray(z_int, dims="lev", name="z")

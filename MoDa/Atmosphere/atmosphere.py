@@ -38,27 +38,33 @@ logger.debug("Entered module: %s", __name__)
 @register_module
 @dataclass
 class AtmosphereModule(simulation_module):
-    """Main atmosphere module to add to the dales_simulation.
+    """#TODO
+    - Purpose: Main atmosphere module to add to the dales_simulation
+    - Key detail: Add physical profiles with an explicit destination:
+    [Previous docstring:
+    Main atmosphere module to add to the dales_simulation.
 
-    Add physical profiles with an explicit destination:
+        Add physical profiles with an explicit destination:
 
-    .. code-block:: python
+        .. code-block:: python
 
-       atmo = AtmosphereModule()
-       atmo.add(AtmosphericProfile(variable=ua, shape=lin(surf_val=3, ddz=0)))
-       atmo.add(AtmosphericProfile(variable=ua, shape=lin(surf_val=5, ddz=0)),
-                nudging=True)
+           atmo = AtmosphereModule()
+           atmo.add(AtmosphericProfile(variable=ua, shape=lin(surf_val=3, ddz=0)))
+           atmo.add(AtmosphericProfile(variable=ua, shape=lin(surf_val=5, ddz=0)),
+                    nudging=True)
 
-    User-configured profiles take precedence over profiles provided by other
-    modules (e.g. :class:`LS2DAtmosphereModule`); missing variables are filled
-    from those providers. Writes ``init.<exp_id>.nc``, including nudging
-    targets interpolated to a common time axis.
+        User-configured profiles take precedence over profiles provided by other
+        modules (e.g. :class:`LS2DAtmosphereModule`); missing variables are filled
+        from those providers. Writes ``init.<exp_id>.nc``, including nudging
+        targets interpolated to a common time axis.
 
-    Args:
-        sim: Parent simulation instance
-        profiles: Regular profiles at specific simulation times.
-        nudging_profiles: Physical profiles used as nudging targets, independently
-            of the initial state. No state-to-nudging fallback is applied.
+        Args:
+            sim: Parent simulation instance
+            profiles: Regular profiles at specific simulation times.
+            nudging_profiles: Physical profiles used as nudging targets, independently
+                of the initial state. No state-to-nudging fallback is applied.
+
+    ]
     """
 
     profiles: list[TimedAtmosphereProfile] = field(default_factory=list)
@@ -93,7 +99,13 @@ class AtmosphereModule(simulation_module):
         | list[AtmosphericProfile | InterpolatedProfile | TimedAtmosphereProfile],
         nudging: bool = False,
     ) -> None:
-        """Add profiles, optionally to nudging instead of the regular destination."""
+        """#TODO
+        - Purpose: Add profiles, optionally to nudging instead of the regular destination
+        - document inputs `other`, `nudging`; errors `TypeError`
+        [Previous docstring:
+        Add profiles, optionally to nudging instead of the regular destination.
+        ]
+        """
         destination = self.nudging_profiles if nudging else self.profiles
         if isinstance(other, (AtmosphericProfile, InterpolatedProfile)):
             destination.extend(other.timed_forcing_series())
@@ -116,7 +128,13 @@ class AtmosphereModule(simulation_module):
             )
 
     def provide_forcings(self) -> ForcingSet:
-        """Evaluate the user-configured profiles on the grid."""
+        """#TODO
+        - Purpose: Evaluate the user-configured profiles on the grid
+        - document result `profiles_to_forcings`; errors `TypeError`
+        [Previous docstring:
+        Evaluate the user-configured profiles on the grid.
+        ]
+        """
 
         nudging_profiles = []
         for entry in self.nudging_profiles:
@@ -140,7 +158,13 @@ class AtmosphereModule(simulation_module):
         )
 
     def prepare_calculation(self) -> None:
-        """Merge own profiles with those of other providers (e.g. LS2D)."""
+        """#TODO
+        - Purpose: Merge own profiles with those of other providers (e.g. LS2D)
+        - State the relevant inputs, outputs, and behavior from this implementation
+        [Previous docstring:
+        Merge own profiles with those of other providers (e.g. LS2D).
+        ]
+        """
 
         if any(module is self for module in self.sim.modules):
             self.forcings = self.sim.forcings()
@@ -154,7 +178,13 @@ class AtmosphereModule(simulation_module):
         logger.info("AtmosphereModule: Profiles prepared")
 
     def initial_profiles(self) -> xr.Dataset:
-        """Initial profiles written to ``init.<exp_id>.nc`` (on ``zt``)."""
+        """#TODO
+        - Purpose: Initial profiles written to ``init.<exp_id>.nc`` (on ``zt``)
+        - document result `to_dataset({name: values for name, values in self.forcings.initial.items() if
+        [Previous docstring:
+        Initial profiles written to ``init.<exp_id>.nc`` (on ``zt``).
+        ]
+        """
         vars_by_name = get_var_by_name()
         z = np.asarray(self.grid.zt, dtype=float)
         return to_dataset(
@@ -166,10 +196,16 @@ class AtmosphereModule(simulation_module):
         ).assign_coords({Z_DIM: z})
 
     def init_dataset(self) -> xr.Dataset:
-        """Contents of ``init.<exp_id>.nc``.
+        """#TODO
+        - Purpose: Contents of ``init.<exp_id>.nc``
+        - Key detail: Initial profiles plus the ``init_time_height`` variables (nudging
+        [Previous docstring:
+        Contents of ``init.<exp_id>.nc``.
 
-        Initial profiles plus the ``init_time_height`` variables (nudging
-        targets and timescales) interpolated onto one common time axis.
+                Initial profiles plus the ``init_time_height`` variables (nudging
+                targets and timescales) interpolated onto one common time axis.
+
+        ]
         """
         vars_by_name = get_var_by_name()
         time_height = {
@@ -198,7 +234,13 @@ class AtmosphereModule(simulation_module):
         return dataset
 
     def write_files(self) -> None:
-        """Write ``init.<exp_id>.nc`` (incl. nudging) and generate plots."""
+        """#TODO
+        - Purpose: Write ``init.<exp_id>.nc`` (incl. nudging) and generate plots
+        - State the relevant inputs, outputs, and behavior from this implementation
+        [Previous docstring:
+        Write ``init.<exp_id>.nc`` (incl. nudging) and generate plots.
+        ]
+        """
 
         output_input_path = self.output_path / "input"
         self.profile_writer.write_init(

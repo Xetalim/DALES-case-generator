@@ -25,7 +25,13 @@ from moda.vars import *
 
 
 def LSM_with_HARM_soil(machine_conf: dict) -> dales_simulation:
-    """Construct a simple simulation including an LSM configuration."""
+    """#TODO
+    - Purpose: Construct a simple simulation including an LSM configuration
+    - document inputs `machine_conf`; result `sim`
+    [Previous docstring:
+    Construct a simple simulation including an LSM configuration.
+    ]
+    """
     sim = dales_simulation("LSM_case", machine_conf)
 
     sim.add(DefaultNamelistModule())
@@ -100,7 +106,13 @@ def LSM_with_HARM_soil(machine_conf: dict) -> dales_simulation:
 
 
 def assert_lsm_HARM_files_written(machine_conf) -> None:
-    """Test that LSM files are written correctly for LSM_with_HARM_soil."""
+    """#TODO
+    - Purpose: Test that LSM files are written correctly for LSM_with_HARM_soil
+    - document inputs `machine_conf`
+    [Previous docstring:
+    Test that LSM files are written correctly for LSM_with_HARM_soil.
+    ]
+    """
 
     sim = LSM_with_HARM_soil(machine_conf("lsm_files"))
     sim.sim_preprocessing_pipeline()

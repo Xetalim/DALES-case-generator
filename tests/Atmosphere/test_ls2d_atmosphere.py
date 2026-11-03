@@ -23,12 +23,18 @@ from moda.Surface.LSM import (
 
 @pytest.mark.parametrize("data_source", ["CDS", "ARCO"])
 def test_ls2d_atmosphere_full_ls2d_pipeline(machine_conf, data_source) -> None:
-    """Run LS2DAtmosphereModule with a small domain and real LS2D.
+    """#TODO
+    - Purpose: Run LS2DAtmosphereModule with a small domain and real LS2D
+    - Key detail: This test requires the external ``ls2d`` package and valid ERA5
+    [Previous docstring:
+    Run LS2DAtmosphereModule with a small domain and real LS2D.
 
-    This test requires the external ``ls2d`` package and valid ERA5
-    data access as configured in ``machine_conf.yaml``. It exercises
-    the full LS2D pipeline and checks that ``init.001.nc`` and
-    ``forcings.001.nc`` are produced with the expected dimensions.
+        This test requires the external ``ls2d`` package and valid ERA5
+        data access as configured in ``machine_conf.yaml``. It exercises
+        the full LS2D pipeline and checks that ``init.001.nc`` and
+        ``forcings.001.nc`` are produced with the expected dimensions.
+
+    ]
     """
 
     ls2d = pytest.importorskip("ls2d")  # noqa: F841  # ensure LS2D is available

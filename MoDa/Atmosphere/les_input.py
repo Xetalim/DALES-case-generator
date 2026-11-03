@@ -1,8 +1,14 @@
-"""Schema for external LES input, retained as a regular xarray Dataset.
+"""#TODO
+- Purpose: Schema for external LES input, retained as a regular xarray Dataset
+- Key detail: Atmospheric fields use (time, z), soil fields (time, zs), and radiation
+[Previous docstring:
+Schema for external LES input, retained as a regular xarray Dataset.
 
 Atmospheric fields use (time, z), soil fields (time, zs), and radiation
 fields (time, lay) or (time, lev). time_sec(time) contains simulation seconds;
 time itself may contain datetime labels. Dimension order is unrestricted.
+
+]
 """
 
 from collections.abc import Iterable, Mapping
@@ -16,10 +22,16 @@ import xarray as xr
 
 @dataclass(frozen=True)
 class FieldSpec:
-    """Expected dimensions, canonical units and physical meaning of a field.
+    """#TODO
+    - Purpose: Expected dimensions, canonical units and physical meaning of a field
+    - Key detail: Units document the contract; validation does not convert units or require
+    [Previous docstring:
+    Expected dimensions, canonical units and physical meaning of a field.
 
-    Units document the contract; validation does not convert units or require
-    matching unit strings. Required fields must be present in every provider.
+        Units document the contract; validation does not convert units or require
+        matching unit strings. Required fields must be present in every provider.
+
+    ]
     """
 
     dims: tuple[str, ...]
@@ -106,11 +118,17 @@ def validate_les_input(
     nudging: bool = False,
     tracers: Iterable[str] = (),
 ) -> LESInput:
-    """Validate the provider contract without loading its atmospheric data.
+    """#TODO
+    - Purpose: Validate the provider contract without loading its atmospheric data
+    - Key detail: Only coordinate values are inspected eagerly. Unknown variables are
+    [Previous docstring:
+    Validate the provider contract without loading its atmospheric data.
 
-    Only coordinate values are inspected eagerly. Unknown variables are
-    allowed; requested tracer sources must have dimensions (time, z).
-    Returns the original Dataset, preserving lazy arrays and metadata.
+        Only coordinate values are inspected eagerly. Unknown variables are
+        allowed; requested tracer sources must have dimensions (time, z).
+        Returns the original Dataset, preserving lazy arrays and metadata.
+
+    ]
     """
     if not isinstance(dataset, xr.Dataset):
         raise TypeError("LES input must be an xr.Dataset")

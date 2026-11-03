@@ -8,10 +8,22 @@ from netCDF4 import Dataset
 
 @pytest.fixture
 def atmo_netcdf_file(tmp_path: Path):
-    """Create an atmospheric NetCDF file matching the atmo.txt schema."""
+    """#TODO
+    - Purpose: Create an atmospheric NetCDF file matching the atmo.txt schema
+    - document inputs `tmp_path`; result `_atmo_netcdf_file`, `path`
+    [Previous docstring:
+    Create an atmospheric NetCDF file matching the atmo.txt schema.
+    ]
+    """
 
     def _atmo_netcdf_file(xlen, ylen, levlen, timesteps) -> Path:
-        """Create an atmospheric NetCDF file matching the atmo.txt schema."""
+        """#TODO
+        - Purpose: Create an atmospheric NetCDF file matching the atmo.txt schema
+        - document inputs `xlen`, `ylen`, `levlen`, `timesteps`; result `path`
+        [Previous docstring:
+        Create an atmospheric NetCDF file matching the atmo.txt schema.
+        ]
+        """
 
         path = pathlib.Path(tmp_path) / "atmo_new.nc"
         with Dataset(path, "w", format="NETCDF4_CLASSIC") as ds:
@@ -220,10 +232,22 @@ def atmo_netcdf_file(tmp_path: Path):
 
 @pytest.fixture
 def surface_netcdf_file(tmp_path: Path):
-    """Create a surface NetCDF file matching the surface.txt schema."""
+    """#TODO
+    - Purpose: Create a surface NetCDF file matching the surface.txt schema
+    - document inputs `tmp_path`; result `_surface_netcdf_file`, `path`
+    [Previous docstring:
+    Create a surface NetCDF file matching the surface.txt schema.
+    ]
+    """
 
     def _surface_netcdf_file(xlen, ylen, levlen, timesteps) -> Path:
-        """Create a surface NetCDF file matching the surface.txt schema."""
+        """#TODO
+        - Purpose: Create a surface NetCDF file matching the surface.txt schema
+        - document inputs `xlen`, `ylen`, `levlen`, `timesteps`; result `path`
+        [Previous docstring:
+        Create a surface NetCDF file matching the surface.txt schema.
+        ]
+        """
         path = pathlib.Path(tmp_path) / "surface_new.nc"
         with Dataset(path, "w", format="NETCDF4_CLASSIC") as ds:
             # Dimensions (sizes taken from surface.txt)

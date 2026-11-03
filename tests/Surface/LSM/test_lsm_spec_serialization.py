@@ -47,7 +47,13 @@ from moda.Surface.LSM.lsm_sources import (
     ],
 )
 def test_lsm_thermal_source_roundtrip_through_yaml(specification):
-    """Each thermal source type roundtrips through YAML with its priority and type preserved."""
+    """#TODO
+    - Purpose: Each thermal source type roundtrips through YAML with its priority and type preserved
+    - document inputs `specification`
+    [Previous docstring:
+    Each thermal source type roundtrips through YAML with its priority and type preserved.
+    ]
+    """
     original = LSMModule(land_use_set=LandUseSet.DEPAC)
     original.add(specification, priority=200)
     serialized = asdict_user_set(original)
@@ -66,7 +72,13 @@ def test_lsm_thermal_source_roundtrip_through_yaml(specification):
 
 
 def test_explicit_land_use_set_roundtrips_through_yaml():
-    """The selected land-use enum is serialized by value and restored as the same enum member."""
+    """#TODO
+    - Purpose: The selected land-use enum is serialized by value and restored as the same enum member
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    The selected land-use enum is serialized by value and restored as the same enum member.
+    ]
+    """
     original = LSMModule(land_use_set=LandUseSet.DEPAC)
     serialized = asdict_user_set(original)
     assert type(serialized["land_use_set"]) is str
@@ -116,7 +128,13 @@ def test_explicit_land_use_set_roundtrips_through_yaml():
     ],
 )
 def test_lsm_sources_roundtrip_through_yaml(source):
-    """Supported LSM and SLURB source specifications roundtrip with their fields and types intact."""
+    """#TODO
+    - Purpose: Supported LSM and SLURB source specifications roundtrip with their fields and types intact
+    - document inputs `source`
+    [Previous docstring:
+    Supported LSM and SLURB source specifications roundtrip with their fields and types intact.
+    ]
+    """
     original = LSMModule(land_use_set=LandUseSet.IFS)
     original.add(source, priority=100)
 
@@ -136,7 +154,13 @@ def test_lsm_sources_roundtrip_through_yaml(source):
 
 
 def test_mixed_lsm_sources_preserve_priorities_and_insertion_order_through_yaml():
-    """Mixed source groups preserve registration order, priorities, and the typed source list in YAML."""
+    """#TODO
+    - Purpose: Mixed source groups preserve registration order, priorities, and the typed source list in YAML
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Mixed source groups preserve registration order, priorities, and the typed source list in YAML.
+    ]
+    """
     original = LSMModule(land_use_set=LandUseSet.DEPAC)
     original.add(UniformSkinTemperature(295.0), priority=200)
     original.add(FromLCZ(), priority=100)
@@ -179,7 +203,13 @@ def test_mixed_lsm_sources_preserve_priorities_and_insertion_order_through_yaml(
 
 
 def test_integrated_slurb_settings_roundtrip_through_yaml():
-    """Integrated SLURB settings roundtrip while runtime generator state remains unserialized."""
+    """#TODO
+    - Purpose: Integrated SLURB settings roundtrip while runtime generator state remains unserialized
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Integrated SLURB settings roundtrip while runtime generator state remains unserialized.
+    ]
+    """
     original = LSMModule(
         land_use_set=LandUseSet.DEPAC,
         include_slurb=True,

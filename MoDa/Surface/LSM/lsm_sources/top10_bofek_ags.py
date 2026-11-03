@@ -129,10 +129,16 @@ def _apply_lcz_urban_natural_overrides_after_top10(
     urban_natural_lcz_to_10: bool,
     urban_natural_lcz_to_natural_lsm: bool,
 ) -> None:
-    """Re-apply LCZ urban-natural overrides within the Top10 overlay.
+    """#TODO
+    - Purpose: Re-apply LCZ urban-natural overrides within the Top10 overlay
+    - Key detail: This keeps behavior consistent when Top10 is used as an overlay on top of
+    [Previous docstring:
+    Re-apply LCZ urban-natural overrides within the Top10 overlay.
 
-    This keeps behavior consistent when Top10 is used as an overlay on top of
-    LCZ-derived fields.
+        This keeps behavior consistent when Top10 is used as an overlay on top of
+        LCZ-derived fields.
+
+    ]
     """
     if not urban_natural_lcz_to_10 and not urban_natural_lcz_to_natural_lsm:
         return
@@ -235,7 +241,13 @@ def apply_top10_to_lsm_writer(
     urban_natural_lcz_to_10: bool = False,
     urban_natural_lcz_to_natural_lsm: bool = False,
 ) -> None:
-    """Overlay mapped Top10 cells, retaining earlier fractions outside coverage."""
+    """#TODO
+    - Purpose: Overlay mapped Top10 cells, retaining earlier fractions outside coverage
+    - document inputs `lsm_writer`, `top10_path`, `fill_north_sea`, `urban_natural_lcz_to_10`
+    [Previous docstring:
+    Overlay mapped Top10 cells, retaining earlier fractions outside coverage.
+    ]
+    """
     with xr.open_dataset(top10_path) as ds_lu:
         da_lu = _sorted_on_xy(ds_lu, "land_use")
         top10_codes = _sample_on_grid(da_lu, lsm_writer.grid)

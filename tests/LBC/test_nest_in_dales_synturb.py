@@ -29,7 +29,13 @@ def _write_profiles_dataset(path: Path) -> None:
 
 
 def test_load_synturb_profiles_repairs_covariances(tmp_path: Path) -> None:
-    """Loaded covariance terms satisfy Cauchy-Schwarz bounds and form a positive-semidefinite matrix."""
+    """#TODO
+    - Purpose: Loaded covariance terms satisfy Cauchy-Schwarz bounds and form a positive-semidefinite matrix
+    - document inputs `tmp_path`
+    [Previous docstring:
+    Loaded covariance terms satisfy Cauchy-Schwarz bounds and form a positive-semidefinite matrix.
+    ]
+    """
     _write_profiles_dataset(tmp_path / "profiles.001.nc")
 
     synturb = _load_synturb_profiles(

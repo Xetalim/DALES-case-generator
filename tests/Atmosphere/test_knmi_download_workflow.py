@@ -34,10 +34,16 @@ def _has_knmi_credentials(api_key_file: str) -> bool:
 
 
 def _previous_day_forecast_datetime() -> dt.datetime:
-    """Return previous-day 00 UTC forecast timestamp.
+    """#TODO
+    - Purpose: Return previous-day 00 UTC forecast timestamp
+    - Key detail: Using the previous day avoids depending on the newest cycle availability
+    [Previous docstring:
+    Return previous-day 00 UTC forecast timestamp.
 
-    Using the previous day avoids depending on the newest cycle availability
-    during long CI or local runs.
+        Using the previous day avoids depending on the newest cycle availability
+        during long CI or local runs.
+
+    ]
     """
 
     now_utc = dt.datetime.now(dt.UTC)
@@ -48,7 +54,13 @@ def _previous_day_forecast_datetime() -> dt.datetime:
 
 
 def knmi_download_workflow_case(machine_conf: dict) -> dales_simulation:
-    """Build a full simulation that triggers real KNMI download in preprocessing."""
+    """#TODO
+    - Purpose: Build a full simulation that triggers real KNMI download in preprocessing
+    - document inputs `machine_conf`; result `sim`
+    [Previous docstring:
+    Build a full simulation that triggers real KNMI download in preprocessing.
+    ]
+    """
     forecast_dt = _previous_day_forecast_datetime()
     forecast_datetime = forecast_dt.strftime("%Y%m%d%H")
     time0_dt = forecast_dt
@@ -154,7 +166,13 @@ def test_knmi_download_workflow_simulation_runs(
     machine_conf,
     simulation_report,
 ) -> None:
-    """Run a full simulation that performs real KNMI download+convert preprocessing."""
+    """#TODO
+    - Purpose: Run a full simulation that performs real KNMI download+convert preprocessing
+    - document inputs `machine_conf`, `simulation_report`
+    [Previous docstring:
+    Run a full simulation that performs real KNMI download+convert preprocessing.
+    ]
+    """
     pytest.skip(reason="Skipping slow test for now")
     run_simulation_and_check_job(
         knmi_download_workflow_case,

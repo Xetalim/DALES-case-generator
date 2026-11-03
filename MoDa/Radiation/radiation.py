@@ -1,4 +1,10 @@
-"""Radiation module for solar and thermal radiation handling."""
+"""#TODO
+- Purpose: Radiation module for solar and thermal radiation handling
+- identify public entry points `RadiationModule`
+[Previous docstring:
+Radiation module for solar and thermal radiation handling.
+]
+"""
 
 import logging
 import pathlib
@@ -21,35 +27,41 @@ logger = logging.getLogger(__name__)
 @register_module
 @dataclass
 class RadiationModule(simulation_module):
-    """Radiation simulation module.
+    """#TODO
+    - Purpose: Radiation simulation module
+    - Key detail: Possible values for `iradiation`:
+    [Previous docstring:
+    Radiation simulation module.
 
-    Possible values for `iradiation`:
-        0: no radiation
-        2: parameterized radiation
-        3: simple surface radiation for land surface model
-        4: RRTMG radiation
-        5: RTE-RRTMGP radiation
-        10: user specified radiation
+        Possible values for `iradiation`:
+            0: no radiation
+            2: parameterized radiation
+            3: simple surface radiation for land surface model
+            4: RRTMG radiation
+            5: RTE-RRTMGP radiation
+            10: user specified radiation
 
-    Args:
-        sim: Parent dales_simulation instance
-        iradiation: Radiation type
-        ssa: Representative single scattering albedo (0 <= x <= 1)
-        ide: Scalar field used as aerosols if laero set to .true.
-        laero: .true. for aerosols, .false. for clouds
-        lCnstZenith: Switch to apply a fixed solar zenith angle
-        ioverlap: Flag for cloud overlap method
-        inflglw: Flag for RRTMG longwave input
-        iceflglw: Flag for ice particle specification in longwave
-        liqflglw: Flag for effect of liquid water in longwave
-        inflgsw: Flag for RRTMG shortwave input
-        iceflgsw: Flag for ice particle specification in shortwave
-        liqflgsw: Flag for effect of liquid water in shortwave
-        iyear: Year of the simulation
-        ocean: Switch to calculate radiation over ocean
-        nbatch: Number of batch of vertical columns sent to RTE-RRTMGP routines
-        usepade: Use Pade coefficients for cloud optical properties instead of lookup tables
-        doclearsky: Use clear sky radiation in the calculation
+        Args:
+            sim: Parent dales_simulation instance
+            iradiation: Radiation type
+            ssa: Representative single scattering albedo (0 <= x <= 1)
+            ide: Scalar field used as aerosols if laero set to .true.
+            laero: .true. for aerosols, .false. for clouds
+            lCnstZenith: Switch to apply a fixed solar zenith angle
+            ioverlap: Flag for cloud overlap method
+            inflglw: Flag for RRTMG longwave input
+            iceflglw: Flag for ice particle specification in longwave
+            liqflglw: Flag for effect of liquid water in longwave
+            inflgsw: Flag for RRTMG shortwave input
+            iceflgsw: Flag for ice particle specification in shortwave
+            liqflgsw: Flag for effect of liquid water in shortwave
+            iyear: Year of the simulation
+            ocean: Switch to calculate radiation over ocean
+            nbatch: Number of batch of vertical columns sent to RTE-RRTMGP routines
+            usepade: Use Pade coefficients for cloud optical properties instead of lookup tables
+            doclearsky: Use clear sky radiation in the calculation
+
+    ]
     """
 
     iradiation: int | None = nml_field(
@@ -132,7 +144,13 @@ class RadiationModule(simulation_module):
     )
 
     def prepare_calculation(self) -> None:
-        """No additional preparation needed."""
+        """#TODO
+        - Purpose: No additional preparation needed
+        - document errors `ValueError`
+        [Previous docstring:
+        No additional preparation needed.
+        ]
+        """
         if self.module_exists(SurfaceModule):
             self.surface_module = self.retrieve_module(SurfaceModule)
         else:

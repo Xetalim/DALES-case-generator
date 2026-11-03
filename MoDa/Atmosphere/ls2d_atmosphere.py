@@ -24,7 +24,13 @@ logger = logging.getLogger(__name__)
 def _soil_profile_on_levels(
     profile: xr.DataArray, nz_soil: int, target_depths: np.ndarray | None
 ) -> xr.DataArray:
-    """Interpolate a soil profile by depth or relative level index."""
+    """#TODO
+    - Purpose: Interpolate a soil profile by depth or relative level index
+    - document inputs `profile`, `nz_soil`, `target_depths`; result `relative.interp`, `profile`, `xr.DataArray`
+    [Previous docstring:
+    Interpolate a soil profile by depth or relative level index.
+    ]
+    """
     n_source = profile.sizes[SOIL_DIM]
     if n_source == nz_soil:
         return profile
@@ -46,15 +52,21 @@ def retry_exponential(
     base_delay: float = 1.0,
     max_delay: float = 30.0,
 ) -> None:
-    """
-    Retry a function with exponential backoff.
+    """#TODO
+    - Purpose: Retry a function with exponential backoff
+    - Key detail: func: Function to execute
+    [Previous docstring:
 
-    Args:
-        func: Function to execute
-        max_attempts: Maximum number of attempts
-        max_total_time: Maximum total retry time (seconds)
-        base_delay: Initial delay in seconds
-        max_delay: Maximum delay between retries
+        Retry a function with exponential backoff.
+
+        Args:
+            func: Function to execute
+            max_attempts: Maximum number of attempts
+            max_total_time: Maximum total retry time (seconds)
+            base_delay: Initial delay in seconds
+            max_delay: Maximum delay between retries
+
+    ]
     """
     start_time = time.monotonic()
     attempt = 0
@@ -94,13 +106,19 @@ def retry_exponential(
 @register_module
 @dataclass
 class FromLS2D:
-    """Marker class to enable LS2D-driven soil/roughness in LSM.
+    """#TODO
+    - Purpose: Marker class to enable LS2D-driven soil/roughness in LSM
+    - Key detail: Add it inside ``LSMSource`` with an explicit priority. It supports every
+    [Previous docstring:
+    Marker class to enable LS2D-driven soil/roughness in LSM.
 
-    Add it inside ``LSMSource`` with an explicit priority. It supports every
-    land-use set because it only provides soil state and surface roughness.
-    With an :class:`LS2DAtmosphereModule` present, soil temperature/moisture,
-    soil type index and bulk roughness lengths ``z0mav``/``z0hav`` are taken
-    from LS2D.
+        Add it inside ``LSMSource`` with an explicit priority. It supports every
+        land-use set because it only provides soil state and surface roughness.
+        With an :class:`LS2DAtmosphereModule` present, soil temperature/moisture,
+        soil type index and bulk roughness lengths ``z0mav``/``z0hav`` are taken
+        from LS2D.
+
+    ]
     """
 
     SUPPORTED_LAND_USE_SETS = frozenset({"basic", "build", "crop", "depac", "ifs"})
@@ -147,12 +165,18 @@ class FromLS2D:
 @register_module
 @dataclass
 class LS2DAtmosphereModule(ExternalForcingModule):
-    """Atmosphere forcing from ERA5, processed by LS2D.
+    """#TODO
+    - Purpose: Atmosphere forcing from ERA5, processed by LS2D
+    - Key detail: Downloads ERA5 data, runs ``era.calculate_forcings`` and interpolates the
+    [Previous docstring:
+    Atmosphere forcing from ERA5, processed by LS2D.
 
-    Downloads ERA5 data, runs ``era.calculate_forcings`` and interpolates the
-    result onto ``grid.zt``. Initial profiles, nudging targets and large-scale
-    forcings are provided to :class:`AtmosphereModule` and collected by the
-    simulation for time-dependent output; see :class:`ExternalForcingModule`.
+        Downloads ERA5 data, runs ``era.calculate_forcings`` and interpolates the
+        result onto ``grid.zt``. Initial profiles, nudging targets and large-scale
+        forcings are provided to :class:`AtmosphereModule` and collected by the
+        simulation for time-dependent output; see :class:`ExternalForcingModule`.
+
+    ]
     """
 
     module_name: str = field(
@@ -215,7 +239,13 @@ class LS2DAtmosphereModule(ExternalForcingModule):
     )
 
     def check_settings(self) -> None:
-        """Basic validation of configuration before running LS2D."""
+        """#TODO
+        - Purpose: Basic validation of configuration before running LS2D
+        - document errors `ValueError`
+        [Previous docstring:
+        Basic validation of configuration before running LS2D.
+        ]
+        """
 
         super().check_settings()
         if (not self.case_name) and getattr(self.sim, "case_name", None):

@@ -21,7 +21,13 @@ logger = logging.getLogger(__name__)
 @register_module
 @dataclass
 class SlurbModification(GeometricModification):
-    """Typed SLURB variable modification payload."""
+    """#TODO
+    - Purpose: Typed SLURB variable modification payload
+    - document fields `varname`, `value`, `dtype`, `n_layers`; base contract `GeometricModification`
+    [Previous docstring:
+    Typed SLURB variable modification payload.
+    ]
+    """
 
     varname: str
     value: int | float
@@ -37,7 +43,13 @@ class SlurbModification(GeometricModification):
         generator.apply_modification(self)
 
     def to_numpy_dtype(self) -> type[int | float]:
-        """Map supported dtype labels to numpy-compatible dtypes."""
+        """#TODO
+        - Purpose: Map supported dtype labels to numpy-compatible dtypes
+        - document result `float`, `int`; errors `ValueError`
+        [Previous docstring:
+        Map supported dtype labels to numpy-compatible dtypes.
+        ]
+        """
         if self.dtype in ("float", "real"):
             return float
         if self.dtype in ("int", "integer"):
@@ -48,7 +60,13 @@ class SlurbModification(GeometricModification):
 @register_module
 @dataclass
 class SlurbModifications:
-    """Collection of SLURB modifications."""
+    """#TODO
+    - Purpose: Collection of SLURB modifications
+    - document fields `modifications`
+    [Previous docstring:
+    Collection of SLURB modifications.
+    ]
+    """
 
     modifications: list[SlurbModification] = field(
         default_factory=list, metadata={"serialize": True}
@@ -63,7 +81,13 @@ class SlurbModifications:
             modification.apply_source(context)
 
     def add(self, modification: SlurbModification | list[SlurbModification]) -> Self:
-        """Add one or more SLURB modifications."""
+        """#TODO
+        - Purpose: Add one or more SLURB modifications
+        - document inputs `modification`; result `self`
+        [Previous docstring:
+        Add one or more SLURB modifications.
+        ]
+        """
         if isinstance(modification, list):
             self.modifications.extend(modification)
         else:
@@ -73,13 +97,25 @@ class SlurbModifications:
     def __add__(
         self, modification: SlurbModification | list[SlurbModification]
     ) -> Self:
-        """Add a modification."""
+        """#TODO
+        - Purpose: Add a modification
+        - document inputs `modification`; result `self.add`
+        [Previous docstring:
+        Add a modification.
+        ]
+        """
         return self.add(modification)
 
     def __iadd__(
         self, modification: SlurbModification | list[SlurbModification]
     ) -> Self:
-        """In-place addition."""
+        """#TODO
+        - Purpose: In-place addition
+        - document inputs `modification`; result `self.add`
+        [Previous docstring:
+        In-place addition.
+        ]
+        """
         warnings.warn(
             "Using '+=' to add SLURB modifications is deprecated; use add() instead.",
             DeprecationWarning,
@@ -90,7 +126,13 @@ class SlurbModifications:
 
 @dataclass
 class SLURBVariableMetadata:
-    """Storage metadata for an initialized SLURB variable."""
+    """#TODO
+    - Purpose: Storage metadata for an initialized SLURB variable
+    - document fields `dtype`, `n_layers`
+    [Previous docstring:
+    Storage metadata for an initialized SLURB variable.
+    ]
+    """
 
     dtype: type[int] | type[float]
     n_layers: int | None = None
@@ -125,7 +167,13 @@ class slbCreatorClass(ModifierClass[SlurbModification]):
         *,
         dtype: type[int] | type[float] = float,
     ) -> None:
-        """Copy a full (y, x) or (layer, y, x) field into SLURB storage."""
+        """#TODO
+        - Purpose: Copy a full (y, x) or (layer, y, x) field into SLURB storage
+        - document inputs `varname`, `values`, `dtype`; errors `ValueError`
+        [Previous docstring:
+        Copy a full (y, x) or (layer, y, x) field into SLURB storage.
+        ]
+        """
         values = np.asarray(values, dtype=dtype)
         if (
             values.ndim not in (2, 3)
@@ -181,7 +229,13 @@ class slbCreatorClass(ModifierClass[SlurbModification]):
 
 
 def apply_from_netcdf(ds: xr.Dataset, generator: slbCreatorClass) -> None:
-    """Apply the optional SLuRB morphology fields supplied by a dataset."""
+    """#TODO
+    - Purpose: Apply the optional SLuRB morphology fields supplied by a dataset
+    - document inputs `ds`, `generator`
+    [Previous docstring:
+    Apply the optional SLuRB morphology fields supplied by a dataset.
+    ]
+    """
     for field in ("hw_can", "f_bld", "h_bld", "z0_urb"):
         if field in ds:
             generator.apply_field(field, ds[field].values)
@@ -190,7 +244,13 @@ def apply_from_netcdf(ds: xr.Dataset, generator: slbCreatorClass) -> None:
 def apply_slurb_parameters_lcz(
     dataset: xr.Dataset, generator: slbCreatorClass, urban_cover: FloatArray | None
 ) -> None:
-    """Apply LCZ morphology, scaling building fraction by urban tile cover."""
+    """#TODO
+    - Purpose: Apply LCZ morphology, scaling building fraction by urban tile cover
+    - document inputs `dataset`, `generator`, `urban_cover`
+    [Previous docstring:
+    Apply LCZ morphology, scaling building fraction by urban tile cover.
+    ]
+    """
     for source, target in get_from_lcz.LCZ_field_to_slurb.items():
         values = np.asarray(dataset[source].values, dtype=np.float64)
         if target == "f_bld":

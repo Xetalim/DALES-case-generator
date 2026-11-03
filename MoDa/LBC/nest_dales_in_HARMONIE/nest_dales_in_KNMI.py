@@ -1,4 +1,8 @@
-"""
+"""#TODO
+- Purpose: Adapter module for nesting DALES inside HARMONIE using KNMI operational GRIB output
+- Key detail: This module reads pre-converted NetCDF files originating from KNMI's operational
+[Previous docstring:
+
 Adapter module for nesting DALES inside HARMONIE using KNMI operational GRIB output.
 
 This module reads pre-converted NetCDF files originating from KNMI's operational
@@ -61,6 +65,8 @@ The resulting NetCDF files must preserve:
   (CDO default) or ``y``/``x`` (other tools)
 - CRS metadata (grid_mapping variable with projection parameters)
 - Variable short names as assigned by the GRIB encoding
+
+]
 """
 
 import glob
@@ -98,17 +104,23 @@ cp = 1004.0
 
 
 def _saturation_vapour_pressure(T: xr.DataArray) -> xr.DataArray:
-    """Tetens formula for saturation vapour pressure over liquid water.
+    """#TODO
+    - Purpose: Tetens formula for saturation vapour pressure over liquid water
+    - Key detail: Parameters
+    [Previous docstring:
+    Tetens formula for saturation vapour pressure over liquid water.
 
-    Parameters
-    ----------
-    T : array-like
-        Temperature in Kelvin.
+        Parameters
+        ----------
+        T : array-like
+            Temperature in Kelvin.
 
-    Returns
-    -------
-    e_sat : same type as T
-        Saturation vapour pressure in Pa.
+        Returns
+        -------
+        e_sat : same type as T
+            Saturation vapour pressure in Pa.
+
+    ]
     """
     T_C = T - 273.15
     e_sat = T.copy(deep=True)
@@ -117,21 +129,27 @@ def _saturation_vapour_pressure(T: xr.DataArray) -> xr.DataArray:
 
 
 def q_from_rh(rh: xr.DataArray, T: xr.DataArray, p: xr.DataArray) -> xr.DataArray:
-    """Convert relative humidity to specific humidity.
+    """#TODO
+    - Purpose: Convert relative humidity to specific humidity
+    - Key detail: Parameters
+    [Previous docstring:
+    Convert relative humidity to specific humidity.
 
-    Parameters
-    ----------
-    rh : array-like
-        Relative humidity (0-1 fraction).
-    T : array-like
-        Temperature in Kelvin.
-    p : array-like
-        Pressure in Pa.
+        Parameters
+        ----------
+        rh : array-like
+            Relative humidity (0-1 fraction).
+        T : array-like
+            Temperature in Kelvin.
+        p : array-like
+            Pressure in Pa.
 
-    Returns
-    -------
-    q : same type as inputs
-        Specific humidity in kg/kg.
+        Returns
+        -------
+        q : same type as inputs
+            Specific humidity in kg/kg.
+
+    ]
     """
     e_sat = _saturation_vapour_pressure(T)
     e = rh * e_sat
@@ -140,22 +158,28 @@ def q_from_rh(rh: xr.DataArray, T: xr.DataArray, p: xr.DataArray) -> xr.DataArra
 
 
 def q_from_td(td: xr.DataArray, p: xr.DataArray) -> xr.DataArray:
-    """Convert dew point temperature to specific humidity.
+    """#TODO
+    - Purpose: Convert dew point temperature to specific humidity
+    - Key detail: The saturation vapour pressure evaluated at the dew point equals
+    [Previous docstring:
+    Convert dew point temperature to specific humidity.
 
-    The saturation vapour pressure evaluated at the dew point equals
-    the actual vapour pressure.
+        The saturation vapour pressure evaluated at the dew point equals
+        the actual vapour pressure.
 
-    Parameters
-    ----------
-    td : array-like
-        Dew point temperature in Kelvin.
-    p : array-like
-        Pressure in Pa.
+        Parameters
+        ----------
+        td : array-like
+            Dew point temperature in Kelvin.
+        p : array-like
+            Pressure in Pa.
 
-    Returns
-    -------
-    q : same type as inputs
-        Specific humidity in kg/kg.
+        Returns
+        -------
+        q : same type as inputs
+            Specific humidity in kg/kg.
+
+    ]
     """
     e = _saturation_vapour_pressure(td)
     q = (Rd / Rv) * e / (p - (1 - Rd / Rv) * e)
@@ -169,28 +193,34 @@ def w_from_continuity(
     ahalf: np.ndarray | list[float],
     bhalfs: np.ndarray | list[float],
 ) -> xr.DataArray:
-    """Derive vertical velocity from horizontal wind divergence.
+    """#TODO
+    - Purpose: Derive vertical velocity from horizontal wind divergence
+    - Key detail: Uses the incompressible continuity equation on hybrid levels:
+    [Previous docstring:
+    Derive vertical velocity from horizontal wind divergence.
 
-    Uses the incompressible continuity equation on hybrid levels:
-    ``dw/dz = -(du/dx + dv/dy)`` integrated from the surface (w=0) upward.
+        Uses the incompressible continuity equation on hybrid levels:
+        ``dw/dz = -(du/dx + dv/dy)`` integrated from the surface (w=0) upward.
 
-    **Important**: ``u`` and ``v`` must have x/y coordinates in meters
-    (i.e. call this *after* reprojection to a metric CRS) so that
-    ``differentiate("x")`` produces correct (m/s)/m = 1/s units.
+        **Important**: ``u`` and ``v`` must have x/y coordinates in meters
+        (i.e. call this *after* reprojection to a metric CRS) so that
+        ``differentiate("x")`` produces correct (m/s)/m = 1/s units.
 
-    Parameters
-    ----------
-    u, v : xr.DataArray
-        Wind components with dims (time, lev, y, x) and metric x/y.
-    p_sfc : xr.DataArray
-        Surface pressure with dims (time, y, x).
-    ahalf, bhalfs : array-like
-        Hybrid half-level coefficients (n_lev + 1 values).
+        Parameters
+        ----------
+        u, v : xr.DataArray
+            Wind components with dims (time, lev, y, x) and metric x/y.
+        p_sfc : xr.DataArray
+            Surface pressure with dims (time, y, x).
+        ahalf, bhalfs : array-like
+            Hybrid half-level coefficients (n_lev + 1 values).
 
-    Returns
-    -------
-    w : xr.DataArray
-        Estimated vertical velocity with same dims as u.
+        Returns
+        -------
+        w : xr.DataArray
+            Estimated vertical velocity with same dims as u.
+
+    ]
     """
     # Horizontal divergence  [1/s]
     # x and y MUST be in meters at this point.
@@ -234,10 +264,16 @@ def w_from_continuity(
 
 
 def _detect_source_crs(ds: xr.Dataset) -> CRS:
-    """Detect the CRS of the source dataset.
+    """#TODO
+    - Purpose: Detect the CRS of the source dataset
+    - Key detail: Returns a pyproj CRS object. Tries rioxarray first, then falls back
+    [Previous docstring:
+    Detect the CRS of the source dataset.
 
-    Returns a pyproj CRS object.  Tries rioxarray first, then falls back
-    to inspecting the grid_mapping variable attributes.
+        Returns a pyproj CRS object.  Tries rioxarray first, then falls back
+        to inspecting the grid_mapping variable attributes.
+
+    ]
     """
     # rioxarray path
     try:
@@ -287,7 +323,13 @@ def _detect_source_crs(ds: xr.Dataset) -> CRS:
 def _rotate_winds_to_crs(
     u: xr.DataArray, v: xr.DataArray, src_crs: CRS, dst_crs: CRS
 ) -> tuple[xr.DataArray, xr.DataArray]:
-    """Rotate (u, v) from source-grid axes to destination-grid axes."""
+    """#TODO
+    - Purpose: Rotate (u, v) from source-grid axes to destination-grid axes
+    - document inputs `u`, `v`, `src_crs`, `dst_crs`; result `u_dst`, `v_dst`, `xr.DataArray`
+    [Previous docstring:
+    Rotate (u, v) from source-grid axes to destination-grid axes.
+    ]
+    """
     fwd = Transformer.from_crs(src_crs, dst_crs, always_xy=True)
     xx, yy = np.meshgrid(u["x"].values, u["y"].values)
     eps = 1e-4 * float(np.median(np.abs(np.asarray(u["x"].diff("x").values))))
@@ -315,21 +357,27 @@ def _rotate_winds_to_crs(
 def _build_target_grid(
     grid: GridDalesOpenBC, buffer: float, resolution: float
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Build 1-D x/y coordinate arrays for the target Lambert grid.
+    """#TODO
+    - Purpose: Build 1-D x/y coordinate arrays for the target Lambert grid
+    - Key detail: Parameters
+    [Previous docstring:
+    Build 1-D x/y coordinate arrays for the target Lambert grid.
 
-    Parameters
-    ----------
-    grid : GridDalesOpenBC
-        DALES grid object (x0, y0, xsize, ysize in meters).
-    buffer : float
-        Extra margin in meters around the domain.
-    resolution : float
-        Target grid spacing in meters.
+        Parameters
+        ----------
+        grid : GridDalesOpenBC
+            DALES grid object (x0, y0, xsize, ysize in meters).
+        buffer : float
+            Extra margin in meters around the domain.
+        resolution : float
+            Target grid spacing in meters.
 
-    Returns
-    -------
-    x_target, y_target : np.ndarray
-        1-D arrays of x and y coordinates in the target projection.
+        Returns
+        -------
+        x_target, y_target : np.ndarray
+            1-D arrays of x and y coordinates in the target projection.
+
+    ]
     """
     x_min = grid.x0 - buffer
     x_max = grid.x0 + grid.xsize + buffer
@@ -348,25 +396,31 @@ def _reproject_dataset(
     x_target: np.ndarray,
     y_target: np.ndarray,
 ) -> xr.Dataset:
-    """Reproject an xarray Dataset from *src_crs* to *dst_crs* onto a
-    regular target grid using **rioxarray** (backed by GDAL/rasterio).
+    """#TODO
+    - Purpose: Reproject an xarray Dataset from *src_crs* to *dst_crs* onto a
+    - Key detail: regular target grid using **rioxarray** (backed by GDAL/rasterio)
+    [Previous docstring:
+    Reproject an xarray Dataset from *src_crs* to *dst_crs* onto a
+        regular target grid using **rioxarray** (backed by GDAL/rasterio).
 
-    Handles rotated-latlon, regular latlon, Lambert, etc. — any CRS pair
-    that PROJ supports.  Dask-backed arrays are supported natively.
+        Handles rotated-latlon, regular latlon, Lambert, etc. — any CRS pair
+        that PROJ supports.  Dask-backed arrays are supported natively.
 
-    Parameters
-    ----------
-    ds : xr.Dataset
-        Source dataset with dims (..., y, x).
-    src_crs, dst_crs : pyproj.CRS
-        Source and destination CRS.
-    x_target, y_target : 1-D np.ndarray
-        Target grid *centre* coordinates in dst_crs (meters).
+        Parameters
+        ----------
+        ds : xr.Dataset
+            Source dataset with dims (..., y, x).
+        src_crs, dst_crs : pyproj.CRS
+            Source and destination CRS.
+        x_target, y_target : 1-D np.ndarray
+            Target grid *centre* coordinates in dst_crs (meters).
 
-    Returns
-    -------
-    ds_out : xr.Dataset
-        Dataset on (y_target, x_target) grid with x/y in meters.
+        Returns
+        -------
+        ds_out : xr.Dataset
+            Dataset on (y_target, x_target) grid with x/y in meters.
+
+    ]
     """
     if src_crs == dst_crs:
         logger.info("Source and target CRS are identical; skipping reprojection")
@@ -509,31 +563,43 @@ KNMI_ML_VAR_MAP = {
 
 
 class KNMIPrepper(prep_harmonie.harmoniePrepper):
-    """Adapter that loads KNMI operational HARMONIE output and feeds
-    the standard ``harmoniePrepper`` pipeline.
+    """#TODO
+    - Purpose: Adapter that loads KNMI operational HARMONIE output and feeds
+    - Key detail: the standard ``harmoniePrepper`` pipeline
+    [Previous docstring:
+    Adapter that loads KNMI operational HARMONIE output and feeds
+        the standard ``harmoniePrepper`` pipeline.
 
-    Subclasses ``harmoniePrepper`` and overrides ``load_data()`` to handle
-    KNMI-specific file format and variable naming, while reusing the full
-    ``prep_harmonie()`` processing chain.
+        Subclasses ``harmoniePrepper`` and overrides ``load_data()`` to handle
+        KNMI-specific file format and variable naming, while reusing the full
+        ``prep_harmonie()`` processing chain.
 
-    Additional ``input_json`` keys (beyond those of ``harmoniePrepper``):
+        Additional ``input_json`` keys (beyond those of ``harmoniePrepper``):
 
-    - ``HARMONIE_ml_glob``  — glob pattern for pre-converted N55ML NetCDF (3D fields)
-    - ``HARMONIE_sfc_glob`` — glob pattern for pre-converted N55/N20 NetCDF (surface)
-    - ``w_from_continuity`` — bool, default False.  Derive w from continuity.
-    - ``knmi_ml_var_map`` — dict, optional override for 3D variable name mapping
+        - ``HARMONIE_ml_glob``  — glob pattern for pre-converted N55ML NetCDF (3D fields)
+        - ``HARMONIE_sfc_glob`` — glob pattern for pre-converted N55/N20 NetCDF (surface)
+        - ``w_from_continuity`` — bool, default False.  Derive w from continuity.
+        - ``knmi_ml_var_map`` — dict, optional override for 3D variable name mapping
 
-    The input is expected to be an ``OpenBoundaryConfig`` instance.
+        The input is expected to be an ``OpenBoundaryConfig`` instance.
+
+    ]
     """
 
     @logwrap
     def load_data(self) -> None:
-        """Load KNMI GRIB or NetCDF and remap to harmoniePrepper format.
+        """#TODO
+        - Purpose: Load KNMI GRIB or NetCDF and remap to harmoniePrepper format
+        - Key detail: Handles CDO naming conventions:
+        [Previous docstring:
+        Load KNMI GRIB or NetCDF and remap to harmoniePrepper format.
 
-        Handles CDO naming conventions:
-        - Dimensions ``rlon``/``rlat`` for rotated grids
-        - ``_2`` suffix for duplicate shortNames on different vertical coords
-        - Multiple vertical coord types (hybrid, height, height_2, plev, …)
+                Handles CDO naming conventions:
+                - Dimensions ``rlon``/``rlat`` for rotated grids
+                - ``_2`` suffix for duplicate shortNames on different vertical coords
+                - Multiple vertical coord types (hybrid, height, height_2, plev, …)
+
+        ]
         """
         input_json = self.input_json
         grid = self.grid
@@ -842,7 +908,13 @@ class KNMIPrepper(prep_harmonie.harmoniePrepper):
 
 
 def _is_grib_source(glob_pattern: str, use_grib_flag: bool | None = None) -> bool:
-    """Determine whether the source path or glob points to GRIB files."""
+    """#TODO
+    - Purpose: Determine whether the source path or glob points to GRIB files
+    - document inputs `glob_pattern`, `use_grib_flag`; result `bool`
+    [Previous docstring:
+    Determine whether the source path or glob points to GRIB files.
+    ]
+    """
     if use_grib_flag is not None:
         return bool(use_grib_flag)
 
@@ -863,7 +935,13 @@ def _is_grib_source(glob_pattern: str, use_grib_flag: bool | None = None) -> boo
 
 
 def _get_grib_metadata(field: Any, key: Any, default: Any = None) -> Any:
-    """Safely extract metadata item from an earthkit GRIB Field."""
+    """#TODO
+    - Purpose: Safely extract metadata item from an earthkit GRIB Field
+    - document inputs `field`, `key`, `default`; result `default`, `val`
+    [Previous docstring:
+    Safely extract metadata item from an earthkit GRIB Field.
+    ]
+    """
     for k in (f"metadata.{key}", key):
         try:
             val = field.get(k)
@@ -884,10 +962,16 @@ def _get_grib_metadata(field: Any, key: Any, default: Any = None) -> Any:
 def _open_knmi_grib_dataset(
     glob_pattern: str | Path, chunks: dict[str, int] | None = None
 ) -> xr.Dataset:
-    """Open KNMI GRIB dataset using earthkit-data, remapping duplicate parameters.
+    """#TODO
+    - Purpose: Open KNMI GRIB dataset using earthkit-data, remapping duplicate parameters
+    - Key detail: Disambiguates parameter names across vertical level types and timeRangeIndicators
+    [Previous docstring:
+    Open KNMI GRIB dataset using earthkit-data, remapping duplicate parameters.
 
-    Disambiguates parameter names across vertical level types and timeRangeIndicators
-    using the CDO-like `_2`, `_3` suffix convention, then converts to xarray.
+        Disambiguates parameter names across vertical level types and timeRangeIndicators
+        using the CDO-like `_2`, `_3` suffix convention, then converts to xarray.
+
+    ]
     """
     try:
         import earthkit.data as ekd
@@ -1083,11 +1167,17 @@ def _open_knmi_grib_dataset(
 
 @logwrap
 def _open_knmi_dataset(glob_pattern: str, chunks: dict[str, int] | None) -> xr.Dataset:
-    """Open a pre-converted KNMI NetCDF dataset, normalising dimensions.
+    """#TODO
+    - Purpose: Open a pre-converted KNMI NetCDF dataset, normalising dimensions
+    - Key detail: Handles dimension naming differences between conversion tools:
+    [Previous docstring:
+    Open a pre-converted KNMI NetCDF dataset, normalising dimensions.
 
-    Handles dimension naming differences between conversion tools:
-    ``level``/``hybrid`` → ``lev``; ``rlon``/``longitude``/``lon`` → ``x``;
-    ``rlat``/``latitude``/``lat`` → ``y``.
+        Handles dimension naming differences between conversion tools:
+        ``level``/``hybrid`` → ``lev``; ``rlon``/``longitude``/``lon`` → ``x``;
+        ``rlat``/``latitude``/``lat`` → ``y``.
+
+    ]
     """
     ds = xr.open_mfdataset(
         glob_pattern,
@@ -1120,10 +1210,16 @@ def _open_knmi_dataset(glob_pattern: str, chunks: dict[str, int] | None) -> xr.D
 
 
 def _squeeze_vertical(da: xr.DataArray) -> xr.DataArray:
-    """Remove any singleton vertical dimensions from a DataArray.
+    """#TODO
+    - Purpose: Remove any singleton vertical dimensions from a DataArray
+    - Key detail: Keeps ``time``, ``x``, ``y`` dimensions. All other singleton dims
+    [Previous docstring:
+    Remove any singleton vertical dimensions from a DataArray.
 
-    Keeps ``time``, ``x``, ``y`` dimensions.  All other singleton dims
-    (``height``, ``alt``, ``height_2``, …) are squeezed out.
+        Keeps ``time``, ``x``, ``y`` dimensions.  All other singleton dims
+        (``height``, ``alt``, ``height_2``, …) are squeezed out.
+
+    ]
     """
     keep = {"time", "x", "y"}
     for dim in list(da.dims):
@@ -1133,11 +1229,17 @@ def _squeeze_vertical(da: xr.DataArray) -> xr.DataArray:
 
 
 def _select_height_level(da: xr.DataArray, target_height: float = 2.0) -> xr.DataArray:
-    """Select the level closest to *target_height* from a multi-level variable.
+    """#TODO
+    - Purpose: Select the level closest to *target_height* from a multi-level variable
+    - Key detail: Handles CDO's various height dimension names (``height``, ``height_2``,
+    [Previous docstring:
+    Select the level closest to *target_height* from a multi-level variable.
 
-    Handles CDO's various height dimension names (``height``, ``height_2``,
-    ``height_3``, …).  If the extra vertical dim is a singleton, it is simply
-    squeezed out.
+        Handles CDO's various height dimension names (``height``, ``height_2``,
+        ``height_3``, …).  If the extra vertical dim is a singleton, it is simply
+        squeezed out.
+
+    ]
     """
     keep = {"time", "x", "y", "lev"}
     height_dims = [d for d in da.dims if d not in keep]
@@ -1162,5 +1264,11 @@ def _select_height_level(da: xr.DataArray, target_height: float = 2.0) -> xr.Dat
 
 
 def _get_time(ds: xr.Dataset) -> xr.DataArray:
-    """Extract time coordinate from dataset."""
+    """#TODO
+    - Purpose: Extract time coordinate from dataset
+    - document inputs `ds`
+    [Previous docstring:
+    Extract time coordinate from dataset.
+    ]
+    """
     return ds["time"]

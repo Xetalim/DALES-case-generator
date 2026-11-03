@@ -1,4 +1,10 @@
-"""Public API for geometry and grid helpers."""
+"""#TODO
+- Purpose: Public API for geometry and grid helpers
+- State the relevant inputs, outputs, and behavior from this implementation
+[Previous docstring:
+Public API for geometry and grid helpers.
+]
+"""
 
 from . import masks
 from .grids import GridDales, GridDalesOpenBC

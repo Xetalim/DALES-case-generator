@@ -1,4 +1,10 @@
-"""Shared helpers for moda."""
+"""#TODO
+- Purpose: Shared helpers for moda
+- identify public entry points `package_resource_path`
+[Previous docstring:
+Shared helpers for moda.
+]
+"""
 
 from __future__ import annotations
 
@@ -14,7 +20,13 @@ if TYPE_CHECKING:
 
 @contextmanager
 def package_resource_path(*parts: str) -> Iterator[Path]:
-    """Yield a filesystem path for a resource bundled with moda."""
+    """#TODO
+    - Purpose: Yield a filesystem path for a resource bundled with moda
+    - document inputs `*parts`
+    [Previous docstring:
+    Yield a filesystem path for a resource bundled with moda.
+    ]
+    """
     resource = resources.files("moda").joinpath("resources", *parts)
     with resources.as_file(resource) as path:
         yield path

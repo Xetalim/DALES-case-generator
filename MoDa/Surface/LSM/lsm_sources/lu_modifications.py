@@ -11,7 +11,13 @@ from .context import LSMSourceContext
 @register_module
 @dataclass
 class LandUseModification(GeometricModification):
-    """Single land use modification."""
+    """#TODO
+    - Purpose: Single land use modification
+    - document fields `type`, `frac`, `mode`; base contract `GeometricModification`
+    [Previous docstring:
+    Single land use modification.
+    ]
+    """
 
     type: LandUseName = "grs"
     """Land use type (grs, urb, fbd, etc.)"""
@@ -29,7 +35,13 @@ class LandUseModification(GeometricModification):
 @register_module
 @dataclass
 class LandUseModifications:
-    """Collection of land use modifications."""
+    """#TODO
+    - Purpose: Collection of land use modifications
+    - document fields `modifications`
+    [Previous docstring:
+    Collection of land use modifications.
+    ]
+    """
 
     modifications: list[LandUseModification] = field(
         default_factory=list, metadata={"serialize": True}
@@ -42,7 +54,13 @@ class LandUseModifications:
         context.writer.recalculate_remaining_cover()
 
     def add(self, modification: LandUseModification) -> Self:
-        """Add a modification."""
+        """#TODO
+        - Purpose: Add a modification
+        - document inputs `modification`; result `self`
+        [Previous docstring:
+        Add a modification.
+        ]
+        """
         self.modifications.append(modification)
         return self
 
@@ -50,7 +68,13 @@ class LandUseModifications:
         return self.add(modification)
 
     def __iadd__(self, modification: LandUseModification) -> Self:
-        """In-place addition."""
+        """#TODO
+        - Purpose: In-place addition
+        - document inputs `modification`; result `self.add`
+        [Previous docstring:
+        In-place addition.
+        ]
+        """
         warnings.warn(
             "Using '+=' to add land-use modifications is deprecated; use add() instead.",
             DeprecationWarning,

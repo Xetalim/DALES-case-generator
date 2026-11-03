@@ -19,24 +19,30 @@ logger = logging.getLogger(__name__)
 @register_module
 @dataclass
 class GridDales(simulation_module):
-    """Grid configuration module for DALES simulation.
+    """#TODO
+    - Purpose: Grid configuration module for DALES simulation
+    - Key detail: Handles all grid-related namelist parameters in the DOMAIN section
+    [Previous docstring:
+    Grid configuration module for DALES simulation.
 
-    Handles all grid-related namelist parameters in the DOMAIN section.
-    Initialized with a complete domain_info dict containing all grid parameters.
-    This module should be added after DefaultNamelistModule and before other modules,
-    as it configures the grid that other modules depend on.
+        Handles all grid-related namelist parameters in the DOMAIN section.
+        Initialized with a complete domain_info dict containing all grid parameters.
+        This module should be added after DefaultNamelistModule and before other modules,
+        as it configures the grid that other modules depend on.
 
-    Args:
-        domain_info: Dictionary containing domain configuration with keys:
-            - itot, jtot, kmax: Grid dimensions
-            - xsize, ysize: Domain physical dimensions
-            - kmax_soil: Number of soil levels
-            - xlat, xlon: Latitude/longitude
-            - x0, y0: Grid origin
-            - alpha: Vertical stretch factor
-            - dz0: Initial vertical spacing
-            - proj4 (optional): Projection string
-        sim: Parent dales_simulation instance
+        Args:
+            domain_info: Dictionary containing domain configuration with keys:
+                - itot, jtot, kmax: Grid dimensions
+                - xsize, ysize: Domain physical dimensions
+                - kmax_soil: Number of soil levels
+                - xlat, xlon: Latitude/longitude
+                - x0, y0: Grid origin
+                - alpha: Vertical stretch factor
+                - dz0: Initial vertical spacing
+                - proj4 (optional): Projection string
+            sim: Parent dales_simulation instance
+
+    ]
     """
 
     itot: int = nml_field(
@@ -269,7 +275,13 @@ class GridDales(simulation_module):
             self.zm = np.arange(0, self.zsize + self.dz0, self.dz0)
 
     def inherit_vertical_grid(self, parent: "GridDales") -> None:
-        """Use the parent's lowest kmax layers with consistent full/interface levels."""
+        """#TODO
+        - Purpose: Use the parent's lowest kmax layers with consistent full/interface levels
+        - document inputs `parent`; errors `ValueError`
+        [Previous docstring:
+        Use the parent's lowest kmax layers with consistent full/interface levels.
+        ]
+        """
         if not 0 < self.kmax < parent.kmax:
             raise ValueError(
                 "A nested grid must have fewer vertical levels than its parent"
@@ -286,7 +298,13 @@ class GridDales(simulation_module):
         self.zsize = float(self.zm[-1])
 
     def as_openbc(self) -> "GridDalesOpenBC":
-        """Return a detached OpenBC grid using the current configuration."""
+        """#TODO
+        - Purpose: Return a detached OpenBC grid using the current configuration
+        - document result `GridDalesOpenBC.from_grid`
+        [Previous docstring:
+        Return a detached OpenBC grid using the current configuration.
+        ]
+        """
         return GridDalesOpenBC.from_grid(self)
 
     def set_cf_grid_mapping_xr(
@@ -295,22 +313,28 @@ class GridDales(simulation_module):
         mapping_var_name: str = "crs",
         data_var_names: Sequence[str] | None = None,
     ) -> None:
-        """Attach CF-compliant grid_mapping information to a NetCDF file.
+        """#TODO
+        - Purpose: Attach CF-compliant grid_mapping information to a NetCDF file
+        - Key detail: This helper uses the grid's ``proj4`` definition together with
+        [Previous docstring:
+        Attach CF-compliant grid_mapping information to a NetCDF file.
 
-        This helper uses the grid's ``proj4`` definition together with
-        :class:`pyproj.CRS` to derive CF-compliant projection metadata and
-        writes it to a dedicated *grid mapping* variable in the provided
-        NetCDF dataset.
+                This helper uses the grid's ``proj4`` definition together with
+                :class:`pyproj.CRS` to derive CF-compliant projection metadata and
+                writes it to a dedicated *grid mapping* variable in the provided
+                NetCDF dataset.
 
-        Args:
-            ds: Open ``xarray.Dataset`` that will be modified in-place.
-            mapping_var_name: Name of the grid mapping variable that will be
-                created or updated (default: ``"crs"``).
-            data_var_names: Optional list of data variable names that should
-                receive a ``grid_mapping = mapping_var_name`` attribute.
+                Args:
+                    ds: Open ``xarray.Dataset`` that will be modified in-place.
+                    mapping_var_name: Name of the grid mapping variable that will be
+                        created or updated (default: ``"crs"``).
+                    data_var_names: Optional list of data variable names that should
+                        receive a ``grid_mapping = mapping_var_name`` attribute.
 
-        Returns:
-            None
+                Returns:
+                    None
+
+        ]
         """
 
         if not self.crs:
@@ -406,26 +430,32 @@ class GridDales(simulation_module):
         mapping_var_name: str = "crs",
         data_var_names: Sequence[str] | None = None,
     ) -> None:
-        """Attach CF-compliant grid_mapping information to a NetCDF file.
+        """#TODO
+        - Purpose: Attach CF-compliant grid_mapping information to a NetCDF file
+        - Key detail: This helper uses the grid's ``proj4`` definition together with
+        [Previous docstring:
+        Attach CF-compliant grid_mapping information to a NetCDF file.
 
-        This helper uses the grid's ``proj4`` definition together with
-        :class:`pyproj.CRS` to derive CF-compliant projection metadata and
-        writes it to a dedicated *grid mapping* variable in the provided
-        NetCDF dataset.
+                This helper uses the grid's ``proj4`` definition together with
+                :class:`pyproj.CRS` to derive CF-compliant projection metadata and
+                writes it to a dedicated *grid mapping* variable in the provided
+                NetCDF dataset.
 
-        The method operates in-place on an already opened dataset and can
-        handle ``netCDF4.Dataset`` objects.
+                The method operates in-place on an already opened dataset and can
+                handle ``netCDF4.Dataset`` objects.
 
-        Args:
-            ds: Open NetCDF dataset (``netCDF4.Dataset``)
-                that will be modified in-place.
-            mapping_var_name: Name of the grid mapping variable that will be
-                created or updated (default: ``"crs"``).
-            data_var_names: Optional list of data variable names that should
-                receive a ``grid_mapping = mapping_var_name`` attribute.
+                Args:
+                    ds: Open NetCDF dataset (``netCDF4.Dataset``)
+                        that will be modified in-place.
+                    mapping_var_name: Name of the grid mapping variable that will be
+                        created or updated (default: ``"crs"``).
+                    data_var_names: Optional list of data variable names that should
+                        receive a ``grid_mapping = mapping_var_name`` attribute.
 
-        Returns:
-            ``None`` is returned as the dataset is modified in-place on disk.
+                Returns:
+                    ``None`` is returned as the dataset is modified in-place on disk.
+
+        ]
         """
 
         if not self.crs:
@@ -508,7 +538,13 @@ class GridDales(simulation_module):
                 coord_var.axis = axis
 
     def __repr__(self) -> str:
-        """Pretty print GridDales configuration with grid dimensions and spacing."""
+        """#TODO
+        - Purpose: Pretty print GridDales configuration with grid dimensions and spacing
+        - State the relevant inputs, outputs, and behavior from this implementation
+        [Previous docstring:
+        Pretty print GridDales configuration with grid dimensions and spacing.
+        ]
+        """
         grid_type = "Stretched" if (self.alpha != 1.0) else "Equidistant"
         proj_info = f", proj4={self.proj4!r}" if self.proj4 else ""
 
@@ -570,7 +606,13 @@ class GridDalesOpenBC(GridDales):  # type: ignore[misc]
 
     @classmethod
     def from_grid(cls, grid: GridDales) -> "GridDalesOpenBC":
-        """Convert current grid inputs, sharing its possibly customized vertical arrays."""
+        """#TODO
+        - Purpose: Convert current grid inputs, sharing its possibly customized vertical arrays
+        - document inputs `grid`; result `openbc_grid`
+        [Previous docstring:
+        Convert current grid inputs, sharing its possibly customized vertical arrays.
+        ]
+        """
         openbc_grid = cls(
             itot=grid.itot,
             jtot=grid.jtot,

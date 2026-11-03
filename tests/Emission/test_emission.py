@@ -15,7 +15,13 @@ from moda.vars import *
 
 
 def emission_case(machine_conf: dict) -> dales_simulation:
-    """Simple simulation including the EmissionModule."""
+    """#TODO
+    - Purpose: Simple simulation including the EmissionModule
+    - document inputs `machine_conf`; result `sim`
+    [Previous docstring:
+    Simple simulation including the EmissionModule.
+    ]
+    """
 
     sim = dales_simulation("emission_case", machine_conf)
 

@@ -1,4 +1,10 @@
-"""Public API for land surface model (LSM) utilities."""
+"""#TODO
+- Purpose: Public API for land surface model (LSM) utilities
+- State the relevant inputs, outputs, and behavior from this implementation
+[Previous docstring:
+Public API for land surface model (LSM) utilities.
+]
+"""
 
 from . import lsm_sources
 from .homogeneous import LSMHomogeneousModule

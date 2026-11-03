@@ -18,11 +18,17 @@ logger = logging.getLogger(__name__)
 def assert_roundtrip_simulation_outputs_identical(
     sim_builder, machine_conf, add_report: SimulationReport | None = None
 ) -> None:
-    """Run a round-trip YAML serialization test for a given simulation builder.
+    """#TODO
+    - Purpose: Run a round-trip YAML serialization test for a given simulation builder
+    - Key detail: Builds the simulation, runs preprocessing, serializes to YAML, loads a new
+    [Previous docstring:
+    Run a round-trip YAML serialization test for a given simulation builder.
 
-    Builds the simulation, runs preprocessing, serializes to YAML, loads a new
-    simulation from YAML with a different BASE_OUTPUT_PATH, runs preprocessing
-    again, and asserts the two output directories are bit-for-bit identical.
+        Builds the simulation, runs preprocessing, serializes to YAML, loads a new
+        simulation from YAML with a different BASE_OUTPUT_PATH, runs preprocessing
+        again, and asserts the two output directories are bit-for-bit identical.
+
+    ]
     """
 
     builder_name = getattr(sim_builder, "__name__", type(sim_builder).__name__)
@@ -105,10 +111,16 @@ def assert_roundtrip_simulation_outputs_identical(
 def run_simulation_and_check_job(
     sim_builder, machine_conf, add_report: SimulationReport | None = None
 ) -> None:
-    """Run a short simulation using a builder and then execute job.001.
+    """#TODO
+    - Purpose: Run a short simulation using a builder and then execute job.001
+    - Key detail: The simulation is configured with a small runtime and a tcheck value so
+    [Previous docstring:
+    Run a short simulation using a builder and then execute job.001.
 
-    The simulation is configured with a small runtime and a tcheck value so
-    the external job.001 can verify the produced input.
+        The simulation is configured with a small runtime and a tcheck value so
+        the external job.001 can verify the produced input.
+
+    ]
     """
 
     machine_conf_1 = machine_conf("from_scratch")
@@ -145,11 +157,17 @@ def run_simulation_and_check_job(
 
 
 def test_diff_works(machine_conf) -> None:
-    """Test that outputs differ if we change the time settings after reload.
+    """#TODO
+    - Purpose: Test that outputs differ if we change the time settings after reload
+    - Key detail: This reproduces the original test that ensured _assert_dirs_equal detects
+    [Previous docstring:
+    Test that outputs differ if we change the time settings after reload.
 
-    This reproduces the original test that ensured _assert_dirs_equal detects
-    differences when the simulation configuration is modified after
-    serialization.
+        This reproduces the original test that ensured _assert_dirs_equal detects
+        differences when the simulation configuration is modified after
+        serialization.
+
+    ]
     """
 
     machine_conf_1 = machine_conf("from_scratch")
@@ -178,7 +196,13 @@ def test_diff_works(machine_conf) -> None:
 
 
 def assert_files_written(sim_builder_for_write_test, machine_conf) -> None:
-    """Tests per case if the necessary files are written"""
+    """#TODO
+    - Purpose: Tests per case if the necessary files are written
+    - document inputs `sim_builder_for_write_test`, `machine_conf`
+    [Previous docstring:
+    Tests per case if the necessary files are written
+    ]
+    """
 
     machine_conf_1 = machine_conf("assert_files_written")
 

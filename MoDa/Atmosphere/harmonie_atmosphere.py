@@ -24,11 +24,17 @@ logger = logging.getLogger(__name__)
 @register_module
 @dataclass
 class HarmonieAtmosphereModule(ExternalForcingModule):
-    """Atmosphere forcing sourced from Harmonie NetCDF.
+    """#TODO
+    - Purpose: Atmosphere forcing sourced from Harmonie NetCDF
+    - Key detail: Runs the Harmonie preprocessing pipeline and converts domain-mean fields
+    [Previous docstring:
+    Atmosphere forcing sourced from Harmonie NetCDF.
 
-    Runs the Harmonie preprocessing pipeline and converts domain-mean fields
-    to an LS2D-like ``les_input``; profiles, nudging and forcings are then
-    provided exactly as for :class:`LS2DAtmosphereModule`.
+        Runs the Harmonie preprocessing pipeline and converts domain-mean fields
+        to an LS2D-like ``les_input``; profiles, nudging and forcings are then
+        provided exactly as for :class:`LS2DAtmosphereModule`.
+
+    ]
     """
 
     module_name: str = field(
@@ -255,7 +261,13 @@ def _advective_tendencies_from_harmonie(
     times_sec: np.ndarray,
     infer_adv_tendencies: bool,
 ) -> dict[str, xr.DataArray]:
-    """Compute domain-mean advective tendencies from horizontal gradients."""
+    """#TODO
+    - Purpose: Compute domain-mean advective tendencies from horizontal gradients
+    - document inputs `data`, `z_target`, `times_sec`, `infer_adv_tendencies`; result `out`; errors `ValueError`
+    [Previous docstring:
+    Compute domain-mean advective tendencies from horizontal gradients.
+    ]
+    """
     names = ("u", "v", "thl", "qt")
     if not infer_adv_tendencies:
         profile_ds = data.mean([d for d in ("x", "y") if d in data.dims], skipna=True)
@@ -298,7 +310,13 @@ def _surface_fluxes(
     prepper: prep_harmonie.harmoniePrepper,
     times_sec: np.ndarray,
 ) -> dict[str, xr.DataArray]:
-    """Kinematic ``wth``/``wq`` from Harmonie ``hfss``/``hfls`` (W m-2, upward) when loaded."""
+    """#TODO
+    - Purpose: Kinematic ``wth``/``wq`` from Harmonie ``hfss``/``hfls`` (W m-2, upward) when loaded
+    - document inputs `profile_ds`, `prepper`, `times_sec`
+    [Previous docstring:
+    Kinematic ``wth``/``wq`` from Harmonie ``hfss``/``hfls`` (W m-2, upward) when loaded.
+    ]
+    """
     if prepper.ps is None or prepper.thls is None or prepper.exnrs is None:
         return {}
     exner = float(prepper.exnrs)
@@ -319,7 +337,13 @@ def _surface_fluxes(
 
 
 def _to_heights(da: xr.DataArray, z_dim: str, z_target: np.ndarray) -> xr.DataArray:
-    """Interpolate along ``z_dim`` onto ``z_target``; values outside are held constant."""
+    """#TODO
+    - Purpose: Interpolate along ``z_dim`` onto ``z_target``; values outside are held constant
+    - document inputs `da`, `z_dim`, `z_target`; result `da.interp({z_dim: np.clip(z_target, z_src[0]
+    [Previous docstring:
+    Interpolate along ``z_dim`` onto ``z_target``; values outside are held constant.
+    ]
+    """
     da = da.sortby(z_dim)
     z_src = da[z_dim].values
     return da.interp({z_dim: np.clip(z_target, z_src[0], z_src[-1])}).assign_coords(

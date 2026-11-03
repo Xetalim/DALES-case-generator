@@ -212,7 +212,13 @@ def sim_builder_for_write_test(request) -> Callable[[dict], dales_simulation]:
 def test_roundtrip_simulation_outputs_identical(
     machine_conf, sim_builder: Callable[[dict], dales_simulation], simulation_report
 ) -> None:
-    """End-to-end roundtrip test, parametrized over all simulation builders."""
+    """#TODO
+    - Purpose: End-to-end roundtrip test, parametrized over all simulation builders
+    - document inputs `machine_conf`, `sim_builder`, `simulation_report`
+    [Previous docstring:
+    End-to-end roundtrip test, parametrized over all simulation builders.
+    ]
+    """
 
     assert_roundtrip_simulation_outputs_identical(
         sim_builder, machine_conf, add_report=simulation_report
@@ -224,7 +230,13 @@ def test_simulation_runs(
     sim_builder_to_run: Callable[[dict], dales_simulation],
     simulation_report,
 ) -> None:
-    """Simulation run + job.001 test, parametrized over all simulation builders."""
+    """#TODO
+    - Purpose: Simulation run + job.001 test, parametrized over all simulation builders
+    - document inputs `machine_conf`, `sim_builder_to_run`, `simulation_report`
+    [Previous docstring:
+    Simulation run + job.001 test, parametrized over all simulation builders.
+    ]
+    """
 
     run_simulation_and_check_job(
         sim_builder_to_run, machine_conf, add_report=simulation_report
@@ -234,7 +246,13 @@ def test_simulation_runs(
 def test_files_written(
     machine_conf, sim_builder_for_write_test: Callable[[dict], dales_simulation]
 ) -> None:
-    """Tests that the expected files are written, parametrized over all simulation builders."""
+    """#TODO
+    - Purpose: Tests that the expected files are written, parametrized over all simulation builders
+    - document inputs `machine_conf`, `sim_builder_for_write_test`
+    [Previous docstring:
+    Tests that the expected files are written, parametrized over all simulation builders.
+    ]
+    """
 
     sim_builder_for_write_test(machine_conf)
 
@@ -242,6 +260,12 @@ def test_files_written(
 def test_case_generates(
     machine_conf, sim_builder: Callable[[dict], dales_simulation]
 ) -> None:
-    """Tests that case is generated, parametrized over all simulation builders."""
+    """#TODO
+    - Purpose: Tests that case is generated, parametrized over all simulation builders
+    - document inputs `machine_conf`, `sim_builder`
+    [Previous docstring:
+    Tests that case is generated, parametrized over all simulation builders.
+    ]
+    """
 
     sim_builder(machine_conf("case_generates")).sim_preprocessing_pipeline()

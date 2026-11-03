@@ -48,7 +48,13 @@ from moda.Surface.LSM.translation_tables.landuse_types import (
 
 
 def test_typed_arrays_are_independent():
-    """Typed LSM fields have expected dtypes and independent zero-initialized storage."""
+    """#TODO
+    - Purpose: Typed LSM fields have expected dtypes and independent zero-initialized storage
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Typed LSM fields have expected dtypes and independent zero-initialized storage.
+    ]
+    """
     soil = SoilFields.zeros((2, 2, 3))
     tile = LandUseFields.zeros((2, 3))
     tile.cover[:] = 0.5
@@ -62,7 +68,13 @@ def test_typed_arrays_are_independent():
     [("set_uniform_temperature", "t_soil"), ("set_uniform_moisture", "theta_soil")],
 )
 def test_soil_profiles_broadcast_without_replacing_arrays(method, field):
-    """Uniform soil profiles broadcast across grid cells while preserving array identity."""
+    """#TODO
+    - Purpose: Uniform soil profiles broadcast across grid cells while preserving array identity
+    - document inputs `method`, `field`
+    [Previous docstring:
+    Uniform soil profiles broadcast across grid cells while preserving array identity.
+    ]
+    """
     soil = SoilFields.zeros((2, 2, 3))
     target = getattr(soil, field)
     getattr(soil, method)([0.2, 0.4])
@@ -75,7 +87,13 @@ def test_soil_profiles_broadcast_without_replacing_arrays(method, field):
 @pytest.mark.parametrize("method", ["set_uniform_temperature", "set_uniform_moisture"])
 @pytest.mark.parametrize("profile", [[1.0], [1.0, 2.0, 3.0], [[1.0], [2.0]]])
 def test_soil_profiles_reject_wrong_shapes(method, profile):
-    """Uniform soil profiles with the wrong level count raise ValueError without mutation."""
+    """#TODO
+    - Purpose: Uniform soil profiles with the wrong level count raise ValueError without mutation
+    - document inputs `method`, `profile`
+    [Previous docstring:
+    Uniform soil profiles with the wrong level count raise ValueError without mutation.
+    ]
+    """
     soil = SoilFields.zeros((2, 2, 3))
     with pytest.raises(ValueError, match="Expected 2 soil values"):
         getattr(soil, method)(profile)
@@ -87,7 +105,13 @@ def test_soil_profiles_reject_wrong_shapes(method, profile):
     "method, field", [("set_temperature", "t_soil"), ("set_moisture", "theta_soil")]
 )
 def test_soil_arrays_copy_values_without_aliasing(method, field):
-    """Soil array setters copy input values into existing storage without retaining aliases."""
+    """#TODO
+    - Purpose: Soil array setters copy input values into existing storage without retaining aliases
+    - document inputs `method`, `field`
+    [Previous docstring:
+    Soil array setters copy input values into existing storage without retaining aliases.
+    ]
+    """
     soil = SoilFields.zeros((2, 2, 3))
     target = getattr(soil, field)
     source = np.full(target.shape, 0.3)
@@ -100,7 +124,13 @@ def test_soil_arrays_copy_values_without_aliasing(method, field):
 @pytest.mark.parametrize("method", ["set_temperature", "set_moisture"])
 @pytest.mark.parametrize("shape", [(2, 3), (1, 2, 3), (2, 3, 2)])
 def test_soil_arrays_reject_broadcastable_and_transposed_shapes(method, shape):
-    """Soil array setters reject non-exact shapes and leave both soil fields unchanged."""
+    """#TODO
+    - Purpose: Soil array setters reject non-exact shapes and leave both soil fields unchanged
+    - document inputs `method`, `shape`
+    [Previous docstring:
+    Soil array setters reject non-exact shapes and leave both soil fields unchanged.
+    ]
+    """
     soil = SoilFields.zeros((2, 2, 3))
     with pytest.raises(ValueError, match="Incompatible array shape"):
         getattr(soil, method)(np.ones(shape))
@@ -126,13 +156,25 @@ def test_soil_arrays_reject_broadcastable_and_transposed_shapes(method, shape):
     ],
 )
 def test_writer_has_no_source_serialization_or_soil_forwarders(method):
-    """The output writer does not expose source application or soil-forwarding methods."""
+    """#TODO
+    - Purpose: The output writer does not expose source application or soil-forwarding methods
+    - document inputs `method`
+    [Previous docstring:
+    The output writer does not expose source application or soil-forwarding methods.
+    ]
+    """
     assert not hasattr(LSM_output_dales, method)
 
 
 @pytest.mark.parametrize("choice", list(LandUseSet))
 def test_catalogues_have_typed_metadata_and_independent_mappings(choice):
-    """Each land-use catalogue has typed entries and returns a fresh mapping with one bare-soil class."""
+    """#TODO
+    - Purpose: Each land-use catalogue has typed entries and returns a fresh mapping with one bare-soil class
+    - document inputs `choice`
+    [Previous docstring:
+    Each land-use catalogue has typed entries and returns a fresh mapping with one bare-soil class.
+    ]
+    """
     definitions = get_land_use_definitions(choice)
     assert definitions
     assert all(name == definition.lu_short for name, definition in definitions.items())
@@ -142,19 +184,37 @@ def test_catalogues_have_typed_metadata_and_independent_mappings(choice):
 
 
 def test_unknown_land_use_set_has_clear_error():
-    """An unknown land-use catalogue name raises a clear ValueError."""
+    """#TODO
+    - Purpose: An unknown land-use catalogue name raises a clear ValueError
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    An unknown land-use catalogue name raises a clear ValueError.
+    ]
+    """
     with pytest.raises(ValueError, match="choose one of"):
         get_land_use_definitions("unknown")
 
 
 def test_lsm_requires_explicit_land_use_set():
-    """Constructing an LSM module without a land-use set raises TypeError."""
+    """#TODO
+    - Purpose: Constructing an LSM module without a land-use set raises TypeError
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Constructing an LSM module without a land-use set raises TypeError.
+    ]
+    """
     with pytest.raises(TypeError, match="land_use_set"):
         LSMModule()
 
 
 def test_lsm_rejects_unsupported_land_use_source_before_loading(grid):
-    """An unsupported source/catalogue combination fails before loading source data."""
+    """#TODO
+    - Purpose: An unsupported source/catalogue combination fails before loading source data
+    - document inputs `grid`
+    [Previous docstring:
+    An unsupported source/catalogue combination fails before loading source data.
+    ]
+    """
     module = LSMModule(land_use_set=LandUseSet.BASIC)
     module.add(FromLCZ(), priority=100)
     with pytest.raises(
@@ -190,7 +250,13 @@ def test_lsm_rejects_unsupported_land_use_source_before_loading(grid):
 )
 @pytest.mark.parametrize("as_list", [False, True])
 def test_lsm_sources_require_explicit_priority(source, as_list):
-    """Every supported source requires an explicit keyword priority, for single and batch additions."""
+    """#TODO
+    - Purpose: Every supported source requires an explicit keyword priority, for single and batch additions
+    - document inputs `source`, `as_list`
+    [Previous docstring:
+    Every supported source requires an explicit keyword priority, for single and batch additions.
+    ]
+    """
     module = LSMModule(land_use_set=LandUseSet.DEPAC)
     with pytest.raises(TypeError, match="required keyword-only argument: 'priority'"):
         module.add([source] if as_list else source)
@@ -202,7 +268,13 @@ def test_lsm_sources_require_explicit_priority(source, as_list):
 
 
 def test_lsm_rejects_raw_source_in_constructor_before_application(grid):
-    """Raw constructor sources are rejected with guidance to use LSMModule.add."""
+    """#TODO
+    - Purpose: Raw constructor sources are rejected with guidance to use LSMModule.add
+    - document inputs `grid`
+    [Previous docstring:
+    Raw constructor sources are rejected with guidance to use LSMModule.add.
+    ]
+    """
     module = LSMModule(land_use_set=LandUseSet.DEPAC, sources=[FromLCZ()])
     with pytest.raises(TypeError, match=r"Use LSMModule\.add"):
         module._apply_sources(LSM_output_dales(grid))
@@ -211,7 +283,13 @@ def test_lsm_rejects_raw_source_in_constructor_before_application(grid):
 @pytest.mark.parametrize("source", [object(), 290.0, (UniformSkinTemperature(290.0),)])
 @pytest.mark.parametrize("as_list", [False, True])
 def test_lsm_add_rejects_unsupported_sources(source, as_list):
-    """Unsupported source objects are rejected without changing the registered source list."""
+    """#TODO
+    - Purpose: Unsupported source objects are rejected without changing the registered source list
+    - document inputs `source`, `as_list`
+    [Previous docstring:
+    Unsupported source objects are rejected without changing the registered source list.
+    ]
+    """
     module = LSMModule(land_use_set=LandUseSet.DEPAC)
     with pytest.raises(TypeError, match="Unsupported LSM source type"):
         module.add([source] if as_list else source, priority=100)
@@ -221,7 +299,13 @@ def test_lsm_add_rejects_unsupported_sources(source, as_list):
 @pytest.mark.parametrize("priority", [None, 1.5, "100"])
 @pytest.mark.parametrize("as_list", [False, True])
 def test_lsm_add_rejects_non_integer_priority_without_mutation(priority, as_list):
-    """Non-integer priorities are rejected and leave existing source entries untouched."""
+    """#TODO
+    - Purpose: Non-integer priorities are rejected and leave existing source entries untouched
+    - document inputs `priority`, `as_list`
+    [Previous docstring:
+    Non-integer priorities are rejected and leave existing source entries untouched.
+    ]
+    """
     module = LSMModule(land_use_set=LandUseSet.DEPAC)
     module.add(FromLCZ(), priority=100)
     original_entries = module.sources.copy()
@@ -234,7 +318,13 @@ def test_lsm_add_rejects_non_integer_priority_without_mutation(priority, as_list
 
 @pytest.mark.parametrize("priority", [-100, 0, 100])
 def test_lsm_add_accepts_integer_priorities(priority):
-    """Integer priorities, including negative and zero values, are stored with their source."""
+    """#TODO
+    - Purpose: Integer priorities, including negative and zero values, are stored with their source
+    - document inputs `priority`
+    [Previous docstring:
+    Integer priorities, including negative and zero values, are stored with their source.
+    ]
+    """
     module = LSMModule(land_use_set=LandUseSet.DEPAC)
     source = UniformSkinTemperature(290.0)
 
@@ -245,7 +335,13 @@ def test_lsm_add_accepts_integer_priorities(priority):
 
 
 def test_lsm_add_requires_keyword_only_priority():
-    """Priority cannot be supplied positionally and a rejected call adds no source."""
+    """#TODO
+    - Purpose: Priority cannot be supplied positionally and a rejected call adds no source
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Priority cannot be supplied positionally and a rejected call adds no source.
+    ]
+    """
     module = LSMModule(land_use_set=LandUseSet.DEPAC)
     with pytest.raises(TypeError):
         module.add(FromLCZ(), 100)
@@ -255,7 +351,13 @@ def test_lsm_add_requires_keyword_only_priority():
 @pytest.mark.parametrize("invalid_index", [0, 1, 2])
 @pytest.mark.parametrize("invalid_source", [object(), [UniformSkinTemperature(290.0)]])
 def test_lsm_add_validates_batches_atomically(invalid_index, invalid_source):
-    """A batch containing any unsupported source is rejected without partially adding entries."""
+    """#TODO
+    - Purpose: A batch containing any unsupported source is rejected without partially adding entries
+    - document inputs `invalid_index`, `invalid_source`
+    [Previous docstring:
+    A batch containing any unsupported source is rejected without partially adding entries.
+    ]
+    """
     module = LSMModule(land_use_set=LandUseSet.DEPAC)
     module.add(FromLCZ(), priority=100)
     original_entries = module.sources.copy()
@@ -270,7 +372,13 @@ def test_lsm_add_validates_batches_atomically(invalid_index, invalid_source):
 
 
 def test_lsm_configuration_uses_add_interface():
-    """LSM configuration stores prioritized sources through add and exposes no legacy operators."""
+    """#TODO
+    - Purpose: LSM configuration stores prioritized sources through add and exposes no legacy operators
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    LSM configuration stores prioritized sources through add and exposes no legacy operators.
+    ]
+    """
     module = LSMModule(land_use_set=LandUseSet.DEPAC)
     modification = LandUseModification(mask=AllMask(), type="grs")
     source = FromLCZ()
@@ -287,7 +395,13 @@ def test_lsm_configuration_uses_add_interface():
 
 
 def test_lsm_sources_apply_in_priority_order():
-    """Sources apply in ascending priority order regardless of their registration order."""
+    """#TODO
+    - Purpose: Sources apply in ascending priority order regardless of their registration order
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Sources apply in ascending priority order regardless of their registration order.
+    ]
+    """
     module = LSMModule(land_use_set=LandUseSet.IFS)
     module.add(FromBofek(), priority=40)
     module.add(FromTop10(), priority=30)
@@ -305,7 +419,13 @@ def test_lsm_sources_apply_in_priority_order():
 
 
 def test_lsm_accepts_custom_source(grid):
-    """A custom apply_source implementation receives its module and writer context."""
+    """#TODO
+    - Purpose: A custom apply_source implementation receives its module and writer context
+    - document inputs `grid`
+    [Previous docstring:
+    A custom apply_source implementation receives its module and writer context.
+    ]
+    """
     writer = LSM_output_dales(grid, LandUseSet.DEPAC)
     applied = []
 
@@ -322,7 +442,13 @@ def test_lsm_accepts_custom_source(grid):
 
 @pytest.mark.parametrize("n_levels", [1, 2, 4])
 def test_ls2d_source_applies_forcings_without_download(grid, monkeypatch, n_levels):
-    """LS2D initial forcings populate soil and roughness fields without downloading data."""
+    """#TODO
+    - Purpose: LS2D initial forcings populate soil and roughness fields without downloading data
+    - document inputs `grid`, `monkeypatch`, `n_levels`
+    [Previous docstring:
+    LS2D initial forcings populate soil and roughness fields without downloading data.
+    ]
+    """
     from moda.modular.time_dependent_scalars import SOIL_DIM
     from moda.vars import t_soil, theta_soil, type_soil, z0h, z0m
 
@@ -353,7 +479,13 @@ def test_ls2d_source_applies_forcings_without_download(grid, monkeypatch, n_leve
 def test_top10_overlay_preserves_fractions_and_lcz_outside_coverage(
     grid, tmp_path, missing, remap_lcz
 ):
-    """TOP10 overlays update valid cells, preserve uncovered fractions, and optionally remap LCZ."""
+    """#TODO
+    - Purpose: TOP10 overlays update valid cells, preserve uncovered fractions, and optionally remap LCZ
+    - document inputs `grid`, `tmp_path`, `missing`, `remap_lcz`
+    [Previous docstring:
+    TOP10 overlays update valid cells, preserve uncovered fractions, and optionally remap LCZ.
+    ]
+    """
     writer = LSM_output_dales(grid, LandUseSet.DEPAC)
     writer.land_use["grs"].lu_frac[:] = 0.4
     writer.land_use["urb"].lu_frac[:] = 0.6
@@ -379,7 +511,13 @@ def test_top10_overlay_preserves_fractions_and_lcz_outside_coverage(
 
 
 def test_top10_overlay_preserves_fractions_outside_raster_extent(grid, tmp_path):
-    """TOP10 data outside raster coverage leaves existing land-use fractions unchanged."""
+    """#TODO
+    - Purpose: TOP10 data outside raster coverage leaves existing land-use fractions unchanged
+    - document inputs `grid`, `tmp_path`
+    [Previous docstring:
+    TOP10 data outside raster coverage leaves existing land-use fractions unchanged.
+    ]
+    """
     writer = LSM_output_dales(grid, LandUseSet.DEPAC)
     writer.land_use["urb"].lu_frac[:] = 1.0
     writer.init_lutypes_ifs()
@@ -400,7 +538,13 @@ def test_top10_overlay_preserves_fractions_outside_raster_extent(grid, tmp_path)
 
 
 def test_lsm_adds_thermal_sources_without_reordering():
-    """Thermal sources append in insertion order while retaining each explicit priority."""
+    """#TODO
+    - Purpose: Thermal sources append in insertion order while retaining each explicit priority
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Thermal sources append in insertion order while retaining each explicit priority.
+    ]
+    """
     module = LSMModule(land_use_set=LandUseSet.DEPAC)
     skin = UniformSkinTemperature(290.0)
     temperature = UniformSoilTemperature([289.0, 288.0])
@@ -468,7 +612,13 @@ def lcz_loader(grid, monkeypatch):
 def test_skin_temperature_priority_relative_to_lcz(
     grid, lcz_loader, skin_priority, before_lcz
 ):
-    """Skin temperature is applied before or after LCZ according to source priority."""
+    """#TODO
+    - Purpose: Skin temperature is applied before or after LCZ according to source priority
+    - document inputs `grid`, `lcz_loader`, `skin_priority`, `before_lcz`; result `dataset`
+    [Previous docstring:
+    Skin temperature is applied before or after LCZ according to source priority.
+    ]
+    """
     module = LSMModule(land_use_set=LandUseSet.DEPAC)
     module.add(UniformSkinTemperature(295.0), priority=skin_priority)
     module.add(FromLCZ(), priority=100)
@@ -499,7 +649,13 @@ def test_skin_temperature_priority_relative_to_lcz(
 def test_land_use_modifications_run_on_both_sides_of_lcz(
     grid, lcz_loader, priority, collection
 ):
-    """Land-use modifications before and after LCZ are applied on the corresponding side of its load."""
+    """#TODO
+    - Purpose: Land-use modifications before and after LCZ are applied on the corresponding side of its load
+    - document inputs `grid`, `lcz_loader`, `priority`, `collection`; result `dataset`
+    [Previous docstring:
+    Land-use modifications before and after LCZ are applied on the corresponding side of its load.
+    ]
+    """
     modification = LandUseModification(mask=AllMask(), type="grs")
     source = LandUseModifications([modification]) if collection else modification
     module = LSMModule(land_use_set=LandUseSet.DEPAC)
@@ -541,7 +697,13 @@ def test_slurb_modification_priority_relative_to_dataset(
     collection,
     dataset_source,
 ):
-    """SLURB modifications override dataset fields only when their priority is higher."""
+    """#TODO
+    - Purpose: SLURB modifications override dataset fields only when their priority is higher
+    - document inputs `grid`, `lcz_loader`, `monkeypatch`, `priority`, `collection`
+    [Previous docstring:
+    SLURB modifications override dataset fields only when their priority is higher.
+    ]
+    """
     dataset = lcz_loader.return_value
     for name in (
         "building_surface_fraction",
@@ -591,7 +753,13 @@ def test_slurb_modification_priority_relative_to_dataset(
 
 @pytest.mark.parametrize("collection", [False, True])
 def test_slurb_modifications_require_explicit_enable(grid, collection):
-    """SLURB modifications without include_slurb=True raise ValueError before writer creation."""
+    """#TODO
+    - Purpose: SLURB modifications without include_slurb=True raise ValueError before writer creation
+    - document inputs `grid`, `collection`
+    [Previous docstring:
+    SLURB modifications without include_slurb=True raise ValueError before writer creation.
+    ]
+    """
     modification = SlurbModification(mask=AllMask(), varname="h_bld", value=12.0)
     source = SlurbModifications([modification]) if collection else modification
     module = LSMModule(land_use_set=LandUseSet.DEPAC)
@@ -604,7 +772,13 @@ def test_slurb_modifications_require_explicit_enable(grid, collection):
 
 
 def test_equal_priority_slurb_sources_and_collections_preserve_order(grid, tmp_path):
-    """Equal-priority SLURB sources apply in order and preserve layered integer output fields."""
+    """#TODO
+    - Purpose: Equal-priority SLURB sources apply in order and preserve layered integer output fields
+    - document inputs `grid`, `tmp_path`
+    [Previous docstring:
+    Equal-priority SLURB sources apply in order and preserve layered integer output fields.
+    ]
+    """
     module = LSMModule(land_use_set=LandUseSet.DEPAC, include_slurb=True)
     module.add(
         SlurbModification(mask=AllMask(), varname="h_bld", value=4.0), priority=100
@@ -637,7 +811,13 @@ def test_equal_priority_slurb_sources_and_collections_preserve_order(grid, tmp_p
 
 
 def test_lsm_owns_slurb_configuration():
-    """LSM owns the opt-in SLURB configuration and does not expose the removed submodule API."""
+    """#TODO
+    - Purpose: LSM owns the opt-in SLURB configuration and does not expose the removed submodule API
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    LSM owns the opt-in SLURB configuration and does not expose the removed submodule API.
+    ]
+    """
     module = LSMModule(land_use_set=LandUseSet.DEPAC)
     assert module.include_slurb is False
     assert module.slb_generator is None
@@ -646,7 +826,13 @@ def test_lsm_owns_slurb_configuration():
 
 
 def test_disabled_slurb_preserves_existing_namelist_section(grid):
-    """Disabled SLURB leaves an existing namelist section unchanged."""
+    """#TODO
+    - Purpose: Disabled SLURB leaves an existing namelist section unchanged
+    - document inputs `grid`
+    [Previous docstring:
+    Disabled SLURB leaves an existing namelist section unchanged.
+    ]
+    """
     module = LSMModule(
         land_use_set=LandUseSet.DEPAC,
         ps=100000.0,
@@ -668,7 +854,13 @@ def test_disabled_slurb_preserves_existing_namelist_section(grid):
     ["urban_fraction", "deep_soil_temperature", "building_indoor_temperature"],
 )
 def test_disabled_slurb_rejects_explicit_namelist_settings(grid, setting):
-    """Explicit SLURB-only settings are rejected unless SLURB is enabled."""
+    """#TODO
+    - Purpose: Explicit SLURB-only settings are rejected unless SLURB is enabled
+    - document inputs `grid`, `setting`
+    [Previous docstring:
+    Explicit SLURB-only settings are rejected unless SLURB is enabled.
+    ]
+    """
     module = LSMModule(land_use_set=LandUseSet.DEPAC)
     setattr(module, setting, 0.5)
     grid.sim.add(module)
@@ -680,7 +872,13 @@ def test_disabled_slurb_rejects_explicit_namelist_settings(grid, setting):
 
 @pytest.mark.parametrize("enabled", [False, True])
 def test_lsm_writes_slurb_file_only_when_enabled(grid, tmp_path, monkeypatch, enabled):
-    """LSM writes inslurb only when enabled and retains the configured building height."""
+    """#TODO
+    - Purpose: LSM writes inslurb only when enabled and retains the configured building height
+    - document inputs `grid`, `tmp_path`, `monkeypatch`, `enabled`
+    [Previous docstring:
+    LSM writes inslurb only when enabled and retains the configured building height.
+    ]
+    """
     module = LSMModule(land_use_set=LandUseSet.DEPAC, include_slurb=enabled)
     if enabled:
         module.add(
@@ -710,7 +908,13 @@ def test_lsm_writes_slurb_file_only_when_enabled(grid, tmp_path, monkeypatch, en
 
 @pytest.mark.parametrize("varying", [False, True])
 def test_soil_sources_apply_independently_by_priority(grid, varying):
-    """Higher-priority temperature and moisture sources independently determine their soil fields."""
+    """#TODO
+    - Purpose: Higher-priority temperature and moisture sources independently determine their soil fields
+    - document inputs `grid`, `varying`
+    [Previous docstring:
+    Higher-priority temperature and moisture sources independently determine their soil fields.
+    ]
+    """
     temperature = np.arange(16, dtype=float).reshape(4, 2, 2) + 280.0
     moisture = np.arange(16, dtype=float).reshape(4, 2, 2) / 100.0 + 0.1
     if varying:
@@ -742,7 +946,13 @@ def test_soil_sources_apply_independently_by_priority(grid, varying):
 
 
 def test_varying_skin_temperature_with_aquatic_override(grid, lcz_loader):
-    """Varying skin temperatures preserve cell values while aquatic tiles use their override."""
+    """#TODO
+    - Purpose: Varying skin temperatures preserve cell values while aquatic tiles use their override
+    - document inputs `grid`, `lcz_loader`
+    [Previous docstring:
+    Varying skin temperatures preserve cell values while aquatic tiles use their override.
+    ]
+    """
     temperature = np.array([[290.0, 291.0], [292.0, 293.0]])
     module = LSMModule(land_use_set=LandUseSet.DEPAC)
     module.add(
@@ -769,7 +979,13 @@ def test_varying_skin_temperature_with_aquatic_override(grid, lcz_loader):
 @pytest.mark.parametrize("temperatures", [(290.0, 295.0), (295.0, 290.0)])
 @pytest.mark.parametrize("as_list", [False, True])
 def test_equal_priority_sources_preserve_insertion_order(grid, temperatures, as_list):
-    """Equal-priority skin-temperature sources apply in insertion order for single and batch adds."""
+    """#TODO
+    - Purpose: Equal-priority skin-temperature sources apply in insertion order for single and batch adds
+    - document inputs `grid`, `temperatures`, `as_list`
+    [Previous docstring:
+    Equal-priority skin-temperature sources apply in insertion order for single and batch adds.
+    ]
+    """
     module = LSMModule(land_use_set=LandUseSet.DEPAC)
     sources = [UniformSkinTemperature(temperature) for temperature in temperatures]
     if as_list:
@@ -789,7 +1005,13 @@ def test_equal_priority_sources_preserve_insertion_order(grid, temperatures, as_
 def test_harmonie_source_dispatches_soil_and_optional_skin(
     grid, monkeypatch, use_as_tskin
 ):
-    """Harmonie dispatch populates soil arrays and loads skin temperature only when requested."""
+    """#TODO
+    - Purpose: Harmonie dispatch populates soil arrays and loads skin temperature only when requested
+    - document inputs `grid`, `monkeypatch`, `use_as_tskin`
+    [Previous docstring:
+    Harmonie dispatch populates soil arrays and loads skin temperature only when requested.
+    ]
+    """
     source = SoilTemperatureMoistureFromHarmonie(
         "soil.nc",
         [0.1, 0.2, 0.3, 0.4],
@@ -835,7 +1057,13 @@ def test_harmonie_source_dispatches_soil_and_optional_skin(
 
 
 def test_depac_slurb_has_only_one_urban_tile(grid):
-    """DEPAC with SLURB represents urban cover once and keeps total cover normalized."""
+    """#TODO
+    - Purpose: DEPAC with SLURB represents urban cover once and keeps total cover normalized
+    - document inputs `grid`
+    [Previous docstring:
+    DEPAC with SLURB represents urban cover once and keeps total cover normalized.
+    ]
+    """
     writer = LSM_output_dales(grid, LandUseSet.DEPAC, include_slurb=True)
     assert "urb" in writer.land_use
     assert "slb" not in writer.land_use
@@ -846,7 +1074,13 @@ def test_depac_slurb_has_only_one_urban_tile(grid):
 
 
 def test_shared_ifs_classes_do_not_duplicate_cover(grid):
-    """Shared IFS classes divide their cover without duplicating the total fraction."""
+    """#TODO
+    - Purpose: Shared IFS classes divide their cover without duplicating the total fraction
+    - document inputs `grid`
+    [Previous docstring:
+    Shared IFS classes divide their cover without duplicating the total fraction.
+    ]
+    """
     writer = LSM_output_dales(grid, LandUseSet.DEPAC, include_slurb=True)
     lsm_sources.distribute_fraction(writer.land_use, np.ones(writer.shape), ifs_id=17)
     writer.init_lutypes_ifs()
@@ -858,7 +1092,13 @@ def test_shared_ifs_classes_do_not_duplicate_cover(grid):
 
 @pytest.mark.parametrize("include_slurb", [False, True])
 def test_from_lcz_supports_depac_with_slurb(grid, monkeypatch, include_slurb):
-    """LCZ loading maps DEPAC fractions and applies SLURB morphology only when enabled."""
+    """#TODO
+    - Purpose: LCZ loading maps DEPAC fractions and applies SLURB morphology only when enabled
+    - document inputs `grid`, `monkeypatch`, `include_slurb`
+    [Previous docstring:
+    LCZ loading maps DEPAC fractions and applies SLURB morphology only when enabled.
+    ]
+    """
     monkeypatch.setattr(grid, "crs", "EPSG:28992")
     dataset = xr.Dataset(
         {
@@ -900,7 +1140,13 @@ def test_from_lcz_supports_depac_with_slurb(grid, monkeypatch, include_slurb):
 
 
 def test_lcz_source_requires_projection_before_loading(grid, monkeypatch):
-    """LCZ loading requires a valid projection and fails before calling its loader otherwise."""
+    """#TODO
+    - Purpose: LCZ loading requires a valid projection and fails before calling its loader otherwise
+    - document inputs `grid`, `monkeypatch`
+    [Previous docstring:
+    LCZ loading requires a valid projection and fails before calling its loader otherwise.
+    ]
+    """
     monkeypatch.setattr(grid, "crs", None)
     loader = Mock()
     monkeypatch.setattr("moda.Surface.LSM.LCZ.get_from_lcz.do_everything", loader)
@@ -915,7 +1161,13 @@ def test_lcz_source_requires_projection_before_loading(grid, monkeypatch):
 def test_netcdf_source_finalizes_depac_and_optional_slurb(
     grid, monkeypatch, include_slurb
 ):
-    """NetCDF land-use fractions finalize DEPAC tiles and optionally dispatch SLURB morphology."""
+    """#TODO
+    - Purpose: NetCDF land-use fractions finalize DEPAC tiles and optionally dispatch SLURB morphology
+    - document inputs `grid`, `monkeypatch`, `include_slurb`
+    [Previous docstring:
+    NetCDF land-use fractions finalize DEPAC tiles and optionally dispatch SLURB morphology.
+    ]
+    """
     dataset = xr.Dataset(
         {
             "index_soil": (("y", "x"), np.full((2, 2), 3)),
@@ -952,7 +1204,13 @@ def test_netcdf_source_finalizes_depac_and_optional_slurb(
 
 
 def test_debug_initializes_arrays_without_serialization(grid, monkeypatch):
-    """Debug writer creation initializes diagnostic arrays without invoking serialization."""
+    """#TODO
+    - Purpose: Debug writer creation initializes diagnostic arrays without invoking serialization
+    - document inputs `grid`, `monkeypatch`
+    [Previous docstring:
+    Debug writer creation initializes diagnostic arrays without invoking serialization.
+    ]
+    """
     monkeypatch.setattr(
         lsm_output,
         "iter_output_fields",
@@ -970,7 +1228,13 @@ def test_debug_initializes_arrays_without_serialization(grid, monkeypatch):
 
 
 def test_preparation_preserves_stage_order():
-    """LSM preparation initializes geometry, applies sources, and trims land use in order."""
+    """#TODO
+    - Purpose: LSM preparation initializes geometry, applies sources, and trims land use in order
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    LSM preparation initializes geometry, applies sources, and trims land use in order.
+    ]
+    """
     from moda.modular.dales_simulation import dales_simulation
 
     module = LSMModule(land_use_set=LandUseSet.DEPAC)
@@ -995,7 +1259,13 @@ def test_preparation_preserves_stage_order():
 
 
 def test_netcdf_output_uses_typed_fields(grid, tmp_path):
-    """Written LSM NetCDF uses typed soil fields, normalized cover, and no duplicate SLURB tile."""
+    """#TODO
+    - Purpose: Written LSM NetCDF uses typed soil fields, normalized cover, and no duplicate SLURB tile
+    - document inputs `grid`, `tmp_path`
+    [Previous docstring:
+    Written LSM NetCDF uses typed soil fields, normalized cover, and no duplicate SLURB tile.
+    ]
+    """
     writer = LSM_output_dales(grid, LandUseSet.DEPAC, include_slurb=True)
     writer.standard_fill_geometry_modification()
     writer.land_use["urb"].lu_frac[:] = 0.3

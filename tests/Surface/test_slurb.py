@@ -25,7 +25,13 @@ from moda.vars import *
 
 
 def simple_SLURB_case(machine_conf: dict) -> dales_simulation:
-    """Construct a simple simulation including a SLURB configuration."""
+    """#TODO
+    - Purpose: Construct a simple simulation including a SLURB configuration
+    - document inputs `machine_conf`; result `sim`
+    [Previous docstring:
+    Construct a simple simulation including a SLURB configuration.
+    ]
+    """
     sim = dales_simulation("SLURB_case", machine_conf)
 
     sim.add(DefaultNamelistModule())
@@ -108,7 +114,13 @@ def simple_SLURB_case(machine_conf: dict) -> dales_simulation:
 
 
 def assert_slurb_files_written(machine_conf) -> None:
-    """Test that SLURB files are written correctly for simple_SLURB_case."""
+    """#TODO
+    - Purpose: Test that SLURB files are written correctly for simple_SLURB_case
+    - document inputs `machine_conf`
+    [Previous docstring:
+    Test that SLURB files are written correctly for simple_SLURB_case.
+    ]
+    """
 
     sim = simple_SLURB_case(machine_conf("slurb_files"))
     sim.sim_preprocessing_pipeline()

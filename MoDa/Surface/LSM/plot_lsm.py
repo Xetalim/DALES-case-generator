@@ -94,10 +94,16 @@ def _plot_soil_layers(
 def _get_cover_weighted_variable_names(
     ds: xr.Dataset, short_names: list[str]
 ) -> list[str]:
-    """Return sorted base variable names that can be cover-weighted.
+    """#TODO
+    - Purpose: Return sorted base variable names that can be cover-weighted
+    - Key detail: A variable is considered cover-weightable when for at least one short
+    [Previous docstring:
+    Return sorted base variable names that can be cover-weighted.
 
-    A variable is considered cover-weightable when for at least one short
-    name there is both ``cover_<short>`` and ``<base>_<short>`` in the dataset.
+        A variable is considered cover-weightable when for at least one short
+        name there is both ``cover_<short>`` and ``<base>_<short>`` in the dataset.
+
+    ]
     """
 
     cover_weighted = set()
@@ -127,11 +133,17 @@ def _plot_all_cover_weighted_spatial_maps(
     short_names: list[str],
     output_path: pathlib.Path,
 ) -> None:
-    """Plot one spatial map per base variable using cover-weighted blending.
+    """#TODO
+    - Purpose: Plot one spatial map per base variable using cover-weighted blending
+    - Key detail: For each base variable ``var``, computes:
+    [Previous docstring:
+    Plot one spatial map per base variable using cover-weighted blending.
 
-    For each base variable ``var``, computes:
-        var_weighted(x, y) = sum_i(cover_i * var_i) / sum_i(cover_i)
-    where ``i`` spans all cover short names that provide ``var_i``.
+        For each base variable ``var``, computes:
+            var_weighted(x, y) = sum_i(cover_i * var_i) / sum_i(cover_i)
+        where ``i`` spans all cover short names that provide ``var_i``.
+
+    ]
     """
 
     weighted_vars = _get_cover_weighted_variable_names(ds, short_names)
@@ -361,7 +373,13 @@ def _plot_lcz_variables(
 
 
 def _get_lcz_plot_style() -> tuple[ListedColormap, BoundaryNorm, np.ndarray, list[str]]:
-    """Return a discrete LCZ style with urban grays (1-10) and green natural classes (11-17)."""
+    """#TODO
+    - Purpose: Return a discrete LCZ style with urban grays (1-10) and green natural classes (11-17)
+    - document result `cmap`, `norm`, `ticks`, `ticklabels`
+    [Previous docstring:
+    Return a discrete LCZ style with urban grays (1-10) and green natural classes (11-17).
+    ]
+    """
     lcz_colors = [
         "#4a4a4a",  # 1
         "#5a5a5a",  # 2
@@ -392,7 +410,13 @@ def _get_lcz_plot_style() -> tuple[ListedColormap, BoundaryNorm, np.ndarray, lis
 
 
 def _build_urban_cover_mask(lsm_ds: xr.Dataset) -> np.ndarray | None:
-    """Infer a 2D urban cover mask from available LSM cover fractions."""
+    """#TODO
+    - Purpose: Infer a 2D urban cover mask from available LSM cover fractions
+    - document inputs `lsm_ds`; result `mask`
+    [Previous docstring:
+    Infer a 2D urban cover mask from available LSM cover fractions.
+    ]
+    """
     mask = None
 
     for luname, lushort in zip(lsm_ds["luname"].values, lsm_ds["lushort"].values):
@@ -424,20 +448,26 @@ def _build_urban_cover_mask(lsm_ds: xr.Dataset) -> np.ndarray | None:
 
 
 def plot_lsm_cover(lsm_netcdf_path: pathlib.Path, plot_base_path: pathlib.Path) -> None:
-    """
-    Generate some standard plots of Land Surface Model input data
+    """#TODO
+    - Purpose: Generate some standard plots of Land Surface Model input data
+    - Key detail: Parameters
+    [Previous docstring:
 
-    Parameters
-    ----------
-    lsm_netcdf_path : pathlib.Path
-        NetCDF output written by the LSM writer.
-    plot_base_path : pathlib.Path
-        Directory for generated plots.
+        Generate some standard plots of Land Surface Model input data
 
-    Returns
-    -------
-    None.
+        Parameters
+        ----------
+        lsm_netcdf_path : pathlib.Path
+            NetCDF output written by the LSM writer.
+        plot_base_path : pathlib.Path
+            Directory for generated plots.
 
+        Returns
+        -------
+        None.
+
+
+    ]
     """
 
     ds = xr.open_dataset(lsm_netcdf_path, engine="netcdf4")

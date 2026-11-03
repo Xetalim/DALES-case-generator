@@ -1,4 +1,10 @@
-"""Utilities for downloading and converting KNMI HARMONIE forecast archives."""
+"""#TODO
+- Purpose: Utilities for downloading and converting KNMI HARMONIE forecast archives
+- identify public entry points `DatasetConfig`, `DownloadedForecastPaths`, `ForecastDownloadResult`, `OpenDataAPI`
+[Previous docstring:
+Utilities for downloading and converting KNMI HARMONIE forecast archives.
+]
+"""
 
 from __future__ import annotations
 
@@ -75,7 +81,13 @@ class ForecastDownloadResult:
 
 
 class OpenDataAPI:
-    """Small wrapper around the KNMI Open Data REST API."""
+    """#TODO
+    - Purpose: Small wrapper around the KNMI Open Data REST API
+    - State the relevant inputs, outputs, and behavior from this implementation
+    [Previous docstring:
+    Small wrapper around the KNMI Open Data REST API.
+    ]
+    """
 
     def __init__(self, api_token: str):
         self.base_url = API_URL
@@ -404,11 +416,17 @@ def download_harmonie_forecast_pair(
     skip_cdo: bool = False,
     convert_to_netcdf: bool = False,
 ) -> ForecastDownloadResult:
-    """Download and convert the KNMI HARMONIE P5/P3 forecast pair.
+    """#TODO
+    - Purpose: Download and convert the KNMI HARMONIE P5/P3 forecast pair
+    - Key detail: The archives are downloaded as ``HARM43_V1_P5_YYYYMMDDHH.tar`` and
+    [Previous docstring:
+    Download and convert the KNMI HARMONIE P5/P3 forecast pair.
 
-    The archives are downloaded as ``HARM43_V1_P5_YYYYMMDDHH.tar`` and
-    ``HARM43_V1_P3_YYYYMMDDHH.tar``. Each tar is unpacked into its own
-    directory and every GRIB member is optionally converted to NetCDF via CDO.
+        The archives are downloaded as ``HARM43_V1_P5_YYYYMMDDHH.tar`` and
+        ``HARM43_V1_P3_YYYYMMDDHH.tar``. Each tar is unpacked into its own
+        directory and every GRIB member is optionally converted to NetCDF via CDO.
+
+    ]
     """
 
     forecast_dt = _parse_forecast_datetime(forecast_datetime)

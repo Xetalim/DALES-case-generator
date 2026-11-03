@@ -5,14 +5,20 @@ from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class VariableDefinition:
-    """Definition of a variable exchanged between modules.
+    """#TODO
+    - Purpose: Definition of a variable exchanged between modules
+    - Key detail: This is the user-facing object you should import and pass to
+    [Previous docstring:
+    Definition of a variable exchanged between modules.
 
-    This is the user-facing object you should import and pass to
-    AtmosphericProfile / InterpolatedProfile instead of raw strings.
+        This is the user-facing object you should import and pass to
+        AtmosphericProfile / InterpolatedProfile instead of raw strings.
 
-        Subclasses describe the physical kind and output role. A
-        ``time_dependent_name`` selects a series in ``forcings.<id>.nc``;
-        time-height variables instead write to ``init.<id>.nc``.
+            Subclasses describe the physical kind and output role. A
+            ``time_dependent_name`` selects a series in ``forcings.<id>.nc``;
+            time-height variables instead write to ``init.<id>.nc``.
+
+    ]
     """
 
     name: str
@@ -53,7 +59,13 @@ class VariableDefinition:
 
 @dataclass(frozen=True)
 class ProfileVariable(VariableDefinition):
-    """An atmospheric height profile."""
+    """#TODO
+    - Purpose: An atmospheric height profile
+    - document base contract `VariableDefinition`
+    [Previous docstring:
+    An atmospheric height profile.
+    ]
+    """
 
     @property
     def physical_variable(self) -> ProfileVariable:
@@ -61,7 +73,13 @@ class ProfileVariable(VariableDefinition):
 
     @property
     def nudger(self) -> NudgingVariable:
-        """Return the registered nudging definition for this physical field."""
+        """#TODO
+        - Purpose: Return the registered nudging definition for this physical field
+        - document result `nudger`, `variable`; errors `TypeError`
+        [Previous docstring:
+        Return the registered nudging definition for this physical field.
+        ]
+        """
         target = self.physical_variable
         if not target.is_initial_profile:
             raise TypeError("Nudging requires an atmospheric state profile")
@@ -78,16 +96,34 @@ class ProfileVariable(VariableDefinition):
 
 
 class SeriesOnlyVariable(ProfileVariable):
-    """A forcing profile with no initial-state output."""
+    """#TODO
+    - Purpose: A forcing profile with no initial-state output
+    - document base contract `ProfileVariable`
+    [Previous docstring:
+    A forcing profile with no initial-state output.
+    ]
+    """
 
 
 class TimeHeightVariable(ProfileVariable):
-    """A profile written on time and height axes in the initialization file."""
+    """#TODO
+    - Purpose: A profile written on time and height axes in the initialization file
+    - document base contract `ProfileVariable`
+    [Previous docstring:
+    A profile written on time and height axes in the initialization file.
+    ]
+    """
 
 
 @dataclass(frozen=True, init=False)
 class NudgingVariable(TimeHeightVariable):
-    """A time-height nudging target linked to its physical state variable."""
+    """#TODO
+    - Purpose: A time-height nudging target linked to its physical state variable
+    - document fields `target`; base contract `TimeHeightVariable`
+    [Previous docstring:
+    A time-height nudging target linked to its physical state variable.
+    ]
+    """
 
     target: ProfileVariable = field(kw_only=True)
 
@@ -122,21 +158,45 @@ class NudgingVariable(TimeHeightVariable):
 
 @dataclass(frozen=True)
 class SurfaceVariable(VariableDefinition):
-    """A surface value, optionally varying in time."""
+    """#TODO
+    - Purpose: A surface value, optionally varying in time
+    - document base contract `VariableDefinition`
+    [Previous docstring:
+    A surface value, optionally varying in time.
+    ]
+    """
 
 
 @dataclass(frozen=True)
 class SoilVariable(VariableDefinition):
-    """A soil-layer value requested by the land-surface model."""
+    """#TODO
+    - Purpose: A soil-layer value requested by the land-surface model
+    - document base contract `VariableDefinition`
+    [Previous docstring:
+    A soil-layer value requested by the land-surface model.
+    ]
+    """
 
 
 @dataclass(frozen=True)
 class RadiationBackgroundVariable(VariableDefinition):
-    """A radiation sounding on pressure levels rather than atmospheric heights."""
+    """#TODO
+    - Purpose: A radiation sounding on pressure levels rather than atmospheric heights
+    - document base contract `VariableDefinition`
+    [Previous docstring:
+    A radiation sounding on pressure levels rather than atmospheric heights.
+    ]
+    """
 
 
 class UVariable(ProfileVariable):
-    """An eastward wind profile."""
+    """#TODO
+    - Purpose: An eastward wind profile
+    - document base contract `ProfileVariable`
+    [Previous docstring:
+    An eastward wind profile.
+    ]
+    """
 
     @property
     def boundary_name(self) -> str:
@@ -144,7 +204,13 @@ class UVariable(ProfileVariable):
 
 
 class VVariable(ProfileVariable):
-    """A northward wind profile."""
+    """#TODO
+    - Purpose: A northward wind profile
+    - document base contract `ProfileVariable`
+    [Previous docstring:
+    A northward wind profile.
+    ]
+    """
 
     @property
     def boundary_name(self) -> str:
@@ -152,7 +218,13 @@ class VVariable(ProfileVariable):
 
 
 class WVariable(ProfileVariable):
-    """A vertical velocity profile."""
+    """#TODO
+    - Purpose: A vertical velocity profile
+    - document base contract `ProfileVariable`
+    [Previous docstring:
+    A vertical velocity profile.
+    ]
+    """
 
     @property
     def boundary_name(self) -> str:
@@ -160,7 +232,13 @@ class WVariable(ProfileVariable):
 
 
 class ThetalVariable(ProfileVariable):
-    """A liquid water potential temperature profile."""
+    """#TODO
+    - Purpose: A liquid water potential temperature profile
+    - document base contract `ProfileVariable`
+    [Previous docstring:
+    A liquid water potential temperature profile.
+    ]
+    """
 
     @property
     def boundary_name(self) -> str:
@@ -168,11 +246,23 @@ class ThetalVariable(ProfileVariable):
 
 
 class QtVariable(ProfileVariable):
-    """A total water mixing ratio profile."""
+    """#TODO
+    - Purpose: A total water mixing ratio profile
+    - document base contract `ProfileVariable`
+    [Previous docstring:
+    A total water mixing ratio profile.
+    ]
+    """
 
 
 class TkeVariable(ProfileVariable):
-    """A square-root turbulence kinetic energy profile."""
+    """#TODO
+    - Purpose: A square-root turbulence kinetic energy profile
+    - document base contract `ProfileVariable`
+    [Previous docstring:
+    A square-root turbulence kinetic energy profile.
+    ]
+    """
 
     @property
     def boundary_name(self) -> str:
@@ -410,7 +500,13 @@ def register_var(var: VariableDefinition) -> None:
 
 
 def ensure_var(var: VariableDefinition) -> VariableDefinition:
-    """Register ``var`` unless a variable with that name exists; return the registered one."""
+    """#TODO
+    - Purpose: Register ``var`` unless a variable with that name exists; return the registered one
+    - document inputs `var`
+    [Previous docstring:
+    Register ``var`` unless a variable with that name exists; return the registered one.
+    ]
+    """
     if var.name not in ATMO_VARS_BY_NAME:
         register_var(var)
     return ATMO_VARS_BY_NAME[var.name]

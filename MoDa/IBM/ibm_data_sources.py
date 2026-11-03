@@ -1,4 +1,10 @@
-"""Serializable IBM terrain and geometry sources."""
+"""#TODO
+- Purpose: Serializable IBM terrain and geometry sources
+- identify public entry points `FromAHN`, `FromGlobalDEM`, `IBMPostProcessing`, `IBMModification`
+[Previous docstring:
+Serializable IBM terrain and geometry sources.
+]
+"""
 
 from __future__ import annotations
 
@@ -33,8 +39,14 @@ def _overlay_terrain(context: IBMCreatorClass, terrain: np.ndarray) -> None:
 @register_module
 @dataclass
 class FromAHN:
-    """AHN (Actueel Hoogtebestand Nederland) approach for IBM.
-    Add this to IBMModule to generate IBM geometry from AHN data."""
+    """#TODO
+    - Purpose: AHN (Actueel Hoogtebestand Nederland) approach for IBM
+    - Key detail: Add this to IBMModule to generate IBM geometry from AHN data
+    [Previous docstring:
+    AHN (Actueel Hoogtebestand Nederland) approach for IBM.
+        Add this to IBMModule to generate IBM geometry from AHN data.
+    ]
+    """
 
     has_terrain_source = True
 
@@ -45,11 +57,17 @@ class FromAHN:
 @register_module
 @dataclass
 class FromGlobalDEM:
-    """Use a user-provided global DEM raster as IBM terrain input.
+    """#TODO
+    - Purpose: Use a user-provided global DEM raster as IBM terrain input
+    - Key detail: The DEM must be readable by rasterio, for example a GeoTIFF or a cloud
+    [Previous docstring:
+    Use a user-provided global DEM raster as IBM terrain input.
 
-    The DEM must be readable by rasterio, for example a GeoTIFF or a cloud
-    optimized GeoTIFF. It is reprojected onto the DALES grid. Sources are applied
-    in explicit priority order; positive terrain cells override earlier heights.
+        The DEM must be readable by rasterio, for example a GeoTIFF or a cloud
+        optimized GeoTIFF. It is reprojected onto the DALES grid. Sources are applied
+        in explicit priority order; positive terrain cells override earlier heights.
+
+    ]
     """
 
     dem_path: str
@@ -73,10 +91,16 @@ class FromGlobalDEM:
 @register_module
 @dataclass
 class IBMPostProcessing:
-    """Normalize and buffer one source or a combined group before overlaying it.
+    """#TODO
+    - Purpose: Normalize and buffer one source or a combined group before overlaying it
+    - Key detail: Wrapped sources apply in insertion order to an isolated height field
+    [Previous docstring:
+    Normalize and buffer one source or a combined group before overlaying it.
 
-    Wrapped sources apply in insertion order to an isolated height field.
-    Zero or negative results leave previously applied layers untouched.
+        Wrapped sources apply in insertion order to an isolated height field.
+        Zero or negative results leave previously applied layers untouched.
+
+    ]
     """
 
     sources: IBMSourceSpec | list[IBMSourceSpec] = field(metadata={"serialize": True})
@@ -135,7 +159,13 @@ class IBMPostProcessing:
 @register_module
 @dataclass
 class IBMModification(GeometricModification):
-    """Geometric height source with replace, add, or subtract mode."""
+    """#TODO
+    - Purpose: Geometric height source with replace, add, or subtract mode
+    - document fields `height`, `mode`; base contract `GeometricModification`
+    [Previous docstring:
+    Geometric height source with replace, add, or subtract mode.
+    ]
+    """
 
     height: float = 0.0
     mode: str = "replace"
@@ -153,7 +183,13 @@ class IBMModification(GeometricModification):
 @register_module
 @dataclass
 class IBMModifications:
-    """Collection of geometric height sources applied in insertion order."""
+    """#TODO
+    - Purpose: Collection of geometric height sources applied in insertion order
+    - document fields `modifications`
+    [Previous docstring:
+    Collection of geometric height sources applied in insertion order.
+    ]
+    """
 
     modifications: list[IBMModification] = field(
         default_factory=list, metadata={"serialize": True}
@@ -168,7 +204,13 @@ class IBMModifications:
             modification.apply_source(context)
 
     def add(self, modification: IBMModification) -> Self:
-        """Add a modification."""
+        """#TODO
+        - Purpose: Add a modification
+        - document inputs `modification`; result `self`
+        [Previous docstring:
+        Add a modification.
+        ]
+        """
         self.modifications.append(modification)
         return self
 
@@ -190,7 +232,13 @@ IBMSourceSpec = Source["IBMCreatorClass"]
 @register_module
 @dataclass
 class _PrioritizedIBMSource:
-    """Serializable source entry; higher priorities apply later."""
+    """#TODO
+    - Purpose: Serializable source entry; higher priorities apply later
+    - document fields `source`, `priority`
+    [Previous docstring:
+    Serializable source entry; higher priorities apply later.
+    ]
+    """
 
     source: IBMSourceSpec = field(metadata={"serialize": True})
     priority: int = field(metadata={"serialize": True})
@@ -199,7 +247,13 @@ class _PrioritizedIBMSource:
         self.validate()
 
     def validate(self) -> None:
-        """Reject unsupported sources and non-integer priorities."""
+        """#TODO
+        - Purpose: Reject unsupported sources and non-integer priorities
+        - document errors `TypeError`
+        [Previous docstring:
+        Reject unsupported sources and non-integer priorities.
+        ]
+        """
         if not isinstance(self.source, Source):
             raise TypeError(f"Unsupported IBM source type: {type(self.source)}")
         if not isinstance(self.priority, int):

@@ -1,4 +1,10 @@
-"""Shared base class for LSM surface modules."""
+"""#TODO
+- Purpose: Shared base class for LSM surface modules
+- identify public entry points `BaseLSMModule`
+[Previous docstring:
+Shared base class for LSM surface modules.
+]
+"""
 
 from __future__ import annotations
 
@@ -14,7 +20,13 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class BaseLSMModule(SurfaceModule):
-    """Base class that owns required LSM namelist options."""
+    """#TODO
+    - Purpose: Base class that owns required LSM namelist options
+    - document fields `isurf`, `ps`, `z0mav`, `z0hav`, `albedoav`; base contract `SurfaceModule`
+    [Previous docstring:
+    Base class that owns required LSM namelist options.
+    ]
+    """
 
     isurf: int = nml_field(
         default=11,

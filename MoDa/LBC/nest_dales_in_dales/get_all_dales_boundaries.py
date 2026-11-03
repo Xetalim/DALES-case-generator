@@ -23,7 +23,13 @@ logger.debug("Entered module: %s", __name__)
 
 
 def _as_scalar_float(value: Any) -> float:
-    """Convert scalar-like inputs (numpy/xarray scalars) to plain float."""
+    """#TODO
+    - Purpose: Convert scalar-like inputs (numpy/xarray scalars) to plain float
+    - document inputs `value`; result `float`; errors `ValueError`
+    [Previous docstring:
+    Convert scalar-like inputs (numpy/xarray scalars) to plain float.
+    ]
+    """
     arr = np.asarray(value)
     if arr.size != 1:
         raise ValueError(f"Expected scalar value, got {arr!r}")
@@ -31,7 +37,13 @@ def _as_scalar_float(value: Any) -> float:
 
 
 def _coord_values_for_expand(ds: xr.Dataset, coord_name: str) -> np.ndarray:
-    """Get coordinate values in a shape suitable for expand_dims."""
+    """#TODO
+    - Purpose: Get coordinate values in a shape suitable for expand_dims
+    - document inputs `ds`, `coord_name`; result `np.asarray`
+    [Previous docstring:
+    Get coordinate values in a shape suitable for expand_dims.
+    ]
+    """
 
     coord = ds[coord_name]
     if coord_name in coord.dims:
@@ -41,12 +53,18 @@ def _coord_values_for_expand(ds: xr.Dataset, coord_name: str) -> np.ndarray:
 
 
 def _promote_boundary_stagger_dims(ds: xr.Dataset, boundary: str) -> xr.Dataset:
-    """Promote singleton stagger coords to real dims before multi-file merge.
+    """#TODO
+    - Purpose: Promote singleton stagger coords to real dims before multi-file merge
+    - Key detail: DALES cross-section files can store the selected section coordinate as a
+    [Previous docstring:
+    Promote singleton stagger coords to real dims before multi-file merge.
 
-    DALES cross-section files can store the selected section coordinate as a
-    scalar coordinate (e.g. xt/xm, yt/ym, zt/zm) instead of a dimension on each
-    variable. We add the expected singleton stagger dimension per variable so
-    combine-by-coords can align files across both time and section location.
+        DALES cross-section files can store the selected section coordinate as a
+        scalar coordinate (e.g. xt/xm, yt/ym, zt/zm) instead of a dimension on each
+        variable. We add the expected singleton stagger dimension per variable so
+        combine-by-coords can align files across both time and section location.
+
+    ]
     """
 
     boundary_dim_map = {
@@ -81,7 +99,13 @@ def _promote_boundary_stagger_dims(ds: xr.Dataset, boundary: str) -> xr.Dataset:
 def _prepare_boundary_variable(
     ds: xr.Dataset, boundary: str, variable: str
 ) -> xr.Dataset:
-    """Combine one staggered field without aligning it along other fields' axes."""
+    """#TODO
+    - Purpose: Combine one staggered field without aligning it along other fields' axes
+    - document inputs `ds`, `boundary`, `variable`; result `_promote_boundary_stagger_dims(selected
+    [Previous docstring:
+    Combine one staggered field without aligning it along other fields' axes.
+    ]
+    """
     selected = ds[[variable]]
     return _promote_boundary_stagger_dims(selected, boundary).reset_coords(drop=True)
 
@@ -89,7 +113,13 @@ def _prepare_boundary_variable(
 def _file_matches_boundary_selection(
     file_path: str, sel_index: dict[str, float]
 ) -> bool:
-    """Return True when a cross-section file contains the requested section coords."""
+    """#TODO
+    - Purpose: Return True when a cross-section file contains the requested section coords
+    - document inputs `file_path`, `sel_index`; errors `ValueError`
+    [Previous docstring:
+    Return True when a cross-section file contains the requested section coords.
+    ]
+    """
 
     try:
         with xr.open_dataset(file_path) as ds_file:
@@ -116,7 +146,13 @@ def _file_matches_boundary_selection(
 def _select_boundary_files(
     boundary_files: list[str], sel_index: dict[str, float], boundary: str
 ) -> list[str]:
-    """Keep only files that match requested section coordinates for this boundary."""
+    """#TODO
+    - Purpose: Keep only files that match requested section coordinates for this boundary
+    - document inputs `boundary_files`, `sel_index`, `boundary`; result `selected_files`; errors `ValueError`
+    [Previous docstring:
+    Keep only files that match requested section coordinates for this boundary.
+    ]
+    """
 
     selected_files = [
         file_path
@@ -137,10 +173,16 @@ def _select_boundary_files(
 def _warn_if_suspicious_time_axis(
     boundaries: xr.Dataset, input_json: OpenBoundaryConfig
 ) -> None:
-    """Warn when the concatenated boundary time axis looks inconsistent.
+    """#TODO
+    - Purpose: Warn when the concatenated boundary time axis looks inconsistent
+    - Key detail: This is intentionally non-invasive: it only emits warnings and does not
+    [Previous docstring:
+    Warn when the concatenated boundary time axis looks inconsistent.
 
-    This is intentionally non-invasive: it only emits warnings and does not
-    reorder or drop entries.
+        This is intentionally non-invasive: it only emits warnings and does not
+        reorder or drop entries.
+
+    ]
     """
     if "time" not in boundaries.coords:
         logger.warning("Open-boundary dataset has no 'time' coordinate.")
@@ -195,14 +237,20 @@ def get_all_dales_boundaries(
     indices: "NestingIndices",
     chunks: dict[str, int] | None = None,
 ) -> xr.Dataset:
-    """
-    This function gets DALES boundaries from a host DALES simulation.
+    """#TODO
+    - Purpose: This function gets DALES boundaries from a host DALES simulation
+    - document inputs `input_json`, `grid`, `indices`, `chunks`; result `boundaries`; errors `ValueError`
+    [Previous docstring:
 
-    :param input_json: Configuration dict for LBC
-    :param grid: Grid object describing the output grid for open boundaries, which is different from the normal DALES grid.
-    :type grid: GridDalesOpenBC
-    :param indices: Indices describing where in the supergrid the edges of the current grid lie.
-    :type indices: "NestingIndices"
+        This function gets DALES boundaries from a host DALES simulation.
+
+        :param input_json: Configuration dict for LBC
+        :param grid: Grid object describing the output grid for open boundaries, which is different from the normal DALES grid.
+        :type grid: GridDalesOpenBC
+        :param indices: Indices describing where in the supergrid the edges of the current grid lie.
+        :type indices: "NestingIndices"
+
+    ]
     """
     ds_boundaries_timestep0 = boundaries_timestep0(
         input_json, grid, indices, chunks=chunks

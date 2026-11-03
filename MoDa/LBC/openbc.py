@@ -1,4 +1,10 @@
-"""Open Boundary Conditions module for lateral boundary forcing."""
+"""#TODO
+- Purpose: Open Boundary Conditions module for lateral boundary forcing
+- identify public entry points `OpenBoundaryModule`, `Nest_in_Harmonie`, `Nest_in_Dales`
+[Previous docstring:
+Open Boundary Conditions module for lateral boundary forcing.
+]
+"""
 
 import logging
 from dataclasses import dataclass, field
@@ -59,19 +65,25 @@ logger.debug("Entered module: %s", __name__)
 
 @dataclass(kw_only=True)
 class _HarmonieOpenBCOptions:
-    """Nest a DALES simulation inside a HARMONIE model environment.
+    """#TODO
+    - Purpose: Nest a DALES simulation inside a HARMONIE model environment
+    - Key detail: This class configures and manages the coupling between a DALES
+    [Previous docstring:
+    Nest a DALES simulation inside a HARMONIE model environment.
 
-    This class configures and manages the coupling between a DALES
-    simulation and an enclosing HARMONIE model, handling the exchange
-    of necessary meteorological and surface fields.
+        This class configures and manages the coupling between a DALES
+        simulation and an enclosing HARMONIE model, handling the exchange
+        of necessary meteorological and surface fields.
 
-    Args:
-        ml_glob : Optional[str]
-            Glob pattern or path template for HARMONIE model-level fields
-            (e.g., 3D atmospheric state) used to drive or constrain DALES.
-        sfc_glob : Optional[str]
-            Glob pattern or path template for HARMONIE surface fields
-            (e.g., surface fluxes, skin temperature) required for the nesting.
+        Args:
+            ml_glob : Optional[str]
+                Glob pattern or path template for HARMONIE model-level fields
+                (e.g., 3D atmospheric state) used to drive or constrain DALES.
+            sfc_glob : Optional[str]
+                Glob pattern or path template for HARMONIE surface fields
+                (e.g., surface fluxes, skin temperature) required for the nesting.
+
+    ]
     """
 
     ml_glob: str | None = field(
@@ -84,23 +96,29 @@ class _HarmonieOpenBCOptions:
 
 @dataclass(kw_only=True)
 class _DalesOpenBCOptions:
-    """Nest DALES inside another DALES simulation
+    """#TODO
+    - Purpose: Nest DALES inside another DALES simulation
+    - Key detail: outpath_coarse : Optional[str]
+    [Previous docstring:
+    Nest DALES inside another DALES simulation
 
-    Args:
-        outpath_coarse : Optional[str]
-            Path to the output directory of the coarse parent DALES simulation
-            used to source boundary fields for all time steps except t=0.
-        outpath_coarse_old : Optional[str]
-            Path to the output directory of the previous DALES simulation,
-            used to source initial boundary fields at t=0
-            from the last time step in the output of the previous simulation
-        inpath_coarse : Optional[str]
-            Path to the input directory of the previous DALES simulation,
-            used to source initial boundary fields at t=0
-            from the initfields.nc input of the previous simulation
-        inpath : Optional[str]
-            Path to the input directory of the current DALES simulation,
-            used to source initial fields for the current simulation
+        Args:
+            outpath_coarse : Optional[str]
+                Path to the output directory of the coarse parent DALES simulation
+                used to source boundary fields for all time steps except t=0.
+            outpath_coarse_old : Optional[str]
+                Path to the output directory of the previous DALES simulation,
+                used to source initial boundary fields at t=0
+                from the last time step in the output of the previous simulation
+            inpath_coarse : Optional[str]
+                Path to the input directory of the previous DALES simulation,
+                used to source initial boundary fields at t=0
+                from the initfields.nc input of the previous simulation
+            inpath : Optional[str]
+                Path to the input directory of the current DALES simulation,
+                used to source initial fields for the current simulation
+
+    ]
     """
 
     outpath_coarse: str | None = field(
@@ -358,7 +376,13 @@ class OpenBoundaryModule(simulation_module):
         return self.openBCgrid_
 
     def provide_forcings(self) -> ForcingSet:
-        """Return no source-derived forcings for the abstract base module."""
+        """#TODO
+        - Purpose: Return no source-derived forcings for the abstract base module
+        - document result `ForcingSet`
+        [Previous docstring:
+        Return no source-derived forcings for the abstract base module.
+        ]
+        """
         return ForcingSet()
 
     def prepare_calculation(self) -> None:

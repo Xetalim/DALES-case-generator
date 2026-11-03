@@ -36,11 +36,17 @@ def get_process_global_dem(
     dem_path: str | Path,
     resampling_name: str = "bilinear",
 ) -> xr.DataArray:
-    """Reproject a user DEM onto the DALES grid.
+    """#TODO
+    - Purpose: Reproject a user DEM onto the DALES grid
+    - Key detail: The source raster is assumed to contain elevation above mean sea level in
+    [Previous docstring:
+    Reproject a user DEM onto the DALES grid.
 
-    The source raster is assumed to contain elevation above mean sea level in
-    its first band. Heights are relative to the minimum elevation. Use
-    IBMPostProcessing for mode subtraction and edge buffers.
+        The source raster is assumed to contain elevation above mean sea level in
+        its first band. Heights are relative to the minimum elevation. Use
+        IBMPostProcessing for mode subtraction and edge buffers.
+
+    ]
     """
 
     dem_path = Path(dem_path).expanduser()

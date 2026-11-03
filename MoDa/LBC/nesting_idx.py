@@ -22,7 +22,13 @@ class NestingIndices:
 
     @classmethod
     def from_grids(cls, parent: GridDales, child: GridDales) -> "NestingIndices":
-        """Resolve aligned child boundaries against the parent's output coordinates."""
+        """#TODO
+        - Purpose: Resolve aligned child boundaries against the parent's output coordinates
+        - document inputs `parent`, `child`; result `cls`, `int`; errors `ValueError`
+        [Previous docstring:
+        Resolve aligned child boundaries against the parent's output coordinates.
+        ]
+        """
         for label, grid in (("parent", parent), ("child", child)):
             for name, expected in (("zt", grid.kmax), ("zm", grid.kmax + 1)):
                 values = np.asarray(getattr(grid, name), dtype=float)

@@ -39,33 +39,39 @@ omega = 7.2921e-5  # Earth's angular velocity
 
 
 class harmoniePrepper:
-    """
-    A class for preparing HARMONIE data for DALES (Dutch Atmospheric Large Eddy Simulation) nesting.
-    This class handles the complete preprocessing pipeline for HARMONIE atmospheric data,
-    including loading, interpolation, thermodynamic calculations, and optional synthetic
-    turbulence generation.
-    Attributes:
-        input_json (OpenBoundaryConfig | Mapping[str, Any]):
-            Configuration object containing input parameters and settings.
-        grid (GridDalesOpenBC): DALES grid object defining the target domain.
-        ps (float): Surface pressure value used for base profile calculations.
-        thls (float): Liquid potential temperature at surface.
-        data (xr.Dataset): xarray Dataset containing atmospheric variables.
-        transform (rasterio.transform.Affine): Coordinate transformation parameters.
-        p (xr.DataArray): Pressure field calculated from input data.
-        z (xr.DataArray): 3D height levels.
-        z_int (xr.DataArray): Reference height levels interpolated to DALES grid.
-        exnrs (float): Exner pressure function at surface.
-        exnr (xr.DataArray): 3D Exner pressure function field.
-        thl (xr.DataArray): Liquid potential temperature field.
-    Methods:
-        load_data(): Loads HARMONIE data and creates xarray dataset with required variables.
-        prep_harmonie(): Executes the complete preprocessing pipeline including pressure
-            calculation, height interpolation, thermodynamic variable calculations, and
-            optional synthetic turbulence parameterization.
-    Returns:
-        tuple: (processed_data, transform) - xarray Dataset with DALES-ready variables
-            and coordinate transformation parameters.
+    """#TODO
+    - Purpose: A class for preparing HARMONIE data for DALES (Dutch Atmospheric Large Eddy Simulation) nesting
+    - Key detail: This class handles the complete preprocessing pipeline for HARMONIE atmospheric data,
+    [Previous docstring:
+
+        A class for preparing HARMONIE data for DALES (Dutch Atmospheric Large Eddy Simulation) nesting.
+        This class handles the complete preprocessing pipeline for HARMONIE atmospheric data,
+        including loading, interpolation, thermodynamic calculations, and optional synthetic
+        turbulence generation.
+        Attributes:
+            input_json (OpenBoundaryConfig | Mapping[str, Any]):
+                Configuration object containing input parameters and settings.
+            grid (GridDalesOpenBC): DALES grid object defining the target domain.
+            ps (float): Surface pressure value used for base profile calculations.
+            thls (float): Liquid potential temperature at surface.
+            data (xr.Dataset): xarray Dataset containing atmospheric variables.
+            transform (rasterio.transform.Affine): Coordinate transformation parameters.
+            p (xr.DataArray): Pressure field calculated from input data.
+            z (xr.DataArray): 3D height levels.
+            z_int (xr.DataArray): Reference height levels interpolated to DALES grid.
+            exnrs (float): Exner pressure function at surface.
+            exnr (xr.DataArray): 3D Exner pressure function field.
+            thl (xr.DataArray): Liquid potential temperature field.
+        Methods:
+            load_data(): Loads HARMONIE data and creates xarray dataset with required variables.
+            prep_harmonie(): Executes the complete preprocessing pipeline including pressure
+                calculation, height interpolation, thermodynamic variable calculations, and
+                optional synthetic turbulence parameterization.
+        Returns:
+            tuple: (processed_data, transform) - xarray Dataset with DALES-ready variables
+                and coordinate transformation parameters.
+
+    ]
     """
 
     def __init__(
@@ -225,7 +231,13 @@ class harmoniePrepper:
 
 
 def _build_backrad_profile_from_harmonie(data: xr.Dataset) -> xr.Dataset:
-    """Build a domain-mean pressure sounding for DALES backrad input."""
+    """#TODO
+    - Purpose: Build a domain-mean pressure sounding for DALES backrad input
+    - document inputs `data`; result `xr.Dataset`; errors `KeyError`
+    [Previous docstring:
+    Build a domain-mean pressure sounding for DALES backrad input.
+    ]
+    """
     for key in ("p", "t", "q"):
         if key not in data:
             raise KeyError(
@@ -261,7 +273,13 @@ def _build_backrad_profile_from_harmonie(data: xr.Dataset) -> xr.Dataset:
 def calculate_geostrophic_wind(
     data: xr.Dataset, grid: GridDalesOpenBC
 ) -> tuple[xr.DataArray, xr.DataArray]:
-    """Geostrophic wind on ``(time, z, y, x)`` from horizontal pressure gradients on height levels."""
+    """#TODO
+    - Purpose: Geostrophic wind on ``(time, z, y, x)`` from horizontal pressure gradients on height levels
+    - document inputs `data`, `grid`; result `ug.rename('ug')`, `vg.rename('vg')`; errors `ValueError`
+    [Previous docstring:
+    Geostrophic wind on ``(time, z, y, x)`` from horizontal pressure gradients on height levels.
+    ]
+    """
     if DATA_LAT_VAR in data.coords:
         lat_values: xr.DataArray | float = data[DATA_LAT_VAR]
     elif getattr(grid, "xlat", None) is not None:
@@ -465,23 +483,29 @@ def calc_base_exner(
 def vertical_interp_all(
     ds: xr.Dataset, z3d: xr.DataArray, z_new: xr.DataArray
 ) -> xr.Dataset:
-    """
-    Interpolate all variables in ds along a 4D vertical coordinate z3d
-    onto target heights z_new.
+    """#TODO
+    - Purpose: Interpolate all variables in ds along a 4D vertical coordinate z3d
+    - Key detail: onto target heights z_new
+    [Previous docstring:
 
-    Parameters
-    ----------
-    ds : xarray.Dataset
-        Dataset with dims (time, x, y, lev)
-    z3d : xarray.DataArray
-        4D array with actual heights (time, x, y, lev)
-    z_new : 1D array
-        Target vertical levels (physical heights)
+        Interpolate all variables in ds along a 4D vertical coordinate z3d
+        onto target heights z_new.
 
-    Returns
-    -------
-    ds_interp : xarray.Dataset
-        Dataset with all variables interpolated to z_new
+        Parameters
+        ----------
+        ds : xarray.Dataset
+            Dataset with dims (time, x, y, lev)
+        z3d : xarray.DataArray
+            4D array with actual heights (time, x, y, lev)
+        z_new : 1D array
+            Target vertical levels (physical heights)
+
+        Returns
+        -------
+        ds_interp : xarray.Dataset
+            Dataset with all variables interpolated to z_new
+
+    ]
     """
     z_target = z_new
 
