@@ -147,19 +147,8 @@ class AtmosphereProfileWriter:
         _to_netcdf(ds, output_path / f"init.{exp_id:03d}.nc")
 
     def write_forcings(self, ds: xr.Dataset, output_path: Path, exp_id: int) -> None:
-        """#TODO
-        - Purpose: Write ``forcings.<exp_id>.nc`` from series on a common axis starting at t=0
-        - Key detail: The t=0 entry is dropped: DALES takes it from the initial profiles
-        [Previous docstring:
-        Write ``forcings.<exp_id>.nc`` from series on a common axis starting at t=0.
-
-                The t=0 entry is dropped: DALES takes it from the initial profiles.
-
-        ]
-        """
-        ds = ds.isel({TIME_DIM: slice(1, None)}).transpose(
-            Z_DIM, TIME_DIM, missing_dims="ignore"
-        )
+        """Write ``forcings.<exp_id>.nc`` on the complete time axis, including zero."""
+        ds = ds.transpose(Z_DIM, TIME_DIM, missing_dims="ignore")
         ds[Z_DIM].attrs.update(long_name="Height of vertical levels", units="m")
         ds[TIME_DIM].attrs.update(
             long_name="Time validity of time-dependent values", units="s"

@@ -5,6 +5,7 @@ import warnings
 from pathlib import Path
 
 import pytest
+import xarray as xr
 
 from docs.examples.first_case import build_first_case
 from docs.examples.time_dependent_case import build_time_dependent_case
@@ -30,7 +31,10 @@ def test_documented_case_generates_expected_files(
     assert (sim.output_path / "input/simulation_config.001.yaml").is_file()
     assert (sim.output_path / "input/init.001.nc").is_file()
     if build_case is build_time_dependent_case:
-        assert (sim.output_path / "input/forcings.001.nc").is_file()
+        forcing_path = sim.output_path / "input/forcings.001.nc"
+        assert forcing_path.is_file()
+        with xr.open_dataset(forcing_path) as forcing:
+            assert forcing["time"].values.tolist() == [0.0, 30.0, 60.0]
 
 
 def test_all_documented_case_scripts_are_tested() -> None:

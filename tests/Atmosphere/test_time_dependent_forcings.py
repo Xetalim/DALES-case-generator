@@ -60,7 +60,7 @@ def test_simulation_collects_module_time_axes():
     )
     np.testing.assert_allclose(sim.timedep.thlsurf_timedep, [290, 292, 294, 294])
     assert sim.nml["PHYSICS"]["ltimedep"] is True
-    assert sim.nml["PHYSICS"]["ntimedep"] == 3
+    assert sim.nml["PHYSICS"]["ntimedep"] == 4
 
 
 def test_simulation_explicit_axis_and_yaml_roundtrip():

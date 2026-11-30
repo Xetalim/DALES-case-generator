@@ -105,6 +105,8 @@ def assert_timedep_atmosphere_with_params_files_written(machine_conf) -> None:
         assert "time" in ds.variables
         assert "thlsurf_timedep" in ds.variables
         assert ds.variables["thlsurf_timedep"].dimensions == ("time",)
-        assert len(ds.variables["time"][:]) == 6
-        assert ds.variables["time"][0] == 0.1
+        assert len(ds.variables["time"][:]) == 7
+        assert ds.variables["time"][0] == 0.0
+        assert ds.variables["time"][1] == 0.1
         assert ds.variables["time"][-1] == 720
+    assert sim.nml["PHYSICS"]["ntimedep"] == 7

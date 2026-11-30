@@ -585,7 +585,7 @@ class dales_simulation:
                 )
         for key, value in (
             ("ltimedep", bool(names)),
-            ("ntimedep", self.timedep.sizes.get(TIME_DIM, 1) - 1),
+            ("ntimedep", self.timedep.sizes.get(TIME_DIM, 0)),
         ):
             set_nml_section(
                 self.nml, self.nml_docs, "dales_simulation", "PHYSICS", key, value

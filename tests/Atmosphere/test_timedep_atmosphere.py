@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import netCDF4
-
+import numpy as np
+import xarray as xr
 from moda import DefaultNamelistModule, TimeModule, dales_simulation
 from moda.Atmosphere import (
     AtmosphereModule,
@@ -116,16 +117,21 @@ def assert_timedep_atmosphere_files_written(machine_conf) -> None:
     assert len(timedep_files) == 1, (
         f"Expected 1 timedep atmosphere file, found {len(timedep_files)}"
     )
-
+    with xr.open_dataset(timedep_files[0]) as ds:
+        assert "zh" in ds.dims
+        assert "time" in ds.dims
+        np.testing.assert_array_equal(ds["time"], [0.0, 30.0, 60.0])
+        np.testing.assert_allclose(ds["thlsurf_timedep"], [293.15, 294.15, 295.15])
     with netCDF4.Dataset(timedep_files[0], "r") as ds:
         assert "zh" in ds.dimensions
         assert "time" in ds.dimensions
-        assert len(ds.dimensions["time"]) == 2
+        assert len(ds.dimensions["time"]) == 3
         assert "time" in ds.variables
         assert "dpdx_ls_timedep" in ds.variables
         assert "thlsurf_timedep" in ds.variables
         assert ds.variables["dpdx_ls_timedep"].dimensions == ("zh", "time")
         assert ds.variables["thlsurf_timedep"].dimensions == ("time",)
+    assert sim.nml["PHYSICS"]["ntimedep"] == 3
 
 
 def test_timedep_atmosphere_files_written(machine_conf) -> None:
