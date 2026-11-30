@@ -1,6 +1,10 @@
 Build your first case
 =====================
 
+#TODO
+- Cover installation, machine configuration, required modules, and preprocessing.
+- Document the example command, generated case path, and DALES execution boundary.
+
 This tutorial builds a small valid case, runs preprocessing, and inspects the
 generated inputs. Preprocessing generates DALES files; it does not compile or
 run the DALES model.
@@ -11,18 +15,28 @@ Install Python 3.13 or newer, then install the package:
 
    python -m pip install dales-generator
 
-To run the example from a source checkout, install that checkout with
-``python -m pip install -e .`` and run the command below from the repository
-root.
+To run the example from a source checkout, install `uv <https://docs.astral.sh/uv/>`_,
+then run ``uv sync --locked`` from the repository root. This installs the pinned
+Python version and locked dependencies into the project's virtual environment.
 
 Machine configuration
 ---------------------
 
-The simulation needs a machine-configuration mapping. The example creates one
-with a local output directory and one core, so input generation is portable and
+The simulation needs a ``MachineConfig``. The example creates one with a local
+output directory and one core, so input generation is portable and
 does not require DALES. The executable path is a placeholder until you are
-ready to run the generated job. A YAML configuration for a real run typically
-has this shape:
+ready to run the generated job. Create a configuration directly:
+
+.. code-block:: python
+
+   from moda import MachineConfig
+
+   machine_conf = MachineConfig(
+      output_path="./generated_cases", dales_exec="/absolute/path/to/dales",
+      numcores=1, debugger="lldb",
+   )
+
+Alternatively, a YAML configuration for a real run typically has this shape:
 
 .. code-block:: yaml
 
@@ -38,6 +52,24 @@ has this shape:
 ``job_conf.dales_exec`` is used by ``job.001``. Keep these paths specific to
 the machine where you generate or run the case. Modules that read external
 datasets may require additional paths.
+
+Load it with ``MachineConfig.from_yaml("machine_conf.yaml")``. Legacy
+dictionaries are also accepted and converted to ``MachineConfig`` when the
+simulation is created. Unknown YAML keys are rejected; supported optional fields
+include ``job_template``, ``partition``, ``queue``, ``source_path``,
+``cache_root``, ``ls2d_era5_path``, and ``ls2d_arco_path``.
+
+Logging uses Python's standard ``logging`` module and is opt-in. Configure it
+yourself, for example with ``logging.basicConfig(level=logging.INFO)``, or call
+``setup_logging(LoggingConfig(level="INFO", log_file="logs/app.log"))`` after
+importing these names from ``moda``. The typed helper configures only the
+``moda`` logger and stops its messages propagating to the root logger. Existing
+logging configuration files can be applied explicitly with
+``setup_logging(config_path="logging.yaml")``; as with Python's
+``logging.config.dictConfig``, these files may configure application-wide
+logging. Each case's ``app.log`` contains ``moda`` records allowed by the
+effective logger level. Importing ``moda`` does not configure the root logger
+or create global log files.
 
 Required modules
 ----------------
@@ -71,7 +103,7 @@ Run it from the repository root:
 
 .. code-block:: console
 
-   python docs/examples/first_case.py --output-root generated_cases
+   uv run --locked python docs/examples/first_case.py --output-root generated_cases
 
 The script calls ``sim.sim_preprocessing_pipeline()`` and creates
 ``generated_cases/first_case``.

@@ -133,6 +133,7 @@ def _attach_common_physics(
     lsm = LSM.LSMModule(
         include_slurb=True,
         deep_soil_temperature=293,
+        building_indoor_temperature=293.15,
         land_use_set=LSM.LandUseSet.DEPAC,
         ps=100000,
         z0mav=0.0001,
@@ -263,6 +264,7 @@ def _build_middle_nested_sim(
         dyint=midgrid.ysize / midgrid.jtot * 4,
         tauh=20,
         taum=0,
+        inpath=parent_sim.output_path / "input",
         inpath_coarse=parent_sim.output_path / "input",
         outpath_coarse=parent_sim.output_path / "run_001",
         outpath_coarse_old=parent_sim.output_path / "run_001",
@@ -299,6 +301,7 @@ def _build_inner_nested_sim(
         dyint=innergrid.ysize / innergrid.jtot * 4,
         tauh=20,
         taum=0,
+        inpath=middle_sim.output_path / "input",
         inpath_coarse=middle_sim.output_path / "input",
         outpath_coarse=middle_sim.output_path / "run_001",
         outpath_coarse_old=middle_sim.output_path / "run_001",

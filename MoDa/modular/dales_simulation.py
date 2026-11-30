@@ -26,6 +26,7 @@ from moda.Core.namelist import Namelist, NamelistDoc, nml_field
 from moda.helpers import package_resource_path
 from moda.IO_helpers.atmosphere_writer import AtmosphereProfileWriter
 from moda.logging_wrapper import case_logging
+from moda.machine_config import MachineConfig
 from moda.modular.forcing import ForcingSet, collect_forcings, var_attrs
 from moda.modular.simulation_module import set_nml_section, simulation_module
 from moda.modular.time_dependent_scalars import TIME_DIM, Z_DIM, resolve_time_axis
@@ -49,7 +50,9 @@ yaml.add_multi_representer(Path, yaml_equivalent_of_path)
 yaml.add_multi_representer(PosixPath, yaml_equivalent_of_path)
 
 
-def check_core_amounts(machine_conf: Any, nml: Namelist) -> tuple[int, int, int]:
+def check_core_amounts(
+    machine_conf: MachineConfig, nml: Namelist
+) -> tuple[int, int, int]:
     """#TODO
     - Purpose: Adjust core count and MPI decomposition for DALES
     - Key detail: This helper chooses a decomposition (nprocx, nprocy, nprocs) such that:
@@ -59,7 +62,7 @@ def check_core_amounts(machine_conf: Any, nml: Namelist) -> tuple[int, int, int]
         This helper chooses a decomposition (nprocx, nprocy, nprocs) such that:
 
         - The total number of cores is as large as possible but not larger than
-          the requested ``machine_conf["job_conf"]["numcores"]``.
+          the requested ``machine_conf.numcores``.
         - The decomposition is as "square" as possible, with a slight preference
           for more cores in the y-direction (nprocy >= nprocx). Examples:
             - 8 cores  -> nprocx = 2, nprocy = 4
@@ -80,7 +83,7 @@ def check_core_amounts(machine_conf: Any, nml: Namelist) -> tuple[int, int, int]
     ]
     """
 
-    ncores_available = int(machine_conf["job_conf"]["numcores"])
+    ncores_available = int(machine_conf.numcores)
 
     domain_group = nml.get("DOMAIN", {})
     itot = int(domain_group.get("itot", 0))
@@ -181,8 +184,6 @@ def check_core_amounts(machine_conf: Any, nml: Namelist) -> tuple[int, int, int]
             )
 
     # # Update machine configuration
-    # machine_conf["job_conf"]["numcores"] = ncores_final
-
     # # Ensure RUN group exists and update decomposition parameters in the namelist
     # if "RUN" not in nml:
     #     nml["RUN"] = {}
@@ -209,6 +210,27 @@ class DefaultNamelistModule(simulation_module):
             sim: Parent dales_simulation instance
 
     ]
+
+            >>> from tempfile import TemporaryDirectory
+            >>> from moda import DefaultNamelistModule, GridDales, MachineConfig, TimeModule, dales_simulation, vars
+            >>> from moda.Atmosphere import AtmosphereModule, AtmosphericProfile, lin
+            >>> from moda.Surface import ConstantSurfaceTemperatureModule
+            >>> with TemporaryDirectory() as output:
+            ...     sim = dales_simulation("defaults", MachineConfig(output_path=output))
+            ...     _ = sim.add(DefaultNamelistModule(iexpnr=2))
+            ...     _ = sim.add(GridDales(itot=16, jtot=16, kmax=20, xsize=160, ysize=160,
+            ...                          kmax_soil=4, xlat=52, xlon=5, dz0=5, alpha=1))
+            ...     atmosphere = AtmosphereModule()
+            ...     for variable, value in ((vars.ua, 3.0), (vars.va, 0.0), (vars.thetal, 293.15),
+            ...                             (vars.qt, 0.0), (vars.wa, 0.0), (vars.tke, 0.1)):
+            ...         atmosphere.add(AtmosphericProfile(variable=variable, shape=lin(surf_val=value, ddz=0)))
+            ...     _ = sim.add(atmosphere)
+            ...     _ = sim.add(ConstantSurfaceTemperatureModule(thls=293.15, ps=100000,
+            ...                                                   z0mav=0.0001, z0hav=0.0001))
+            ...     _ = sim.add(TimeModule(xyear=2025, xday=1, runtime=60))
+            ...     sim.sim_preprocessing_pipeline()
+            ...     print(sim.nml["RUN"]["iexpnr"])
+            2
     """
 
     iexpnr: int = nml_field(
@@ -291,6 +313,27 @@ class TimeModule(simulation_module):
             trestart: Restart file write interval in seconds
 
     ]
+
+            >>> from tempfile import TemporaryDirectory
+            >>> from moda import DefaultNamelistModule, GridDales, MachineConfig, TimeModule, dales_simulation, vars
+            >>> from moda.Atmosphere import AtmosphereModule, AtmosphericProfile, lin
+            >>> from moda.Surface import ConstantSurfaceTemperatureModule
+            >>> with TemporaryDirectory() as output:
+            ...     sim = dales_simulation("timing", MachineConfig(output_path=output))
+            ...     _ = sim.add(DefaultNamelistModule())
+            ...     _ = sim.add(GridDales(itot=16, jtot=16, kmax=20, xsize=160, ysize=160,
+            ...                          kmax_soil=4, xlat=52, xlon=5, dz0=5, alpha=1))
+            ...     atmosphere = AtmosphereModule()
+            ...     for variable, value in ((vars.ua, 3.0), (vars.va, 0.0), (vars.thetal, 293.15),
+            ...                             (vars.qt, 0.0), (vars.wa, 0.0), (vars.tke, 0.1)):
+            ...         atmosphere.add(AtmosphericProfile(variable=variable, shape=lin(surf_val=value, ddz=0)))
+            ...     _ = sim.add(atmosphere)
+            ...     _ = sim.add(ConstantSurfaceTemperatureModule(thls=293.15, ps=100000,
+            ...                                                   z0mav=0.0001, z0hav=0.0001))
+            ...     _ = sim.add(TimeModule(xyear=2025, xday=1, xtime=12.0, runtime=60.0))
+            ...     sim.sim_preprocessing_pipeline()
+            ...     print((sim.nml["RUN"]["runtime"], sim.nml["DOMAIN"]["xtime"]))
+            (60.0, 12.0)
     """
 
     xtime: float = nml_field(
@@ -413,25 +456,37 @@ class dales_simulation:
     [Previous docstring:
     Main simulation class that manages multiple simulation modules.
 
-        Usage:
-            sim = dales_simulation(case_name, machine_conf)
-            sim.add(DefaultNamelistModule())
-            sim.add(GridModule())
-            sim.add(LSM.LSMModule())
-            # ... add other modules ...
-            sim._initialize_modules()  # Initialize grid and validation
-            sim.do_config()             # Configure namelist
-            sim.check_settings()        # Validate settings
-            sim.prepare_all_calculations()  # Prepare calculations
-            sim.write_module_files()       # Write output files
+        Add the required modules, then run ``sim_preprocessing_pipeline`` to
+        prepare and write the case inputs.
 
     ]
+
+            >>> from tempfile import TemporaryDirectory
+            >>> from moda import DefaultNamelistModule, GridDales, MachineConfig, TimeModule, dales_simulation, vars
+            >>> from moda.Atmosphere import AtmosphereModule, AtmosphericProfile, lin
+            >>> from moda.Surface import ConstantSurfaceTemperatureModule
+            >>> with TemporaryDirectory() as output:
+            ...     sim = dales_simulation("example", MachineConfig(output_path=output))
+            ...     _ = sim.add(DefaultNamelistModule())
+            ...     _ = sim.add(GridDales(itot=16, jtot=16, kmax=20, xsize=160, ysize=160,
+            ...                          kmax_soil=4, xlat=52, xlon=5, dz0=5, alpha=1))
+            ...     atmosphere = AtmosphereModule()
+            ...     for variable, value in ((vars.ua, 3.0), (vars.va, 0.0), (vars.thetal, 293.15),
+            ...                             (vars.qt, 0.0), (vars.wa, 0.0), (vars.tke, 0.1)):
+            ...         atmosphere.add(AtmosphericProfile(variable=variable, shape=lin(surf_val=value, ddz=0)))
+            ...     _ = sim.add(atmosphere)
+            ...     _ = sim.add(ConstantSurfaceTemperatureModule(thls=293.15, ps=100000,
+            ...                                                   z0mav=0.0001, z0hav=0.0001))
+            ...     _ = sim.add(TimeModule(xyear=2025, xday=1, runtime=60))
+            ...     sim.sim_preprocessing_pipeline()
+            ...     print((sim.output_path / "input" / "namoptions.001").is_file())
+            True
     """
 
     def __init__(
         self,
         case_name: str,
-        machine_conf: Any,
+        machine_conf: MachineConfig | dict[str, Any],
         *,
         timesteps: list[float] | np.ndarray | None = None,
     ):
@@ -447,12 +502,16 @@ class dales_simulation:
 
                 Args:
                     case_name: Name of the simulation case
-                    machine_conf: Machine configuration dictionary
+                    machine_conf: Machine configuration object or legacy dictionary
 
         ]
         """
         self.case_name = case_name
-        self.machine_conf = machine_conf
+        self.machine_conf = (
+            machine_conf
+            if isinstance(machine_conf, MachineConfig)
+            else MachineConfig.from_dict(machine_conf)
+        )
         self.modules: list[simulation_module] = []
         self.has_surface_module = False  # set by SurfaceModule when added
         self.has_atmosphere_module = False  # set by AtmosphereModule when added
@@ -573,11 +632,8 @@ class dales_simulation:
         if self._initialized:
             return
 
-        if self.machine_conf["case_conf"]["BASE_OUTPUT_PATH"]:
-            output_path = (
-                pathlib.Path(self.machine_conf["case_conf"]["BASE_OUTPUT_PATH"])
-                / self.case_name
-            )
+        if self.machine_conf.output_path:
+            output_path = pathlib.Path(self.machine_conf.output_path) / self.case_name
         else:
             logger.warning(
                 "No BASE_OUTPUT_PATH set in machine configuration, using current directory for output"
@@ -721,7 +777,7 @@ class dales_simulation:
         self.prepare_time_dependent_forcings()
         # check core counts against namelist
         ncores_final, nprocx, nprocy = check_core_amounts(self.machine_conf, self.nml)
-        self.machine_conf["job_conf"]["numcores"] = ncores_final
+        self.machine_conf.numcores = ncores_final
         set_nml_section(
             self.nml, self.nml_docs, "dales_simulation", "RUN", "nprocx", nprocx
         )
@@ -778,6 +834,9 @@ class dales_simulation:
             AtmosphereProfileWriter().write_forcings(
                 self.timedep, self.output_path / "input", self.exp_id
             )
+
+        for module in self.modules:
+            module.plot_files()
 
     def write_simulation_files(self) -> None:
         """#TODO
@@ -841,8 +900,7 @@ class dales_simulation:
         Apply job configuration and set up file transfers.
         ]
         """
-        job_conf = self.machine_conf.get("job_conf", {})
-        configured_template = job_conf.get("job_template", None)
+        configured_template = self.machine_conf.job_template
         if configured_template is None:
             logger.warning(
                 "No job_template specified in machine configuration; using the bundled job.001 template"
@@ -897,8 +955,15 @@ class dales_simulation:
         content = content.replace("{{required_folder_rsyncs}}", required_folder_rsyncs)
 
         # Replace job configuration variables
-        for varname, replacement in job_conf.items():
-            content = content.replace(f"{{{{{varname}}}}}", f'"{replacement!s}"')
+        for varname, replacement in (
+            ("dales_exec", self.machine_conf.dales_exec),
+            ("debugger", self.machine_conf.debugger),
+            ("numcores", self.machine_conf.numcores),
+            ("partition", self.machine_conf.partition),
+            ("queue", self.machine_conf.queue),
+        ):
+            if replacement is not None:
+                content = content.replace(f"{{{{{varname}}}}}", f'"{replacement!s}"')
 
         logger.info("Writing job file to %s", self.output_path / "job.001")
         with open(self.output_path / "job.001", "w", encoding="utf-8") as f:
@@ -1001,7 +1066,9 @@ class dales_simulation:
         )
 
     @staticmethod
-    def load_sim_from_yaml(txt: str, machine_conf: Any = None) -> "dales_simulation":
+    def load_sim_from_yaml(
+        txt: str, machine_conf: MachineConfig | dict[str, Any] | None = None
+    ) -> "dales_simulation":
         """#TODO
         - Purpose: Load a YAML file into a dales_simulation instance
         - Key detail: txt: str containing YAML content

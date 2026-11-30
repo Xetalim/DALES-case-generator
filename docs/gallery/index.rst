@@ -1,8 +1,21 @@
 Gallery
 =======
 
-Each example is a complete, runnable simulation intended for adaptation. Both
-can generate inputs without external datasets or a DALES binary.
+#TODO
+- Focus: Each example is a complete, runnable simulation intended for adaptation. Both
+- cover Build your first case, Time-dependent surface temperature
+The examples below come directly from package docstrings and are exercised by
+pytest doctests. Some full simulations require external data or a DALES binary;
+their examples state any prerequisites.
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Case collections
+
+   basic_and_atmosphere
+   surface_and_sources
+   radiation_and_runtime
+   boundaries_and_nesting
 
 Build your first case
 ---------------------
@@ -26,3 +39,8 @@ from the repository root:
 
 For advanced scenarios and test-specific data requirements, see the
 :doc:`developer test catalog <../developer/test_catalog>`.
+
+Docstring examples
+------------------
+
+.. docstring-gallery::

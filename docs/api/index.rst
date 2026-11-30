@@ -1,6 +1,9 @@
 API Reference
 =============
 
+#TODO
+- Focus: The reference documents public objects re-exported by each package's
+- explain `__init__.py`, `Surface.LSM`
 The reference documents public objects re-exported by each package's
 ``__init__.py``. It intentionally omits implementation modules and private
 helpers. ``Surface.LSM`` and its source namespace have their own pages because

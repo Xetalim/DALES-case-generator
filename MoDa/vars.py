@@ -19,6 +19,10 @@ class VariableDefinition:
             time-height variables instead write to ``init.<id>.nc``.
 
     ]
+
+            >>> from moda.vars import thls
+            >>> thls.unit, thls.can_be_time_dependent
+            ('K', True)
     """
 
     name: str
@@ -65,6 +69,10 @@ class ProfileVariable(VariableDefinition):
     [Previous docstring:
     An atmospheric height profile.
     ]
+
+    >>> from moda.vars import ProfileVariable, ua
+    >>> isinstance(ua, ProfileVariable)
+    True
     """
 
     @property
@@ -79,6 +87,10 @@ class ProfileVariable(VariableDefinition):
         [Previous docstring:
         Return the registered nudging definition for this physical field.
         ]
+
+        >>> from moda.vars import ua, ua_nudge
+        >>> ua.nudger == ua_nudge
+        True
         """
         target = self.physical_variable
         if not target.is_initial_profile:
@@ -102,6 +114,10 @@ class SeriesOnlyVariable(ProfileVariable):
     [Previous docstring:
     A forcing profile with no initial-state output.
     ]
+
+    >>> from moda.vars import dudt_ls
+    >>> dudt_ls.must_only_be_time_dependent
+    True
     """
 
 
@@ -112,6 +128,10 @@ class TimeHeightVariable(ProfileVariable):
     [Previous docstring:
     A profile written on time and height axes in the initialization file.
     ]
+
+    >>> from moda.vars import ua_nudge
+    >>> ua_nudge.init_time_height
+    True
     """
 
 
@@ -123,6 +143,10 @@ class NudgingVariable(TimeHeightVariable):
     [Previous docstring:
     A time-height nudging target linked to its physical state variable.
     ]
+
+    >>> from moda.vars import ua, ua_nudge
+    >>> ua_nudge.physical_variable == ua
+    True
     """
 
     target: ProfileVariable = field(kw_only=True)
@@ -164,6 +188,10 @@ class SurfaceVariable(VariableDefinition):
     [Previous docstring:
     A surface value, optionally varying in time.
     ]
+
+    >>> from moda.vars import SurfaceVariable, thls
+    >>> isinstance(thls, SurfaceVariable)
+    True
     """
 
 
@@ -175,6 +203,10 @@ class SoilVariable(VariableDefinition):
     [Previous docstring:
     A soil-layer value requested by the land-surface model.
     ]
+
+    >>> from moda.vars import SoilVariable, t_soil
+    >>> isinstance(t_soil, SoilVariable)
+    True
     """
 
 
@@ -186,6 +218,10 @@ class RadiationBackgroundVariable(VariableDefinition):
     [Previous docstring:
     A radiation sounding on pressure levels rather than atmospheric heights.
     ]
+
+    >>> from moda.vars import RadiationBackgroundVariable, backrad_T
+    >>> isinstance(backrad_T, RadiationBackgroundVariable)
+    True
     """
 
 
@@ -196,6 +232,10 @@ class UVariable(ProfileVariable):
     [Previous docstring:
     An eastward wind profile.
     ]
+
+    >>> from moda.vars import ua
+    >>> ua.boundary_name
+    'u'
     """
 
     @property
@@ -210,6 +250,10 @@ class VVariable(ProfileVariable):
     [Previous docstring:
     A northward wind profile.
     ]
+
+    >>> from moda.vars import va
+    >>> va.boundary_name
+    'v'
     """
 
     @property
@@ -224,6 +268,10 @@ class WVariable(ProfileVariable):
     [Previous docstring:
     A vertical velocity profile.
     ]
+
+    >>> from moda.vars import w
+    >>> w.boundary_name
+    'w'
     """
 
     @property
@@ -238,6 +286,10 @@ class ThetalVariable(ProfileVariable):
     [Previous docstring:
     A liquid water potential temperature profile.
     ]
+
+    >>> from moda.vars import thetal
+    >>> thetal.boundary_name
+    'thl'
     """
 
     @property
@@ -252,6 +304,10 @@ class QtVariable(ProfileVariable):
     [Previous docstring:
     A total water mixing ratio profile.
     ]
+
+    >>> from moda.vars import qt
+    >>> qt.is_initial_profile
+    True
     """
 
 
@@ -262,6 +318,10 @@ class TkeVariable(ProfileVariable):
     [Previous docstring:
     A square-root turbulence kinetic energy profile.
     ]
+
+    >>> from moda.vars import tke
+    >>> tke.boundary_name
+    'e120'
     """
 
     @property
@@ -506,6 +566,10 @@ def ensure_var(var: VariableDefinition) -> VariableDefinition:
     [Previous docstring:
     Register ``var`` unless a variable with that name exists; return the registered one.
     ]
+
+    >>> from moda.vars import ensure_var, ua
+    >>> ensure_var(ua) is ua
+    True
     """
     if var.name not in ATMO_VARS_BY_NAME:
         register_var(var)

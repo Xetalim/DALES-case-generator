@@ -352,7 +352,7 @@ def _assert_crosssection_matches_fielddump_scalar_slice_coord(
             )
 
         # Scalar coordinate value encodes the fixed position of this cross-section.
-        cs_coord_val = float(ds_other[cs_slice_coord].values)
+        cs_coord_val = float(ds_other[cs_slice_coord].values.item())
 
         # The cross-section data variable has no slice-coord dimension.
         cross_slice = ds_other[var].isel(time=time_index)
@@ -418,6 +418,7 @@ def core_changer(request):
 
 
 # @pytest.mark.xfail
+@pytest.mark.run_dales
 def test_crosssection_matches_fielddump_at_grid_index(
     machine_conf, core_changer, simulation_report
 ) -> None:
@@ -514,6 +515,7 @@ def test_crosssection_matches_fielddump_at_grid_index(
         )
 
 
+@pytest.mark.run_dales
 def test_crosssection_matches_fielddump_at_grid_index_no_combine(
     machine_conf, core_changer, simulation_report
 ) -> None:

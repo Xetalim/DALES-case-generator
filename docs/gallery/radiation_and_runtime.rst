@@ -1,6 +1,9 @@
 Radiation and Runtime Cases
 ===========================
 
+#TODO
+- Focus: The runtime cases share a base grid, atmosphere, and simulation clock. The
+- cover Shared runtime setup, Radiation type 4, Radiation type 5 and the remaining task-specific sections
 The runtime cases share a base grid, atmosphere, and simulation clock. The
 individual builders below add a surface, radiation, LSM, or spraying setup.
 

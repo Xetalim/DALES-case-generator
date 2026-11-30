@@ -1,12 +1,15 @@
 Core package
 ============
 
+#TODO
+- Focus: The main objects exported directly from ``moda``
+- public API for `moda`; explain module_registry, register_module, set_nml_section, setup_logging
 The main objects exported directly from ``moda``.
 
 Start with :doc:`Build your first case <../quickstart>`. A simulation is
 constructed with ``dales_simulation(case_name, machine_conf, timesteps=None)``.
-``case_name`` names its output directory; ``machine_conf`` must include
-``job_conf.numcores`` and ``case_conf.BASE_OUTPUT_PATH``. The optional
+``case_name`` names its output directory; ``machine_conf`` is a ``MachineConfig``
+or a legacy configuration dictionary. The optional
 ``timesteps`` sequence is in seconds from simulation start and overrides the
 union of provider times when time-dependent inputs are present. The pipeline
 creates input files but does not run DALES.
@@ -37,7 +40,7 @@ Forcing time-axis behavior and its minimum size are described in
 :doc:`Forcing time axes <../concepts/forcing_time_axis>`.
 
 .. automodule:: moda
-   :members: module_registry, register_module, set_nml_section, setup_logging
+   :members: LoggingConfig, MachineConfig, module_registry, register_module, set_nml_section, setup_logging
    :imported-members:
 
 The root package also re-exports domain namespaces and compatibility names.

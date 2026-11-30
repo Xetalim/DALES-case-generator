@@ -1,6 +1,9 @@
 Basic and Atmosphere Cases
 ==========================
 
+#TODO
+- Focus: These complete builders cover basic module assembly, timed atmospheric
+- cover Basic simulation, Time-dependent atmospheric profiles, Time-dependent scalar parameters and the remaining...
 These complete builders cover basic module assembly, timed atmospheric
 profiles, and a simulation with multiple physical modules.
 

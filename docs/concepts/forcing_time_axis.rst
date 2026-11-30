@@ -1,6 +1,9 @@
 Forcing time axes
 =================
 
+#TODO
+- Focus: Time-dependent scalar and atmospheric inputs use time in seconds from the
+- explain `dales_simulation(..., timesteps=[...])`, `TimeDependentScalar`, `times`
 Time-dependent scalar and atmospheric inputs use time in seconds from the
 start of the simulation. Providers may define different time points. During
 preprocessing, the simulation forms one common sorted axis from the union of

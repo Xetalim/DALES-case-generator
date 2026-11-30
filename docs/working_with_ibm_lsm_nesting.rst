@@ -1,6 +1,10 @@
 Working with IBM, LSM, and nested domains
 =========================================
 
+#TODO
+- Explain IBM terrain overlays, geometry masks, LSM source priority, and parent-child nesting order.
+- Name required data and settings, plus the generated IBM, LSM, and child-case inputs.
+
 DALES input is assembled from simulation modules. A module owns a part of the
 case configuration; sources provide data or modifications to that module. Add
 the grid and the modules to a ``dales_simulation``, then call

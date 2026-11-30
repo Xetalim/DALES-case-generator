@@ -1,6 +1,9 @@
 Modules and preprocessing
 =========================
 
+#TODO
+- Focus: Simulation modules own a part of a case: a grid, atmospheric state, surface
+- cover Required pieces, Pipeline phases
 Simulation modules own a part of a case: a grid, atmospheric state, surface
 boundary condition, radiation setup, or run configuration. Construct each
 module as a configuration object, then attach it to one ``dales_simulation``

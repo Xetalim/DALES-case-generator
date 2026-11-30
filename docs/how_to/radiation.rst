@@ -1,6 +1,9 @@
 Configure radiation
 ===================
 
+#TODO
+- Focus: Add ``RadiationModule`` to a simulation that already has a surface module
+- explain `RadiationModule`, `iradiation`, `timerad`
 Add ``RadiationModule`` to a simulation that already has a surface module.
 Radiation is optional for preprocessing, but a selected radiation scheme may
 require scheme-specific runtime data and DALES build capabilities.

@@ -1,18 +1,25 @@
-"""
+"""#TODO
+- Purpose: Sphinx configuration file for the DALES Case Generator project documentation
+- Key detail: This module configures Sphinx for generating documentation from the codebase
+[Previous docstring:
+
 Sphinx configuration file for the DALES Case Generator project documentation.
 
 This module configures Sphinx for generating documentation from the codebase.
 It sets up extensions for automatic documentation generation, API documentation,
 and cross-referencing with external documentation sources.
+
+]
 """
 
-import os
 import sys
 from dataclasses import fields, is_dataclass
 from datetime import UTC, datetime
+from pathlib import Path
 
 # Ensure the project root is on sys.path so `moda` can be imported
-sys.path.insert(0, os.path.abspath(".."))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
 
 from moda.Core.namelist import get_namelist_spec
 from moda.modular.simulation_module import simulation_module
@@ -28,6 +35,7 @@ extensions = [
     "sphinx.ext.napoleon",
     "sphinx.ext.intersphinx",
     "sphinx_markdown_builder",
+    "docstring_gallery",
 ]
 
 autosummary_generate = True  # pylint: disable=C0103
@@ -52,11 +60,17 @@ html_theme = "pydata_sphinx_theme"  # pylint: disable=C0103
 
 
 def _append_namelist_field_docs(what, obj, lines):
-    """Append a "Namelist parameters" section for simulation modules.
+    """#TODO
+    - Purpose: Append a "Namelist parameters" section for simulation modules
+    - Key detail: Any dataclass field on a subclass of ``simulation_module`` that carries
+    [Previous docstring:
+    Append a "Namelist parameters" section for simulation modules.
 
-    Any dataclass field on a subclass of ``simulation_module`` that carries
-    a typed ``nml_field`` binding will be listed, so the rendered
-    HTML explicitly shows which namelist sections and keys a module controls.
+        Any dataclass field on a subclass of ``simulation_module`` that carries
+        a typed ``nml_field`` binding will be listed, so the rendered
+        HTML explicitly shows which namelist sections and keys a module controls.
+
+    ]
     """
 
     if what != "class":
@@ -113,11 +127,17 @@ def _append_namelist_field_docs(what, obj, lines):
 
 
 def setup(app):
-    """Sphinx extension hook to enhance autodoc output.
+    """#TODO
+    - Purpose: Sphinx extension hook to enhance autodoc output
+    - Key detail: Currently this adds explicit lists of namelist parameters for modules
+    [Previous docstring:
+    Sphinx extension hook to enhance autodoc output.
 
-    Currently this adds explicit lists of namelist parameters for modules
-    that inherit from ``simulation_module`` and declare ``nml_field`` bindings on
-    their dataclass fields.
+        Currently this adds explicit lists of namelist parameters for modules
+        that inherit from ``simulation_module`` and declare ``nml_field`` bindings on
+        their dataclass fields.
+
+    ]
     """
 
     app.connect(

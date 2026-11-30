@@ -1,6 +1,9 @@
 Lateral boundary conditions
 ===========================
 
+#TODO
+- Focus: Open-boundary configuration, nesting topology, and forecast-download helpers
+- public API for `moda.LBC`; explain KNMIHarmonieForecastDownloadModule, Nest_in_AtmosphereProfiles
 Open-boundary configuration, nesting topology, and forecast-download helpers
 exported by ``moda.LBC``. Read
 :doc:`Prepare nested DALES domains <../how_to/nesting>` before constructing a

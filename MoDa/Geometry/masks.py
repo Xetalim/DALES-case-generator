@@ -19,6 +19,13 @@ class GeometryModifier(Protocol):
     [Previous docstring:
     Horizontal meshes required to evaluate geometry masks.
     ]
+
+    >>> from types import SimpleNamespace
+    >>> import numpy as np
+    >>> from moda.Geometry.masks import AllMask
+    >>> grid = SimpleNamespace(meshx=np.zeros((1, 1)))
+    >>> AllMask().to_mask(grid).tolist()
+    [[True]]
     """
 
     meshx: npt.NDArray[np.floating[Any]]
@@ -36,6 +43,13 @@ class AllMask:
     [Previous docstring:
     Select the full 2D horizontal domain.
     ]
+
+    >>> from types import SimpleNamespace
+    >>> import numpy as np
+    >>> from moda.Geometry.masks import AllMask
+    >>> grid = SimpleNamespace(meshx=np.zeros((1, 2)))
+    >>> AllMask().to_mask(grid).tolist()
+    [[True, True]]
     """
 
     def to_mask(self, modifier: GeometryModifier) -> npt.NDArray[np.bool_]:
@@ -51,6 +65,13 @@ class CircleRealMask:
     [Previous docstring:
     Circular mask in real-space coordinates (meters).
     ]
+
+    >>> from types import SimpleNamespace
+    >>> import numpy as np
+    >>> from moda.Geometry.masks import CircleRealMask
+    >>> grid = SimpleNamespace(meshx=np.array([[0, 2]]), meshy=np.array([[0, 0]]))
+    >>> CircleRealMask(x0=0, y0=0, size=1).to_mask(grid).tolist()
+    [[True, False]]
     """
 
     x0: float
@@ -73,6 +94,13 @@ class RectangleRealMask:
     [Previous docstring:
     Rectangular mask in real-space coordinates (meters).
     ]
+
+    >>> from types import SimpleNamespace
+    >>> import numpy as np
+    >>> from moda.Geometry.masks import RectangleRealMask
+    >>> grid = SimpleNamespace(meshx=np.array([[0, 2]]), meshy=np.array([[0, 0]]))
+    >>> RectangleRealMask(minx=-1, maxx=1, miny=-1, maxy=1).to_mask(grid).tolist()
+    [[True, False]]
     """
 
     minx: float
@@ -98,6 +126,13 @@ class RectangleIdxMask:
     [Previous docstring:
     Rectangular mask in index-space coordinates.
     ]
+
+    >>> from types import SimpleNamespace
+    >>> import numpy as np
+    >>> from moda.Geometry.masks import RectangleIdxMask
+    >>> grid = SimpleNamespace(idxmesh=np.array([[0, 1]]), idymesh=np.array([[0, 0]]))
+    >>> RectangleIdxMask(minx=0, maxx=0, miny=0, maxy=0).to_mask(grid).tolist()
+    [[True, False]]
     """
 
     minx: int
@@ -123,6 +158,13 @@ class CircleIdxMask:
     [Previous docstring:
     Circular mask in index-space coordinates.
     ]
+
+    >>> from types import SimpleNamespace
+    >>> import numpy as np
+    >>> from moda.Geometry.masks import CircleIdxMask
+    >>> grid = SimpleNamespace(idxmesh=np.array([[0, 2]]), idymesh=np.array([[0, 0]]))
+    >>> CircleIdxMask(idx0=0, idy0=0, size=1).to_mask(grid).tolist()
+    [[True, False]]
     """
 
     idx0: int
@@ -148,6 +190,13 @@ class ExplicitArrayMask:
         numpy array and will be interpreted as a boolean selection.
 
     ]
+
+    >>> from types import SimpleNamespace
+    >>> import numpy as np
+    >>> from moda.Geometry.masks import ExplicitArrayMask
+    >>> grid = SimpleNamespace(meshx=np.zeros((1, 2)))
+    >>> ExplicitArrayMask([[1, 0]]).to_mask(grid).tolist()
+    [[True, False]]
     """
 
     mask: Any
@@ -175,6 +224,13 @@ class FuncMask:
         after conversion to a numpy array and will be interpreted as a boolean selection.
 
     ]
+
+    >>> from types import SimpleNamespace
+    >>> import numpy as np
+    >>> from moda.Geometry.masks import FuncMask
+    >>> grid = SimpleNamespace(meshx=np.array([[0.0, 1.0]]))
+    >>> FuncMask(lambda mesh: mesh.meshx > 0).to_mask(grid).tolist()
+    [[False, True]]
     """
 
     func: Callable[[GeometryModifier], np.ndarray]
@@ -202,6 +258,13 @@ class CheckerboardIdxMask:
         ``phase_x`` and ``phase_y`` shift the checkerboard pattern in index space.
 
     ]
+
+    >>> from types import SimpleNamespace
+    >>> import numpy as np
+    >>> from moda.Geometry.masks import CheckerboardIdxMask
+    >>> grid = SimpleNamespace(idxmesh=np.array([[0, 1]]), idymesh=np.array([[0, 0]]))
+    >>> CheckerboardIdxMask().to_mask(grid).tolist()
+    [[True, False]]
     """
 
     block: int = 1

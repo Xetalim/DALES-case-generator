@@ -1,5 +1,5 @@
 import logging
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 
 import numpy as np
 import xarray as xr
@@ -26,10 +26,7 @@ from moda.modular.time_dependent_scalars import (
     resolve_time_axis,
 )
 from moda.module_registry import register_module
-from moda.vars import (
-    ProfileVariable,
-    get_var_by_name,
-)
+from moda.vars import get_var_by_name
 
 logger = logging.getLogger(__name__)
 logger.debug("Entered module: %s", __name__)
@@ -44,14 +41,9 @@ class AtmosphereModule(simulation_module):
     [Previous docstring:
     Main atmosphere module to add to the dales_simulation.
 
-        Add physical profiles with an explicit destination:
+        Add physical profiles with an explicit destination.
 
-        .. code-block:: python
-
-           atmo = AtmosphereModule()
-           atmo.add(AtmosphericProfile(variable=ua, shape=lin(surf_val=3, ddz=0)))
-           atmo.add(AtmosphericProfile(variable=ua, shape=lin(surf_val=5, ddz=0)),
-                    nudging=True)
+        Configure nudging targets and timescales through ``NudgingModule``.
 
         User-configured profiles take precedence over profiles provided by other
         modules (e.g. :class:`LS2DAtmosphereModule`); missing variables are filled
@@ -61,14 +53,34 @@ class AtmosphereModule(simulation_module):
         Args:
             sim: Parent simulation instance
             profiles: Regular profiles at specific simulation times.
-            nudging_profiles: Physical profiles used as nudging targets, independently
-                of the initial state. No state-to-nudging fallback is applied.
 
     ]
+
+            >>> from tempfile import TemporaryDirectory
+            >>> import xarray as xr
+            >>> from moda import DefaultNamelistModule, GridDales, MachineConfig, TimeModule, dales_simulation, vars
+            >>> from moda.Atmosphere import AtmosphereModule, AtmosphericProfile, lin
+            >>> from moda.Surface import ConstantSurfaceTemperatureModule
+            >>> with TemporaryDirectory() as output:
+            ...     sim = dales_simulation("atmosphere", MachineConfig(output_path=output))
+            ...     _ = sim.add(DefaultNamelistModule())
+            ...     _ = sim.add(GridDales(itot=16, jtot=16, kmax=20, xsize=160, ysize=160,
+            ...                          kmax_soil=4, xlat=52, xlon=5, dz0=5, alpha=1))
+            ...     atmosphere = AtmosphereModule()
+            ...     for variable, value in ((vars.ua, 3.0), (vars.va, 0.0), (vars.thetal, 293.15),
+            ...                             (vars.qt, 0.0), (vars.wa, 0.0), (vars.tke, 0.1)):
+            ...         atmosphere.add(AtmosphericProfile(variable=variable, shape=lin(surf_val=value, ddz=0)))
+            ...     _ = sim.add(atmosphere)
+            ...     _ = sim.add(ConstantSurfaceTemperatureModule(thls=293.15, ps=100000,
+            ...                                                   z0mav=0.0001, z0hav=0.0001))
+            ...     _ = sim.add(TimeModule(xyear=2025, xday=1, runtime=60))
+            ...     sim.sim_preprocessing_pipeline()
+            ...     with xr.open_dataset(sim.output_path / "input" / "init.001.nc") as initial:
+            ...         print(float(initial["ua"].isel(zh=0)))
+            3.0
     """
 
     profiles: list[TimedAtmosphereProfile] = field(default_factory=list)
-    nudging_profiles: list[TimedAtmosphereProfile] = field(default_factory=list)
     profile_writer: AtmosphereProfileWriter = field(
         default_factory=AtmosphereProfileWriter,
         init=False,
@@ -97,27 +109,27 @@ class AtmosphereModule(simulation_module):
         | InterpolatedProfile
         | TimedAtmosphereProfile
         | list[AtmosphericProfile | InterpolatedProfile | TimedAtmosphereProfile],
-        nudging: bool = False,
     ) -> None:
-        """#TODO
-        - Purpose: Add profiles, optionally to nudging instead of the regular destination
-        - document inputs `other`, `nudging`; errors `TypeError`
-        [Previous docstring:
-        Add profiles, optionally to nudging instead of the regular destination.
-        ]
-        """
-        destination = self.nudging_profiles if nudging else self.profiles
+        """Add atmospheric profiles. Configure nudging through NudgingModule."""
+        configured = (
+            other.profile if isinstance(other, TimedAtmosphereProfile) else other
+        )
+        if isinstance(configured, (AtmosphericProfile, InterpolatedProfile)):
+            if configured.variable.init_time_height:
+                raise ValueError(
+                    "Configure nudging targets and timescales through NudgingModule"
+                )
         if isinstance(other, (AtmosphericProfile, InterpolatedProfile)):
-            destination.extend(other.timed_forcing_series())
+            self.profiles.extend(other.timed_forcing_series())
         elif isinstance(other, TimedAtmosphereProfile):
-            destination.append(other)
+            self.profiles.append(other)
         elif isinstance(other, (list)):
             for item in other:
                 if isinstance(
                     item,
                     (AtmosphericProfile, InterpolatedProfile, TimedAtmosphereProfile),
                 ):
-                    self.add(item, nudging=nudging)
+                    self.add(item)
                 else:
                     raise TypeError(
                         f"Cannot add object of type {type(item)} to AtmosphereModule"
@@ -136,25 +148,16 @@ class AtmosphereModule(simulation_module):
         ]
         """
 
-        nudging_profiles = []
-        for entry in self.nudging_profiles:
-            entries = (
-                [entry]
-                if isinstance(entry, TimedAtmosphereProfile)
-                else entry.timed_forcing_series()
+        for entry in self.profiles:
+            configured = (
+                entry.profile if isinstance(entry, TimedAtmosphereProfile) else entry
             )
-            for timed in entries:
-                variable = timed.profile.variable
-                if not isinstance(variable, ProfileVariable):
-                    raise TypeError("Nudging requires an atmospheric state profile")
-                nudging_profiles.append(
-                    replace(
-                        timed,
-                        profile=replace(timed.profile, variable=variable.nudger),
-                    )
+            if configured.variable.init_time_height:
+                raise ValueError(
+                    "Configure nudging targets and timescales through NudgingModule"
                 )
         return profiles_to_forcings(
-            np.asarray(self.grid.zt, dtype=float), self.profiles + nudging_profiles
+            np.asarray(self.grid.zt, dtype=float), self.profiles
         )
 
     def prepare_calculation(self) -> None:
@@ -220,6 +223,8 @@ class AtmosphereModule(simulation_module):
         dataset = self.initial_profiles()
         if time_height:
             times = resolve_time_axis(time_height.values())
+            if times.size == 1:
+                times = np.array([0.0, 1e30])
             dataset = dataset.merge(
                 to_dataset(
                     {
@@ -246,6 +251,9 @@ class AtmosphereModule(simulation_module):
         self.profile_writer.write_init(
             self.init_dataset(), output_input_path, self.exp_id
         )
+
+    def plot_files(self) -> None:
+        output_input_path = self.output_path / "input"
         self.profile_writer.plot_profiles(
             self.initial_profiles(), output_input_path, self.exp_id
         )

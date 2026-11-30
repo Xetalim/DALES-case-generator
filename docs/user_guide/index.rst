@@ -1,6 +1,9 @@
 User Guide
 ==========
 
+#TODO
+- Focus: These chapters describe how the generator assembles cases and how its main
+- connect this topic to its related workflows
 These chapters describe how the generator assembles cases and how its main
 data-driven workflows behave.
 

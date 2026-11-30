@@ -1,6 +1,9 @@
 Configuration
 =============
 
+#TODO
+- Focus: Run controls, physics settings, and output modules exported by
+- public API for `moda.Configuration`; explain BulkMicrophysicsSettingsModule
 Run controls, physics settings, and output modules exported by
 ``moda.Configuration``. See the
 :doc:`tutorial <../quickstart>` for a working ``TimeModule`` and

@@ -1,6 +1,9 @@
 I/O helpers
 ===========
 
+#TODO
+- Focus: Public data-path, raster, and profile-writing helpers exported by
+- public API for `moda.IO_helpers`; explain AtmosphereProfileWriter, ExternalDataPaths, RrtmgDataPaths
 Public data-path, raster, and profile-writing helpers exported by
 ``moda.IO_helpers``.
 

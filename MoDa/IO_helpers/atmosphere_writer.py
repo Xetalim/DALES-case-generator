@@ -109,6 +109,28 @@ class AtmosphereProfileWriter:
                         profiles_path / f"{prefix}_heatmap_{var_name}.png",
                         exp_id,
                     )
+                    plt.ioff()
+                    fig, ax = plt.subplots()
+                    ax.plot(
+                        da.isel(time=0).values,
+                        da[FILE_Z_DIM].values,
+                        label=f"time={da.time.values[0]}",
+                    )
+                    ax.plot(
+                        da.isel(time=-1).values,
+                        da[FILE_Z_DIM].values,
+                        label=f"time={da.time.values[-1]}",
+                    )
+                    label = da.attrs.get("long_name", var_name)
+                    ax.set_xlabel(label)
+                    ax.set_ylabel("z (m)")
+                    ax.set_title(f"exp {exp_id:03d} {label}")
+                    ax.legend()
+                    fig.savefig(
+                        profiles_path / f"heatmap_profile_{var_name}.png", dpi=300
+                    )
+                    plt.close(fig)
+                    plt.ion()
 
     def write_init(self, ds: xr.Dataset, output_path: Path, exp_id: int) -> None:
         """#TODO

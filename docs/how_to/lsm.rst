@@ -1,6 +1,9 @@
 Add land-surface data
 =====================
 
+#TODO
+- Focus: This guide assumes ``sim`` already contains the required default namelist,
+- cover Choose a catalogue, Data and output
 This guide assumes ``sim`` already contains the required default namelist,
 grid, atmosphere, and surface setup. Replace its simple surface module with an
 ``LSMModule`` before preprocessing. The LSM needs an explicit land-use

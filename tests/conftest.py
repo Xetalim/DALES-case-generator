@@ -117,7 +117,7 @@ def pytest_html_results_table_html(report, data):
 
 
 @pytest.fixture
-def machine_conf(tmp_path: Path) -> Callable[[str], dict]:
+def machine_conf(tmp_path: Path, request: pytest.FixtureRequest) -> Callable[[str], dict]:
     """#TODO
     - Purpose: Provide a machine configuration with a temporary BASE_OUTPUT_PATH
     - Key detail: Returns a function that takes a case name and returns a machine
@@ -131,8 +131,19 @@ def machine_conf(tmp_path: Path) -> Callable[[str], dict]:
     ]
     """
 
+    executable = (
+        request.getfixturevalue("dales_executable")
+        if request.node.get_closest_marker("run_dales") is not None
+        else None
+    )
+
     def _machine_conf(tmp_path: Path, casename: str) -> dict:
-        conf = deepcopy(load_machine_conf())
+        try:
+            conf = deepcopy(load_machine_conf())
+        except FileNotFoundError:
+            conf = {"job_conf": {"numcores": 1}, "case_conf": {}}
+        if executable is not None:
+            conf.setdefault("job_conf", {})["dales_exec"] = str(executable)
         base = tmp_path / f"case_{casename}"
         base.mkdir(parents=True, exist_ok=True)
         conf["case_conf"]["BASE_OUTPUT_PATH"] = str(base)

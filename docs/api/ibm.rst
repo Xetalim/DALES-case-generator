@@ -1,6 +1,9 @@
 Immersed boundary method
 ========================
 
+#TODO
+- Focus: Terrain sources, geometric edits, and the IBM simulation module exported by
+- public API for `moda.IBM`; explain FromAHN, FromGlobalDEM, IBMModification, IBMModifications
 Terrain sources, geometric edits, and the IBM simulation module exported by
 ``moda.IBM``. The :doc:`IBM how-to <../how_to/ibm>` demonstrates a complete
 source setup; source composition is explained in

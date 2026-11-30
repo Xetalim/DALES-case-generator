@@ -1,6 +1,9 @@
 Geometry
 ========
 
+#TODO
+- Focus: Grid definitions and geometric modification helpers exported by
+- public API for `moda.Geometry`; explain GeometricModification, GridDales, GridDalesOpenBC, ModifierClass
 Grid definitions and geometric modification helpers exported by
 ``moda.Geometry``. The :doc:`first-case tutorial <../quickstart>` shows a
 complete ``GridDales`` attachment.

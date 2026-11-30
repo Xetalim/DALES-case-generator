@@ -4,66 +4,99 @@
 import logging
 import logging.config
 import pathlib
+import sys
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from typing import ParamSpec, TypeVar
+from dataclasses import dataclass
+from typing import Literal
 
 import yaml
 
-from moda.helpers import package_resource_path
 
-P = ParamSpec("P")
-R = TypeVar("R")
-
-
-# At the beginning of every .py file in the project
 def logwrap[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
     return fn
-    from functools import wraps
-
-    @wraps(fn)
-    def wrapper(*args, **kwargs):
-        logger = logging.getLogger(fn.__module__)
-        module = None
-        for arg in args:
-            if hasattr(arg, "module_name"):
-                module = arg.module_name
-                break
-        else:
-            for arg in kwargs.values():
-                if hasattr(arg, "module_name"):
-                    module = arg.module_name
-        if module:
-            logger.debug("Entering %s (module: %s)", fn.__name__, module)
-        else:
-            logger.debug("Entering %s", fn.__name__)
-        try:
-            out = fn(*args, **kwargs)
-        except Exception as e:
-            logger.error("Function %s failed with exception %s: ", fn.__name__, e.args)
-            raise
-        if module:
-            logger.debug("Exiting %s (module: %s)", fn.__name__, module)
-        else:
-            logger.debug("Exiting %s", fn.__name__)
-        # Return the return value
-        return out
-
-    return wrapper
 
 
-def setup_logging(config_path: str = "logging.yaml") -> None:
-    path = pathlib.Path(config_path)
-    if path.exists():
-        _configure_logging(path)
+@dataclass
+class LoggingConfig:
+    """Optional settings for the moda logger.
+
+    >>> from moda import LoggingConfig
+    >>> settings = LoggingConfig(level="DEBUG", log_file="logs/app.log")
+    >>> settings.level
+    'DEBUG'
+    """
+
+    level: int | str = "INFO"
+    console: bool = True
+    log_file: str | pathlib.Path | None = None
+    error_file: str | pathlib.Path | None = None
+    file_mode: Literal["a", "w"] = "a"
+
+
+_configured_handlers: list[logging.Handler] = []
+_previous_settings: tuple[int, bool] | None = None
+
+
+def setup_logging(
+    config: LoggingConfig | str | pathlib.Path | None = None,
+    *,
+    config_path: str | pathlib.Path | None = None,
+) -> None:
+    global _previous_settings
+
+    if config_path is not None:
+        if config is not None:
+            raise ValueError("Specify either config or config_path, not both")
+        config = config_path
+    if isinstance(config, (str, pathlib.Path)):
+        _remove_configured_handlers()
+        if _previous_settings is not None:
+            logger = logging.getLogger("moda")
+            logger.setLevel(_previous_settings[0])
+            logger.propagate = _previous_settings[1]
+            _previous_settings = None
+        _configure_logging(pathlib.Path(config).expanduser())
         return
 
-    if path.name == "logging.yaml":
-        with package_resource_path("logging.yaml") as default_path:
-            _configure_logging(default_path)
-        return
+    settings = config if config is not None else LoggingConfig()
+    logger = logging.getLogger("moda")
+    if _previous_settings is None:
+        _previous_settings = (logger.level, logger.propagate)
+    _remove_configured_handlers()
+    logger.setLevel(settings.level)
+    logger.propagate = False
+    formatter = logging.Formatter(
+        "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
+    )
+    if settings.console:
+        console_handler = logging.StreamHandler(sys.stdout)
+        console_handler.setLevel(settings.level)
+        console_handler.setFormatter(formatter)
+        logger.addHandler(console_handler)
+        _configured_handlers.append(console_handler)
+    for filename, level in (
+        (settings.log_file, settings.level),
+        (settings.error_file, "ERROR"),
+    ):
+        if filename is not None:
+            path = pathlib.Path(filename).expanduser()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            file_handler = logging.FileHandler(
+                path, mode=settings.file_mode, encoding="utf-8"
+            )
+            file_handler.setLevel(level)
+            file_handler.setFormatter(formatter)
+            logger.addHandler(file_handler)
+            _configured_handlers.append(file_handler)
 
-    logging.basicConfig()
+
+def _remove_configured_handlers() -> None:
+    logger = logging.getLogger("moda")
+    for handler in _configured_handlers:
+        logger.removeHandler(handler)
+        handler.close()
+    _configured_handlers.clear()
 
 
 def _configure_logging(config_path: pathlib.Path) -> None:
@@ -73,31 +106,24 @@ def _configure_logging(config_path: pathlib.Path) -> None:
     for handler in config.get("handlers", {}).values():
         filename = handler.get("filename")
         if filename:
-            pathlib.Path(filename).expanduser().parent.mkdir(
-                parents=True, exist_ok=True
-            )
+            path = pathlib.Path(filename).expanduser()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            handler["filename"] = str(path)
 
     logging.config.dictConfig(config)
 
 
 @contextmanager
 def case_logging(case_path: pathlib.Path) -> Iterator[None]:
-    root_logger = logging.getLogger()
+    logger = logging.getLogger("moda")
     handler = logging.FileHandler(case_path / "app.log", mode="a", encoding="utf-8")
     handler.setLevel(logging.DEBUG)
-    formatter = next(
-        (
-            existing.formatter
-            for existing in root_logger.handlers
-            if isinstance(existing, logging.FileHandler)
-            and existing.formatter is not None
-        ),
-        logging.Formatter("%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"),
+    handler.setFormatter(
+        logging.Formatter("%(asctime)s | %(levelname)-8s | %(name)s | %(message)s")
     )
-    handler.setFormatter(formatter)
-    root_logger.addHandler(handler)
+    logger.addHandler(handler)
     try:
         yield
     finally:
-        root_logger.removeHandler(handler)
+        logger.removeHandler(handler)
         handler.close()

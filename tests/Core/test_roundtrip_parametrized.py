@@ -180,6 +180,13 @@ def sim_builder_to_run(request):
     return request.param
 
 
+def assert_sim_2_files_written(machine_conf) -> None:
+    sim = sim_2_case(machine_conf("sim_2_files"))
+    sim.sim_preprocessing_pipeline()
+    assert (sim.output_path / "input" / "namoptions.001").is_file()
+    assert (sim.output_path / "input" / "init.001.nc").is_file()
+
+
 @pytest.fixture(
     params=[
         pytest.param(
@@ -190,7 +197,7 @@ def sim_builder_to_run(request):
             assert_timedep_atmosphere_with_params_files_written,
             id="timedep_atmosphere_with_params_case",
         ),
-        pytest.param(sim_2_case, id="sim_2_case"),
+        pytest.param(assert_sim_2_files_written, id="sim_2_case"),
         pytest.param(assert_ibm_files_written, id="IBM_case"),
         pytest.param(assert_slurb_lcz_files_written, id="SLURB_LCZ_case"),
         pytest.param(assert_slurb_depac_files_written, id="SLURB_DEPAC_case"),
@@ -225,6 +232,7 @@ def test_roundtrip_simulation_outputs_identical(
     )
 
 
+@pytest.mark.run_dales
 def test_simulation_runs(
     machine_conf,
     sim_builder_to_run: Callable[[dict], dales_simulation],

@@ -1,6 +1,9 @@
 Surface
 =======
 
+#TODO
+- Focus: Surface-flux modules exported by ``moda.Surface``. Its land-surface model
+- public API for `moda.Surface`; explain ConstantFluxesModule, ConstantFluxesWithShearModule
 Surface-flux modules exported by ``moda.Surface``. Its land-surface model
 namespace is documented separately in :doc:`Surface LSM <surface_lsm>`.
 The :doc:`first-case tutorial <../quickstart>` uses

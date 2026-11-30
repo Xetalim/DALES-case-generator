@@ -1,11 +1,24 @@
-"""Generate a small, self-contained DALES case without running DALES."""
+"""#TODO
+- Purpose: Generate a small, self-contained DALES case without running DALES
+- identify public entry points `build_first_case`, `main`
+[Previous docstring:
+Generate a small, self-contained DALES case without running DALES.
+]
+"""
 
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
 
-from moda import DefaultNamelistModule, GridDales, TimeModule, dales_simulation, vars
+from moda import (
+    DefaultNamelistModule,
+    GridDales,
+    MachineConfig,
+    TimeModule,
+    dales_simulation,
+    vars,
+)
 from moda.Atmosphere import (
     AtmosphereModule,
     AtmosphericProfile,
@@ -16,15 +29,19 @@ from moda.Surface import ConstantSurfaceTemperatureModule
 
 
 def build_first_case(output_root: Path) -> dales_simulation:
-    """Build and preprocess a minimal atmosphere and surface case."""
-    machine_conf = {
-        "job_conf": {
-            "numcores": 1,
-            "dales_exec": "/path/to/dales",
-            "debugger": "lldb",
-        },
-        "case_conf": {"BASE_OUTPUT_PATH": str(output_root.resolve())},
-    }
+    """#TODO
+    - Purpose: Build and preprocess a minimal atmosphere and surface case
+    - document inputs `output_root`; result `sim`
+    [Previous docstring:
+    Build and preprocess a minimal atmosphere and surface case.
+    ]
+    """
+    machine_conf = MachineConfig(
+        output_path=output_root.resolve(),
+        numcores=1,
+        dales_exec="/path/to/dales",
+        debugger="lldb",
+    )
     sim = dales_simulation("first_case", machine_conf)
     sim.add(DefaultNamelistModule())
     sim.add(

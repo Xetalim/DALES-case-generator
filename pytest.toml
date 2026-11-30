@@ -1,16 +1,25 @@
 # pytest.toml
 [pytest]
 minversion = "9.0"
+consider_namespace_packages = true
 addopts = [
-    "--basetemp=/Users/andrevanginkel/Documents/40_Input_and_Runs/42_Dales_Cases/42.01_generated_cases/tests",
-    #"--html=report.html"
+    "--doctest-modules",
+    "--doctest-glob=*.rst",
+    "--doctest-glob=*.md",
+    "--ignore=docs/_build",
 ]
 testpaths = [
     "tests",
+    "moda",
+    "docs",
+    "README.md",
+    "README_PIP.md",
 ]
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "serial",
+    "run_dales: requires a DALES executable built by dales-build-helpers",
+    "dales_revision(revision): build a specific DALES revision for this test",
 ]
 [tool.pytest.ini_options]
 generate_report_on_test = true

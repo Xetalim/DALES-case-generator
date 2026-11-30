@@ -486,6 +486,64 @@ class Nest_in_Harmonie(OpenBoundaryModule, _HarmonieOpenBCOptions):
 @register_module
 @dataclass
 class Nest_in_Dales(OpenBoundaryModule, _DalesOpenBCOptions):
+    """Generate nested initial and boundary fields from a parent DALES run.
+
+    Set ``DALES_EXECUTABLE`` to a compatible DALES executable before running this
+    example. The parent job must run to produce the cross-section files used by
+    the child; preprocessing alone cannot generate those files.
+
+    >>> import os
+    >>> import subprocess
+    >>> from tempfile import TemporaryDirectory
+    >>> import numpy as np
+    >>> import xarray as xr
+    >>> from moda import DefaultNamelistModule, GridDales, MachineConfig, TimeModule, dales_simulation, vars
+    >>> from moda.Atmosphere import AtmosphereModule, AtmosphericProfile, lin
+    >>> from moda.Configuration import EasyOutputModule
+    >>> from moda.LBC import Nest_in_Dales, NestingTopology
+    >>> from moda.Surface import ConstantSurfaceTemperatureModule
+    >>> with TemporaryDirectory() as output:
+    ...     config = MachineConfig(output_path=output, dales_exec=os.environ["DALES_EXECUTABLE"], numcores=1)
+    ...     parent_grid = GridDales(itot=16, jtot=16, kmax=40, xsize=640, ysize=640,
+    ...         kmax_soil=4, xlat=52, xlon=5, x0=0, y0=0, dz0=10, alpha=1)
+    ...     child_grid = GridDales(itot=64, jtot=64, kmax=30, xsize=320, ysize=320,
+    ...         kmax_soil=4, xlat=52, xlon=5, x0=160, y0=160, dz0=10, alpha=1)
+    ...     def build_case(name, grid):
+    ...         sim = dales_simulation(name, config)
+    ...         _ = sim.add(DefaultNamelistModule())
+    ...         _ = sim.add(grid)
+    ...         atmosphere = AtmosphereModule()
+    ...         for variable, value in ((vars.ua, 3.0), (vars.va, 0.0), (vars.thetal, 293.15),
+    ...                                 (vars.qt, 0.0), (vars.wa, 0.0), (vars.tke, 0.1)):
+    ...             atmosphere.add(AtmosphericProfile(variable=variable, shape=lin(surf_val=value, ddz=0)))
+    ...         _ = sim.add(atmosphere)
+    ...         _ = sim.add(ConstantSurfaceTemperatureModule(thls=293.15, ps=100000,
+    ...                                                       z0mav=0.0001, z0hav=0.0001))
+    ...         _ = sim.add(TimeModule(xyear=2025, xday=1, runtime=60))
+    ...         return sim
+    ...     parent = build_case("parent", parent_grid)
+    ...     topology = NestingTopology(my_idx=0)
+    ...     _ = topology.add(parent_grid)
+    ...     _ = topology.add(child_grid)
+    ...     _ = parent.add(topology)
+    ...     _ = parent.add(EasyOutputModule(output_interval=10, enable_output=True))
+    ...     parent.sim_preprocessing_pipeline()
+    ...     _ = subprocess.run(["./job.001"], cwd=parent.output_path, check=True, capture_output=True)
+    ...     child = build_case("child", child_grid)
+    ...     topology = NestingTopology(my_idx=1)
+    ...     _ = topology.add(parent_grid)
+    ...     _ = topology.add(child_grid)
+    ...     _ = child.add(topology)
+    ...     _ = child.add(Nest_in_Dales(time0="2025-01-01T00:00:00", start="2025-01-01T00:00:00",
+    ...         end="2025-01-01T00:01:00", e12=0.1, dxint=5, dyint=5,
+    ...         inpath=parent.output_path / "input", inpath_coarse=parent.output_path / "input",
+    ...         outpath_coarse=parent.output_path / "run_001"))
+    ...     child.sim_preprocessing_pipeline()
+    ...     with xr.open_dataset(child.output_path / "input" / "openboundaries.inp.001.nc") as boundaries:
+    ...         print(boundaries.sizes["time"] > 1 and bool(np.isfinite(boundaries["uwest"]).all()))
+    True
+    """
+
     module_name: str = field(default="Nest_in_Dales", init=False)
 
     def prepare_calculation(self) -> None:

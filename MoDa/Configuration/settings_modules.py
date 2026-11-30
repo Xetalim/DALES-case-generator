@@ -29,6 +29,29 @@ class SprayingModule(simulation_module):
         configured i_glob_spray/j_glob_spray/k_glob_spray indices are used.
 
     ]
+
+    >>> from tempfile import TemporaryDirectory
+    >>> from moda import DefaultNamelistModule, GridDales, MachineConfig, TimeModule, dales_simulation, vars
+    >>> from moda.Atmosphere import AtmosphereModule, AtmosphericProfile, lin
+    >>> from moda.Configuration import SprayingModule
+    >>> from moda.Surface import ConstantSurfaceTemperatureModule
+    >>> with TemporaryDirectory() as output:
+    ...     sim = dales_simulation("spraying", MachineConfig(output_path=output))
+    ...     _ = sim.add(DefaultNamelistModule())
+    ...     _ = sim.add(GridDales(itot=16, jtot=16, kmax=20, xsize=160, ysize=160,
+    ...                          kmax_soil=4, xlat=52, xlon=5, dz0=5, alpha=1))
+    ...     atmosphere = AtmosphereModule()
+    ...     for variable, value in ((vars.ua, 3.0), (vars.va, 0.0), (vars.thetal, 293.15),
+    ...                             (vars.qt, 0.0), (vars.wa, 0.0), (vars.tke, 0.1)):
+    ...         atmosphere.add(AtmosphericProfile(variable=variable, shape=lin(surf_val=value, ddz=0)))
+    ...     _ = sim.add(atmosphere)
+    ...     _ = sim.add(ConstantSurfaceTemperatureModule(thls=293.15, ps=100000,
+    ...                                                   z0mav=0.0001, z0hav=0.0001))
+    ...     _ = sim.add(TimeModule(xyear=2025, xday=1, runtime=60))
+    ...     _ = sim.add(SprayingModule(x_idx=1, y_idx=2, z_idx=3, lwater_spraying=True))
+    ...     sim.sim_preprocessing_pipeline()
+    ...     print(sim.nml["namspraying"]["i_glob_spray"], sim.nml["namspraying"]["lwater_spraying"])
+    1 True
     """
 
     x_idx: int | None = nml_field(
@@ -134,6 +157,29 @@ class LateralSpongeModule(simulation_module):
     [Previous docstring:
     Settings module for lateral sponge damping configuration.
     ]
+
+    >>> from tempfile import TemporaryDirectory
+    >>> from moda import DefaultNamelistModule, GridDales, MachineConfig, TimeModule, dales_simulation, vars
+    >>> from moda.Atmosphere import AtmosphereModule, AtmosphericProfile, lin
+    >>> from moda.Configuration import LateralSpongeModule
+    >>> from moda.Surface import ConstantSurfaceTemperatureModule
+    >>> with TemporaryDirectory() as output:
+    ...     sim = dales_simulation("sponge", MachineConfig(output_path=output))
+    ...     _ = sim.add(DefaultNamelistModule())
+    ...     _ = sim.add(GridDales(itot=16, jtot=16, kmax=20, xsize=160, ysize=160,
+    ...                          kmax_soil=4, xlat=52, xlon=5, dz0=5, alpha=1))
+    ...     atmosphere = AtmosphereModule()
+    ...     for variable, value in ((vars.ua, 3.0), (vars.va, 0.0), (vars.thetal, 293.15),
+    ...                             (vars.qt, 0.0), (vars.wa, 0.0), (vars.tke, 0.1)):
+    ...         atmosphere.add(AtmosphericProfile(variable=variable, shape=lin(surf_val=value, ddz=0)))
+    ...     _ = sim.add(atmosphere)
+    ...     _ = sim.add(ConstantSurfaceTemperatureModule(thls=293.15, ps=100000,
+    ...                                                   z0mav=0.0001, z0hav=0.0001))
+    ...     _ = sim.add(TimeModule(xyear=2025, xday=1, runtime=60))
+    ...     _ = sim.add(LateralSpongeModule(llateral_sponge=True, nudgedepth=100.0))
+    ...     sim.sim_preprocessing_pipeline()
+    ...     print(sim.nml["lateral_sponge"]["nudgedepth"])
+    100.0
     """
 
     llateral_sponge: bool = nml_field(
@@ -163,6 +209,29 @@ class GeneralPhysicsModule(simulation_module):
     [Previous docstring:
     Settings module combining thermodynamics and subgrid controls.
     ]
+
+    >>> from tempfile import TemporaryDirectory
+    >>> from moda import DefaultNamelistModule, GridDales, MachineConfig, TimeModule, dales_simulation, vars
+    >>> from moda.Atmosphere import AtmosphereModule, AtmosphericProfile, lin
+    >>> from moda.Configuration import GeneralPhysicsModule
+    >>> from moda.Surface import ConstantSurfaceTemperatureModule
+    >>> with TemporaryDirectory() as output:
+    ...     sim = dales_simulation("physics", MachineConfig(output_path=output))
+    ...     _ = sim.add(DefaultNamelistModule())
+    ...     _ = sim.add(GridDales(itot=16, jtot=16, kmax=20, xsize=160, ysize=160,
+    ...                          kmax_soil=4, xlat=52, xlon=5, dz0=5, alpha=1))
+    ...     atmosphere = AtmosphereModule()
+    ...     for variable, value in ((vars.ua, 3.0), (vars.va, 0.0), (vars.thetal, 293.15),
+    ...                             (vars.qt, 0.0), (vars.wa, 0.0), (vars.tke, 0.1)):
+    ...         atmosphere.add(AtmosphericProfile(variable=variable, shape=lin(surf_val=value, ddz=0)))
+    ...     _ = sim.add(atmosphere)
+    ...     _ = sim.add(ConstantSurfaceTemperatureModule(thls=293.15, ps=100000,
+    ...                                                   z0mav=0.0001, z0hav=0.0001))
+    ...     _ = sim.add(TimeModule(xyear=2025, xday=1, runtime=60))
+    ...     _ = sim.add(GeneralPhysicsModule(lmoist=True))
+    ...     sim.sim_preprocessing_pipeline()
+    ...     print(sim.nml["thermodynamics"]["lmoist"])
+    True
     """
 
     lmoist: bool | None = nml_field(

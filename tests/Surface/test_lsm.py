@@ -233,6 +233,7 @@ def lsm_emission_ags_co2_case(machine_conf: dict) -> dales_simulation:
 
 
 @pytest.mark.slow
+@pytest.mark.run_dales
 def test_lsm_emission_ags_co2_openbc_run(machine_conf, simulation_report) -> None:
     """#TODO
     - Purpose: Run test for AGS+LSM with CO2 tracer/emission
@@ -275,6 +276,7 @@ def test_lsm_emission_ags_co2_openbc_run(machine_conf, simulation_report) -> Non
 
 
 @pytest.mark.slow
+@pytest.mark.run_dales
 def test_depcross(tmp_path: Path, machine_conf, simulation_report) -> None:
     """#TODO
     - Purpose: Manual crossdep run: copy folder to tmp and run DALES in-place

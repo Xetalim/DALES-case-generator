@@ -1,6 +1,9 @@
 Modular simulation API
 ======================
 
+#TODO
+- Focus: Simulation drivers and time-dependent scalar helpers exported by
+- public API for `moda.modular`; explain TimeDependentScalar, dales_simulation, namelist, simulation_module
 Simulation drivers and time-dependent scalar helpers exported by
 ``moda.modular``. The :doc:`forcing-time concept
 <../concepts/forcing_time_axis>` describes how provider series are aligned.

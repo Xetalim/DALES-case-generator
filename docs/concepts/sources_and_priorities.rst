@@ -1,6 +1,9 @@
 Sources and priorities
 ======================
 
+#TODO
+- Focus: IBM and LSM modules accept source objects that implement
+- explain `apply_source(context)`
 IBM and LSM modules accept source objects that implement
 ``apply_source(context)``. The owning module constructs the appropriate
 context and applies its sources when preparing its generated inputs. Sources

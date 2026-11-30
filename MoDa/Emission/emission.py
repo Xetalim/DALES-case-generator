@@ -90,31 +90,40 @@ class EmissionModule(simulation_module):
     [Previous docstring:
     Emission simulation module for tracer and emission handling.
 
-        Tracers and point sources can be added directly to this module, e.g.::
-
-            emis = EmissionModule()
-            emis.add(EmissionTracer(
-                name="co2",
-                long_name="Carbon Dioxide (CO2)",
-                unit="ppm",
-                molar_mass=44.009,
-                lemis=True,
-            ))
-            emis.add(EmissionPointSource(
-                tracer_name="co2",
-                x_idx=8,
-                y_idx=8,
-                height=10,
-                temperature=293.0,
-                volume=1.0,
-                emission=10.0,
-                stack_exit_area=1.0,
-            ))
+        Tracers and point sources can be added directly to this module.
 
         Args:
           sim: Parent simulation instance
 
     ]
+
+    >>> from tempfile import TemporaryDirectory
+    >>> from moda import DefaultNamelistModule, GridDales, MachineConfig, TimeModule, dales_simulation, vars
+    >>> from moda.Atmosphere import AtmosphereModule, AtmosphericProfile, lin
+    >>> from moda.Emission.emission import EmissionModule, EmissionPointSource, EmissionTracer
+    >>> from moda.Surface import ConstantSurfaceTemperatureModule
+    >>> with TemporaryDirectory() as output:
+    ...     sim = dales_simulation("emissions", MachineConfig(output_path=output))
+    ...     _ = sim.add(DefaultNamelistModule())
+    ...     _ = sim.add(GridDales(itot=16, jtot=16, kmax=20, xsize=160, ysize=160,
+    ...                          kmax_soil=4, xlat=52, xlon=5, dz0=5, alpha=1))
+    ...     atmosphere = AtmosphereModule()
+    ...     for variable, value in ((vars.ua, 3.0), (vars.va, 0.0), (vars.thetal, 293.15),
+    ...                             (vars.qt, 0.0), (vars.wa, 0.0), (vars.tke, 0.1)):
+    ...         atmosphere.add(AtmosphericProfile(variable=variable, shape=lin(surf_val=value, ddz=0)))
+    ...     _ = sim.add(atmosphere)
+    ...     _ = sim.add(ConstantSurfaceTemperatureModule(thls=293.15, ps=100000,
+    ...                                                   z0mav=0.0001, z0hav=0.0001))
+    ...     _ = sim.add(TimeModule(xyear=2025, xday=1, runtime=3600))
+    ...     emissions = EmissionModule()
+    ...     _ = emissions.add(EmissionTracer(name="co2", long_name="Carbon dioxide",
+    ...                                      unit="ppm", molar_mass=44.009, lemis=True))
+    ...     _ = emissions.add(EmissionPointSource(tracer_name="co2", x_idx=8, y_idx=8,
+    ...          height=10, temperature=293, volume=1, emission=10, stack_exit_area=1))
+    ...     _ = sim.add(emissions)
+    ...     sim.sim_preprocessing_pipeline()
+    ...     print(sim.nml["NAMEMISSION"]["nemis"], sim.nml["NAMEMISSION"]["l_points"])
+    1 True
     """
 
     # User-configurable content

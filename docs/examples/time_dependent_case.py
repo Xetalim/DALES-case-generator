@@ -1,4 +1,10 @@
-"""Generate a case with a time-dependent surface temperature."""
+"""#TODO
+- Purpose: Generate a case with a time-dependent surface temperature
+- identify public entry points `build_time_dependent_case`, `main`
+[Previous docstring:
+Generate a case with a time-dependent surface temperature.
+]
+"""
 
 from __future__ import annotations
 
@@ -18,7 +24,13 @@ from moda.Surface import ConstantSurfaceTemperatureModule
 
 
 def build_time_dependent_case(output_root: Path) -> dales_simulation:
-    """Build and preprocess a case with a three-point surface-temperature series."""
+    """#TODO
+    - Purpose: Build and preprocess a case with a three-point surface-temperature series
+    - document inputs `output_root`; result `sim`
+    [Previous docstring:
+    Build and preprocess a case with a three-point surface-temperature series.
+    ]
+    """
     machine_conf = {
         "job_conf": {
             "numcores": 1,

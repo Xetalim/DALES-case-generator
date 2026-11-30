@@ -34,9 +34,9 @@ dependencies = [
 	"scipy==1.17.1",
 	"Shapely==2.1.2",
 	"xarray==2025.10.1",
-	"dales_tile_combiner",
 	"LS2D",
 	"cdsapi",
+	"earthkit-data",
 ]
 
 [project.urls]
@@ -48,8 +48,21 @@ Issues = "https://github.com/Xetalim/DALES-case-generator/issues"
 packages = [{include = "moda"}]
 include = [{path = "moda/resources", format = ["sdist", "wheel"]}]
 
-[tool.poetry.group.test.dependencies]
-pytest = "9.0.2"
+[dependency-groups]
+dev = [
+	"dales-build-helpers",
+	"pytest==9.0.2",
+	"pytest-html",
+	"sphinx",
+	"sphinx-markdown-builder",
+	"pydata-sphinx-theme",
+]
+
+[tool.uv]
+python-preference = "only-managed"
+
+[tool.uv.sources]
+dales-build-helpers = { git = "https://github.com/Xetalim/dales_build_helpers" }
 
 [tool.coverage.run]
 include = [

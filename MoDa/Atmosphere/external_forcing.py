@@ -9,13 +9,11 @@ Shared base for modules that derive DALES forcings from an LS2D-like ``les_input
 import logging
 from abc import abstractmethod
 from dataclasses import dataclass, field
-from typing import Any
 
 import numpy as np
 import xarray as xr
 
 from moda.Atmosphere.les_input import LESInput, validate_les_input
-from moda.Core.namelist import nml_field
 from moda.modular.forcing import (
     EXTERNAL_FORCING_PRIORITY,
     ForcingSet,
@@ -32,40 +30,26 @@ from moda.modular.time_dependent_scalars import (
     profile,
 )
 from moda.vars import (
-    NudgingVariable,
-    ProfileVariable,
     VariableDefinition,
     dthldt_ls,
     dudt_ls,
     dvdt_ls,
-    ensure_var,
-    nudging_constant_qt,
-    nudging_constant_thetal,
-    nudging_constant_ua,
-    nudging_constant_va,
-    nudging_constant_wa,
-    nudging_timescale,
     psurf,
     qt,
-    qt_nudge,
     qtsurf,
     t_soil,
     theta_soil,
     thetal,
-    thl_nudge,
     thls,
     tke,
     tnqt_adv,
     type_soil,
     ua,
-    ua_nudge,
     ug,
     va,
-    va_nudge,
     vg,
     w,
     wa,
-    wa_nudge,
     wqsurf,
     wtsurf,
     z0h,
@@ -109,24 +93,17 @@ class ExternalForcingModule(simulation_module):
         ``xr.Dataset`` with a ``time_sec`` coordinate and fields ``u, v, thl, qt,
         ug, vg, wls, dt*_advec, ps, ts`` (and optionally ``wth, wq, z0m, z0h``,
         soil fields and ``p_lay, t_lay, h2o_lay``) on the DALES heights. This base
-        converts it into a :class:`ForcingSet`: initial profiles and nudging for
+        converts it into a :class:`ForcingSet`: initial profiles for
         :class:`AtmosphereModule`, time-dependent forcings for the simulation, soil
         state for the LSM and a background sounding for radiation. User-configured
-        values in other modules take precedence.
+        values in other modules take precedence. Add ``NudgingModule`` to use the
+        published state series as nudging targets.
 
     ]
     """
 
     forcing_priority = EXTERNAL_FORCING_PRIORITY
 
-    do_nudging: bool = nml_field(
-        default=True,
-        init=True,
-        repr=True,
-        section="NAMNUDGE",
-        key="lnudge",
-        metadata={"serialize": True},
-    )
     central_lat: float | None = field(
         default=None,
         init=True,
@@ -147,48 +124,6 @@ class ExternalForcingModule(simulation_module):
     )
     smooth_initial_uv_to_geostrophic: bool = field(
         default=False,
-        init=True,
-        repr=True,
-        metadata={"serialize": True},
-    )
-    write_nudging_netcdf: bool = field(
-        default=True,
-        init=True,
-        repr=True,
-        metadata={"serialize": True},
-    )
-    nudging_timescale_ua: float | None = field(
-        default=10800.0,
-        init=True,
-        repr=True,
-        metadata={"serialize": True},
-    )
-    nudging_timescale_va: float | None = field(
-        default=10800.0,
-        init=True,
-        repr=True,
-        metadata={"serialize": True},
-    )
-    nudging_timescale_wa: float | None = field(
-        default=10800.0,
-        init=True,
-        repr=True,
-        metadata={"serialize": True},
-    )
-    nudging_timescale_thetal: float | None = field(
-        default=10800.0,
-        init=True,
-        repr=True,
-        metadata={"serialize": True},
-    )
-    nudging_timescale_qt: float | None = field(
-        default=10800.0,
-        init=True,
-        repr=True,
-        metadata={"serialize": True},
-    )
-    nudging_tracers: list[dict[str, Any]] = field(
-        default_factory=list,
         init=True,
         repr=True,
         metadata={"serialize": True},
@@ -242,20 +177,9 @@ class ExternalForcingModule(simulation_module):
         """
 
     def prepare_calculation(self) -> None:
-        tracer_sources = []
-        if self.do_nudging and self.write_nudging_netcdf:
-            for config in self.nudging_tracers:
-                if not isinstance(config, dict):
-                    raise TypeError("nudging_tracers entries must be dictionaries")
-                if config.get("enabled", True):
-                    tracer_sources.append(
-                        str(config.get("source", config.get("name", ""))).strip()
-                    )
         self.les_input = validate_les_input(
             self.load_les_input(),
             z=self.zt,
-            nudging=self.do_nudging and self.write_nudging_netcdf,
-            tracers=tracer_sources,
         )
         self.forcings = self._build_forcings()
         logger.info(
@@ -354,135 +278,12 @@ class ExternalForcingModule(simulation_module):
                 qt_series.isel({Z_DIM: 0}, drop=True), qtsurf
             )
 
-        if self.do_nudging and self.write_nudging_netcdf:
-            forcings.series.update(self._nudging_series(self.les_input, fields))
         forcings.initial.update(self._surface_state(self.les_input))
         sounding = backrad_sounding(self.les_input)
         if sounding is not None:
             forcings.initial.update(sounding_forcings(sounding))
 
         return forcings
-
-    def _nudging_series(
-        self,
-        les_input: LESInput,
-        fields: dict[str, xr.DataArray | None],
-    ) -> dict[str, xr.DataArray]:
-        """#TODO
-        - Purpose: Nudging targets and timescales, written as ``(time, zh)`` fields to ``init.nc``
-        - document inputs `les_input`, `fields`; result `nudging`, `source`, `xr.full_like`; errors `ValueError`
-        [Previous docstring:
-        Nudging targets and timescales, written as ``(time, zh)`` fields to ``init.nc``.
-        ]
-        """
-
-        if les_input is None:
-            raise ValueError(
-                f"{self.module_name}: les_input is required for nudging series"
-            )
-
-        def require_profile(name: str, source: xr.DataArray | None) -> xr.DataArray:
-            if source is None or Z_DIM not in source.dims:
-                raise ValueError(
-                    f"{self.module_name}: nudging source '{name}' is missing or not a profile"
-                )
-            return source
-
-        def constant(
-            template: xr.DataArray, target: str, timescale: float | None
-        ) -> xr.DataArray:
-            if timescale is None or float(timescale) <= 0:
-                raise ValueError(
-                    f"{self.module_name}: nudging timescale for '{target}' must be > 0"
-                )
-            return xr.full_like(template, float(timescale))
-
-        u = require_profile("u", fields.get("u"))
-        targets = [
-            (ua_nudge, u, nudging_constant_ua, self.nudging_timescale_ua),
-            (
-                va_nudge,
-                require_profile("v", fields.get("v")),
-                nudging_constant_va,
-                self.nudging_timescale_va,
-            ),
-            (
-                wa_nudge,
-                xr.zeros_like(u),
-                nudging_constant_wa,
-                self.nudging_timescale_wa,
-            ),
-            (
-                thl_nudge,
-                require_profile("thl", fields.get("thl")),
-                nudging_constant_thetal,
-                self.nudging_timescale_thetal,
-            ),
-            (
-                qt_nudge,
-                require_profile("qt", fields.get("qt")),
-                nudging_constant_qt,
-                self.nudging_timescale_qt,
-            ),
-        ]
-
-        for tracer_cfg in self.nudging_tracers:
-            if not isinstance(tracer_cfg, dict):
-                raise TypeError(
-                    f"{self.module_name}.nudging_tracers entries must be dicts"
-                )
-            if not bool(tracer_cfg.get("enabled", True)):
-                continue
-            tracer_name = str(tracer_cfg.get("name", "")).strip()
-            if not tracer_name:
-                raise ValueError(
-                    f"{self.module_name}.nudging_tracers requires a non-empty 'name'"
-                )
-            source_name = str(tracer_cfg.get("source", tracer_name)).strip()
-            tracer = require_profile(
-                source_name, self._les_field(les_input, source_name)
-            )
-            tracer_variable = ensure_var(
-                ProfileVariable(
-                    tracer_name,
-                    f"Tracer {tracer_name}",
-                    str(
-                        tracer_cfg.get("units")
-                        or tracer.attrs.get("units")
-                        or tracer.attrs.get("unit")
-                        or "1"
-                    ),
-                )
-            )
-            if not isinstance(tracer_variable, ProfileVariable):
-                raise TypeError(
-                    f"Nudging tracer '{tracer_name}' must be a profile variable"
-                )
-            target = NudgingVariable(
-                tracer_variable,
-                long_name=str(
-                    tracer_cfg.get(
-                        "long_name", f"Nudging target for tracer {tracer_name}"
-                    )
-                ),
-            )
-            ensure_var(target)
-            targets.append(
-                (
-                    target,
-                    tracer,
-                    ensure_var(nudging_timescale(tracer_name)),
-                    tracer_cfg.get("timescale", self.nudging_timescale_qt),
-                )
-            )
-
-        nudging: dict[str, xr.DataArray] = {}
-        for target, values, timescale_var, timescale in targets:
-            nudging[target.name] = named(values, target)
-            nudging[timescale_var.name] = named(
-                constant(values, target.name, timescale), timescale_var
-            )
-        return nudging
 
     def _surface_state(self, les_input: LESInput) -> dict[str, xr.DataArray]:
         """#TODO

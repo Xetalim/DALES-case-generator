@@ -177,6 +177,40 @@ class LS2DAtmosphereModule(ExternalForcingModule):
         simulation for time-dependent output; see :class:`ExternalForcingModule`.
 
     ]
+
+    This offline example substitutes the LS2D-produced dataset. Real runs need
+    ERA5 data access and an appropriate ``era5_path``.
+
+    >>> from datetime import datetime
+    >>> from tempfile import TemporaryDirectory
+    >>> from unittest.mock import patch
+    >>> import numpy as np
+    >>> import xarray as xr
+    >>> from moda import DefaultNamelistModule, GridDales, MachineConfig, TimeModule, dales_simulation
+    >>> from moda.Atmosphere import AtmosphereModule, LS2DAtmosphereModule
+    >>> from moda.Surface import ConstantSurfaceTemperatureModule
+    >>> with TemporaryDirectory() as output:
+    ...     sim = dales_simulation("ls2d", MachineConfig(output_path=output))
+    ...     _ = sim.add(DefaultNamelistModule())
+    ...     grid = GridDales(itot=16, jtot=16, kmax=20, xsize=160, ysize=160,
+    ...                      kmax_soil=4, xlat=52, xlon=5, dz0=5, alpha=1)
+    ...     _ = sim.add(grid)
+    ...     _ = sim.add(AtmosphereModule())
+    ...     _ = sim.add(ConstantSurfaceTemperatureModule(thls=293.15, ps=100000,
+    ...                                                   z0mav=0.0001, z0hav=0.0001))
+    ...     _ = sim.add(TimeModule(xyear=2025, xday=1, runtime=60))
+    ...     forcing = LS2DAtmosphereModule(era5_path=output, start_date=datetime(2025, 1, 1),
+    ...                                     end_date=datetime(2025, 1, 1, 1), write_log=False)
+    ...     _ = sim.add(forcing)
+    ...     les_input = xr.Dataset({name: (("time", "z"), np.full((3, len(grid.zt)), value))
+    ...                             for name, value in (("u", 3.0), ("v", 0.0),
+    ...                                                 ("thl", 293.15), ("qt", 0.0))},
+    ...                            coords={"time_sec": ("time", [0.0, 30.0, 60.0]), "z": grid.zt})
+    ...     with patch.object(forcing, "load_les_input", return_value=les_input):
+    ...         sim.sim_preprocessing_pipeline()
+    ...     with xr.open_dataset(sim.output_path / "input" / "init.001.nc") as initial:
+    ...         print(float(initial["ua"].isel(zh=0)))
+    3.0
     """
 
     module_name: str = field(

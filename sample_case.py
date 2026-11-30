@@ -1,7 +1,13 @@
-"""Generate the LS2D-driven outer case and its nested DALES child.
+"""#TODO
+- Purpose: Generate the LS2D-driven outer case and its nested DALES child
+- Key detail: Usage:
+[Previous docstring:
+Generate the LS2D-driven outer case and its nested DALES child.
 
 Usage:
     python case_to_generate.py --start-day 1 --stage l1
+
+]
 """
 
 from __future__ import annotations
@@ -121,11 +127,17 @@ def _new_grid(spec: dict) -> moda.GridDales:
 
 
 def make_integer_stretched_grid(kmax, dz0, alpha):
-    """
-    Construct a DALES-consistent integer stretched grid.
+    """#TODO
+    - Purpose: Construct a DALES-consistent integer stretched grid
+    - Key detail: zt (zf) is integer-valued
+    [Previous docstring:
 
-    zt (zf) is integer-valued.
-    zm (zh) is derived from zt using the DALES recurrence.
+        Construct a DALES-consistent integer stretched grid.
+
+        zt (zf) is integer-valued.
+        zm (zh) is derived from zt using the DALES recurrence.
+
+    ]
     """
 
     # Desired cell-center positions
@@ -154,7 +166,13 @@ def make_integer_stretched_grid(kmax, dz0, alpha):
 def _copy_vertical_grid(
     source_grid: moda.GridDales, target_grid: moda.GridDales
 ) -> None:
-    """Copy exact vertical coordinates from source grid to target grid."""
+    """#TODO
+    - Purpose: Copy exact vertical coordinates from source grid to target grid
+    - document inputs `source_grid`, `target_grid`; errors `ValueError`
+    [Previous docstring:
+    Copy exact vertical coordinates from source grid to target grid.
+    ]
+    """
     if len(source_grid.zt) != target_grid.kmax:
         raise ValueError(
             "Vertical copy requires equal kmax: "
@@ -303,10 +321,10 @@ if __name__ == "__main__":
             data_source="CDS",
             n_av=0,
             method="2nd",
-            do_nudging=True,
             smooth_initial_uv_to_geostrophic=True,
         )
         sim.add(atmo_ls2d)
+        sim.add(Atmosphere.NudgingModule())
     atmo = moda.AtmosphereModule()
     atmo.add(
         moda.Atmosphere.Profile.AtmosphericProfile(
@@ -429,9 +447,6 @@ if __name__ == "__main__":
     if use_ls2d:
         moda.set_nml_section(
             sim.nml, sim.nml_docs, "user_defined", "PHYSICS", "ltimedep", True
-        )
-        moda.set_nml_section(
-            sim.nml, sim.nml_docs, "user_defined", "NAMNUDGE", "lnudge", True
         )
     moda.set_nml_section(
         sim.nml, sim.nml_docs, "user_defined", "namsubgrid", "sgs_surface_fix", False

@@ -1,6 +1,9 @@
 Land surface model
 ==================
 
+#TODO
+- Focus: The LSM module, land-use catalogue, and source namespace exported by
+- public API for `moda.Surface.LSM`; explain LSMHomogeneousModule, LSMModule, LandUseSet, lsm_sources
 The LSM module, land-use catalogue, and source namespace exported by
 ``moda.Surface.LSM``. See the :doc:`LSM how-to <../how_to/lsm>` for the
 dataset-backed workflow and :doc:`source-priority concept

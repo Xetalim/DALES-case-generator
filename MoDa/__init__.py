@@ -12,9 +12,14 @@ Historical top-level class attributes remain available for compatibility;
 ]
 """
 
+import logging
+
+logging.getLogger(__name__).addHandler(logging.NullHandler())
+
 from . import IBM, LBC, Atmosphere, Configuration, Emission, Radiation, Surface, vars
 from .Geometry import GridDales
-from .logging_wrapper import setup_logging
+from .logging_wrapper import LoggingConfig, setup_logging
+from .machine_config import MachineConfig
 from .modular.dales_simulation import (
     DefaultNamelistModule,
     TimeModule,
@@ -27,8 +32,6 @@ from .module_registry import (
     register_module,
 )
 
-setup_logging()
-
 __all__ = [
     "IBM",
     "LBC",
@@ -37,6 +40,8 @@ __all__ = [
     "DefaultNamelistModule",
     "Emission",
     "GridDales",
+    "LoggingConfig",
+    "MachineConfig",
     "Radiation",
     "Surface",
     "TimeDependentScalar",

@@ -32,7 +32,7 @@ def cached_cog_subset_from_url(
     grid: GridDales,
     cache_dir: Path,
     pad: int = 10,
-) -> tuple[np.ndarray, rasterio.Affine, CRSInput, dict[str, Any] | Profile]:
+) -> tuple[np.ndarray, rasterio.Affine, "CRSInput", dict[str, Any] | Profile]:
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
 
@@ -121,7 +121,7 @@ def get_cog(grid: GridDales, out_file: Path) -> None:
 
 def get_cached_esa(
     cache_dir: Path, grid: GridDales
-) -> tuple[np.ndarray, rasterio.Affine, CRSInput, dict[str, Any] | Profile]:
+) -> tuple[np.ndarray, rasterio.Affine, "CRSInput", dict[str, Any] | Profile]:
     os.environ["AWS_NO_SIGN_REQUEST"] = "YES"
     # -------------------------------
     # Parameters

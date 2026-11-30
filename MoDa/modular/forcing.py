@@ -18,6 +18,10 @@ All data are ``xr.DataArray`` objects keyed by variable name (see
   keeps its own time axis until it is resampled with :meth:`ForcingSet.series_dataset`.
 
 ]
+
+>>> from moda.modular.forcing import ForcingSet
+>>> ForcingSet().is_empty()
+True
 """
 
 from __future__ import annotations
@@ -40,6 +44,13 @@ EXTERNAL_FORCING_PRIORITY = 50
 
 
 def var_attrs(var_definition: VariableDefinition, suffix: str = "") -> dict[str, str]:
+    """Return the descriptive attributes for a variable.
+
+    >>> from moda.modular.forcing import var_attrs
+    >>> from moda.vars import ua
+    >>> var_attrs(ua)["units"] == ua.unit
+    True
+    """
     return {
         "long_name": var_definition.long_name + suffix,
         "units": var_definition.unit,
@@ -53,6 +64,12 @@ def named(values: xr.DataArray, var_definition: VariableDefinition) -> xr.DataAr
     [Previous docstring:
     ``values`` named and annotated as ``var_definition``.
     ]
+
+    >>> import xarray as xr
+    >>> from moda.modular.forcing import named
+    >>> from moda.vars import ua
+    >>> named(xr.DataArray([1.0], dims="zt"), ua).name == ua.name
+    True
     """
     out = values.rename(var_definition.name)
     out.attrs = var_attrs(var_definition)
@@ -66,6 +83,13 @@ def sounding_forcings(sounding: xr.Dataset) -> dict[str, xr.DataArray]:
     [Previous docstring:
     Radiation sounding (``T``, ``q``, optional ``o3`` on pressure ``lev``) as provided variables.
     ]
+
+    >>> import xarray as xr
+    >>> from moda.modular.forcing import sounding_forcings
+    >>> from moda.vars import backrad_T, backrad_q
+    >>> sounding = xr.Dataset({"T": ("lev", [280.0]), "q": ("lev", [0.001])})
+    >>> set(sounding_forcings(sounding)) == {backrad_T.name, backrad_q.name}
+    True
     """
     return {
         var_definition.name: named(sounding[name].astype(float), var_definition)
@@ -86,6 +110,14 @@ class ForcingSet:
     [Previous docstring:
     Time-independent values (``initial``) and time series (``series``) per variable.
     ]
+
+    >>> import xarray as xr
+    >>> from moda.modular.forcing import ForcingSet
+    >>> forcings = ForcingSet(initial={"wind": xr.DataArray([1.0], dims="zt")})
+    >>> forcings.is_empty()
+    False
+    >>> forcings.initial_dataset()["wind"].values.tolist()
+    [1.0]
     """
 
     initial: dict[str, xr.DataArray] = field(default_factory=dict)
@@ -109,6 +141,12 @@ class ForcingSet:
         [Previous docstring:
         Selected series, linearly interpolated onto the common axis ``times``.
         ]
+
+        >>> import xarray as xr
+        >>> from moda.modular.forcing import ForcingSet
+        >>> wind = xr.DataArray([0.0, 10.0], dims="time", coords={"time": [0, 10]})
+        >>> ForcingSet(series={"wind": wind}).series_dataset([5])["wind"].values.tolist()
+        [5.0]
         """
         selected = self.series if names is None else {n: self.series[n] for n in names}
         return to_dataset(
@@ -123,6 +161,12 @@ def to_dataset(arrays: Mapping[str, xr.DataArray]) -> xr.Dataset:
     [Previous docstring:
     Dataset of named arrays; their coordinates (``zt``, ``time``) must match exactly.
     ]
+
+    >>> import xarray as xr
+    >>> from moda.modular.forcing import to_dataset
+    >>> dataset = to_dataset({"wind": xr.DataArray([1.0, 2.0], dims="zt")})
+    >>> dataset["wind"].values.tolist()
+    [1.0, 2.0]
     """
     names = list(arrays)
     aligned = xr.align(*(arrays[name] for name in names), join="exact")
@@ -145,6 +189,10 @@ def collect_forcings(providers: Iterable[simulation_module]) -> ForcingSet:
         ``forcing_priority`` wins as a whole; equal priorities conflict.
 
     ]
+
+    >>> from moda.modular.forcing import collect_forcings
+    >>> collect_forcings([]).is_empty()
+    True
     """
 
     merged = ForcingSet()

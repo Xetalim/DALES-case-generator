@@ -397,6 +397,9 @@ class simulation_module(ABC):
         ]
         """
 
+    def plot_files(self) -> None:
+        """Plot module outputs after all shared simulation files are written."""
+
     def ensure_prepared(self) -> None:
         """#TODO
         - Purpose: Run ``prepare_calculation`` once; safe to call from dependent modules

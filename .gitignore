@@ -23,5 +23,8 @@ logs/app.log
 logs/errors.log
 
 dist/
+.venv/
 
 28.01_Dales_LSM_generator.code-workspace
+
+.mypy*

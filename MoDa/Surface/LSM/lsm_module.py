@@ -48,6 +48,44 @@ class LSMModule(BaseLSMModule):
                 NAMSLURB settings are configured directly on this module.
 
     ]
+
+    The example uses a synthetic soil-parameter file to run offline. Real LSM
+    cases use the DALES van Genuchten parameter dataset.
+
+    >>> from pathlib import Path
+    >>> from tempfile import TemporaryDirectory
+    >>> from unittest.mock import patch
+    >>> import xarray as xr
+    >>> from moda import DefaultNamelistModule, GridDales, MachineConfig, TimeModule, dales_simulation, vars
+    >>> from moda.Atmosphere import AtmosphereModule, AtmosphericProfile, lin
+    >>> from moda.Geometry.masks import AllMask
+    >>> from moda.Surface.LSM import LandUseSet, LSMModule
+    >>> from moda.Surface.LSM.lsm_sources.lu_modifications import LandUseModification
+    >>> from moda.Surface.LSM.lsm_sources.modular_temps_moisture import UniformSkinTemperature, UniformSoilMoisture, UniformSoilTemperature
+    >>> with TemporaryDirectory() as output:
+    ...     sim = dales_simulation("lsm", MachineConfig(output_path=output))
+    ...     _ = sim.add(DefaultNamelistModule())
+    ...     _ = sim.add(GridDales(itot=16, jtot=16, kmax=20, xsize=160, ysize=160,
+    ...                          kmax_soil=4, xlat=52, xlon=5, dz0=5, alpha=1))
+    ...     atmosphere = AtmosphereModule()
+    ...     for variable, value in ((vars.ua, 3.0), (vars.va, 0.0), (vars.thetal, 293.15),
+    ...                             (vars.qt, 0.0), (vars.wa, 0.0), (vars.tke, 0.1)):
+    ...         atmosphere.add(AtmosphericProfile(variable=variable, shape=lin(surf_val=value, ddz=0)))
+    ...     _ = sim.add(atmosphere)
+    ...     _ = sim.add(TimeModule(xyear=2025, xday=1, runtime=60))
+    ...     lsm = LSMModule(land_use_set=LandUseSet.DEPAC, ps=100000, z0mav=0.0001,
+    ...                     z0hav=0.0001, iinterp_t=1, iinterp_theta=1)
+    ...     _ = lsm.add(LandUseModification(mask=AllMask(), type="grs"), priority=0)
+    ...     _ = lsm.add(UniformSkinTemperature(293), priority=600)
+    ...     _ = lsm.add(UniformSoilTemperature([293, 293, 293, 293]), priority=600)
+    ...     _ = lsm.add(UniformSoilMoisture([0.3, 0.3, 0.3, 0.3]), priority=600)
+    ...     _ = sim.add(lsm)
+    ...     soil_file = Path(output) / "soil.nc"
+    ...     xr.Dataset().to_netcdf(soil_file)
+    ...     with patch("moda.Surface.LSM.base.resolve_van_genuchten_path", return_value=soil_file):
+    ...         sim.sim_preprocessing_pipeline()
+    ...     print(sim.nml["NAMSURFACE"]["isurf"], (sim.output_path / "input" / "lsm.inp_001.nc").is_file())
+    11 True
     """
 
     lheterogeneous: bool = nml_field(

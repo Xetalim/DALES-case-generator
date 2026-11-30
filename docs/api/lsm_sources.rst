@@ -1,6 +1,9 @@
 LSM sources
 ===========
 
+#TODO
+- Focus: Land-use, soil, temperature, moisture, and SLURB sources exported by
+- public API for `moda.Surface.LSM.lsm_sources`; explain FromBofek, FromLCZ, FromLS2D, FromNetCDF, FromTop10
 Land-use, soil, temperature, moisture, and SLURB sources exported by
 ``moda.Surface.LSM.lsm_sources``.
 

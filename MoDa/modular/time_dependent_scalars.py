@@ -26,6 +26,11 @@ def profile(
     [Previous docstring:
     Profile on the ``zt`` dimension.
     ]
+
+    >>> from moda.modular.time_dependent_scalars import profile
+    >>> data = profile(2.0, [0.0, 10.0], name="wind")
+    >>> data.values.tolist()
+    [2.0, 2.0]
     """
     if isinstance(values, float):
         values = np.ones_like(z, dtype=float) * values
@@ -43,6 +48,12 @@ def check_time_series(series: xr.DataArray) -> xr.DataArray:
     [Previous docstring:
     Sort a series by time and reject empty or duplicate time axes.
     ]
+
+    >>> import xarray as xr
+    >>> from moda.modular.time_dependent_scalars import check_time_series
+    >>> series = xr.DataArray([20, 10], dims="time", coords={"time": [2, 1]})
+    >>> check_time_series(series).values.tolist()
+    [10, 20]
     """
     if TIME_DIM not in series.dims or series.sizes[TIME_DIM] == 0:
         raise ValueError(
@@ -65,6 +76,11 @@ def stack_in_time(
     [Previous docstring:
     Combine profiles (or scalars) at the given times into one series.
     ]
+
+    >>> from moda.modular.time_dependent_scalars import profile, stack_in_time
+    >>> series = stack_in_time([0, 10], [profile(1.0, [0]), profile(3.0, [0])])
+    >>> series.values.tolist()
+    [[1.0], [3.0]]
     """
     times_arr = np.asarray(list(times), dtype=float)
     stacked = xr.concat(list(profiles), dim=TIME_DIM).assign_coords(
@@ -80,6 +96,12 @@ def resample_time(series: xr.DataArray, times: Iterable[float]) -> xr.DataArray:
     [Previous docstring:
     Linearly interpolate ``series`` onto ``times``; values outside its range are held constant.
     ]
+
+    >>> import xarray as xr
+    >>> from moda.modular.time_dependent_scalars import resample_time
+    >>> series = xr.DataArray([0.0, 10.0], dims="time", coords={"time": [0, 10]})
+    >>> resample_time(series, [-1, 5, 11]).values.tolist()
+    [0.0, 5.0, 10.0]
     """
     target = np.asarray(list(times), dtype=float)
     source = series[TIME_DIM].values
@@ -108,6 +130,10 @@ def resolve_time_axis(
         Time 0 and ``runtime`` are always included, including inside the source range.
 
     ]
+
+    >>> from moda.modular.time_dependent_scalars import resolve_time_axis
+    >>> resolve_time_axis([], explicit=[5, 10], runtime=20).tolist()
+    [0.0, 5.0, 10.0, 20.0]
     """
 
     explicit_list = [float(t) for t in explicit] if explicit is not None else []
@@ -134,6 +160,11 @@ class TimeDependentScalar:
         interpolated onto a common time axis when the forcings are written.
 
     ]
+
+    >>> from moda import TimeDependentScalar
+    >>> temperature = TimeDependentScalar(times=[0, 10], values=[290, 300])
+    >>> temperature.at(5)
+    295.0
     """
 
     times: list[float] = field(

@@ -1,6 +1,9 @@
 Building cases
 ==============
 
+#TODO
+- Focus: Simulation modules
+- cover Simulation modules, Data sources and ordering, Preparing and running
 Simulation modules
 ------------------
 

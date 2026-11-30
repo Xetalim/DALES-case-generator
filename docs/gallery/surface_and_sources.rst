@@ -1,6 +1,9 @@
 Surface and Source Cases
 ========================
 
+#TODO
+- Focus: The following complete builders exercise IBM, LSM, SLUrb, and emissions
+- cover Immersed boundary method, Land surface model, HARMONIE soil fields and the remaining task-specific sections
 The following complete builders exercise IBM, LSM, SLUrb, and emissions.
 
 Immersed boundary method

@@ -140,6 +140,41 @@ class _AtmosphereProfilesOpenBCOptions:
 @register_module
 @dataclass
 class Nest_in_AtmosphereProfiles(OpenBoundaryModule, _AtmosphereProfilesOpenBCOptions):
+    """Generate open boundaries from prescribed atmospheric profiles.
+
+    >>> from tempfile import TemporaryDirectory
+    >>> import numpy as np
+    >>> import xarray as xr
+    >>> from moda import DefaultNamelistModule, GridDales, MachineConfig, TimeModule, dales_simulation, vars
+    >>> from moda.Atmosphere import AtmosphereModule, AtmosphericProfile, lin
+    >>> from moda.LBC import Nest_in_AtmosphereProfiles
+    >>> from moda.Surface import ConstantSurfaceTemperatureModule
+    >>> with TemporaryDirectory() as output:
+    ...     sim = dales_simulation("boundaries", MachineConfig(output_path=output))
+    ...     _ = sim.add(DefaultNamelistModule())
+    ...     grid = GridDales(itot=16, jtot=16, kmax=20, xsize=160, ysize=160,
+    ...                      kmax_soil=4, xlat=52, xlon=5, dz0=5, alpha=1)
+    ...     _ = sim.add(grid)
+    ...     profiles = {name: AtmosphericProfile(variable=variable, shape=lin(surf_val=value, ddz=0))
+    ...                 for name, variable, value in (("u", vars.ua, 3.0), ("v", vars.va, 0.0),
+    ...                     ("w", vars.w, 0.0), ("thl", vars.thetal, 293.15),
+    ...                     ("qt", vars.qt, 0.0), ("e120", vars.tke, 0.1))}
+    ...     atmosphere = AtmosphereModule()
+    ...     for profile in profiles.values():
+    ...         atmosphere.add(profile)
+    ...     _ = sim.add(atmosphere)
+    ...     _ = sim.add(ConstantSurfaceTemperatureModule(thls=293.15, ps=100000,
+    ...                                                   z0mav=0.0001, z0hav=0.0001))
+    ...     _ = sim.add(TimeModule(xyear=2025, xday=1, runtime=600))
+    ...     _ = sim.add(Nest_in_AtmosphereProfiles(time0="2025-01-01T00:00:00",
+    ...         start="2025-01-01T00:00:00", end="2025-01-01T00:10:00",
+    ...         e12=0.1, dxint=10, dyint=10, **profiles))
+    ...     sim.sim_preprocessing_pipeline()
+    ...     with xr.open_dataset(sim.output_path / "input" / "openboundaries.inp.001.nc") as boundaries:
+    ...         print(bool(np.allclose(boundaries["uwest"], 3.0)))
+    True
+    """
+
     module_name: str = field(default="Nest_in_AtmosphereProfiles", init=False)
 
     def prepare_calculation(self) -> None:

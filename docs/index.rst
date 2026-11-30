@@ -1,6 +1,9 @@
 DALES Case Generator
 ====================
 
+#TODO
+- Focus: The ``moda`` package builds DALES cases from composable simulation modules
+- explain `moda`
 The ``moda`` package builds DALES cases from composable simulation modules.
 Start with the end-to-end tutorial, then use a how-to guide for a specific task
 or a concept page to understand how the generator assembles cases. The API

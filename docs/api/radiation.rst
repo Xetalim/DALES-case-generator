@@ -1,6 +1,9 @@
 Radiation
 =========
 
+#TODO
+- Focus: Radiation modules and profile helpers exported by ``moda.Radiation``
+- public API for `moda.Radiation`; explain BackradInterpolatedProfile, BackradPressureProfile
 Radiation modules and profile helpers exported by ``moda.Radiation``.
 See :doc:`Configure radiation <../how_to/radiation>` for scheme selection,
 surface requirements, and runtime prerequisites.

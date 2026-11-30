@@ -5,23 +5,41 @@ This repository contains the `moda` Python package, which generates complete DAL
 Start with the [documentation guide](docs/index.rst). Build the HTML site with
 `sphinx-build -E -b html docs docs/_build/html`. -->
 
-This tool requires Python >=3.13. Requirements are found in requirements.txt (although they might not be up to date...)
+## Setup
 
-<!-- Install the published package with: -->
-<!-- 
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run from the repository root:
+
 ```shell
-python -m pip install dales-generator
+uv sync --locked
+uv run --locked python sample_case.py
+uv run --locked pytest
 ```
 
-For development, clone the repository and install it into your active environment:
+uv downloads the Python version pinned in `.python-version` and creates an isolated `.venv`; no Conda environment is needed. Select `.venv/bin/python` as the interpreter in VS Code. The lockfile records exact direct and transitive Python dependencies; commit `pyproject.toml`, `.python-version`, and `uv.lock` together. Native operating-system libraries, external datasets, credentials, and the DALES executable are not managed by the lockfile.
 
-```shell
-poetry install --with test
-``` -->
+Use `uv add PACKAGE` or `uv add --dev PACKAGE` to add dependencies, `uv remove PACKAGE` to remove them, and `uv lock --upgrade` to update versions within the declared constraints. Run `uv sync --locked` after pulling changes. To produce a pip-compatible requirements file when needed, run `uv export --locked --no-dev --no-emit-project -o requirements.txt`.
+
+Tests marked `run_dales`, including the DALES nesting doctest, build or reuse a double-precision executable through `dales-build-helpers`. The default revision is `self/docker_with_imex` from `https://github.com/Xetalim/dales.git`. Git, CMake, Make, an MPI Fortran toolchain, and DALES build dependencies are required. Use `uv run --locked pytest -m run_dales --dales-revision origin/dev` to select another revision; `--dales-self-repo` and `--dales-build-cache` override the `self` remote and test build cache. Individual tests can use `@pytest.mark.dales_revision("origin/dev")`. Use `-m 'not run_dales'` for tests that do not execute DALES.
 
 <!-- Case scripts can be run from any directory. Bundled job and input templates are read from the installed package, while logs are written under `logs/` in the current working directory. -->
 
 ## Usage
+Use ``MachineConfig`` directly, or load a legacy YAML file:
+
+```python
+from moda import LoggingConfig, MachineConfig, setup_logging
+
+machine_conf = MachineConfig(output_path="./generated_cases", dales_exec="/path/to/dales", numcores=4)
+# Alternatively: machine_conf = MachineConfig.from_yaml("machine_conf.yaml")
+setup_logging(LoggingConfig(level="INFO", log_file="logs/app.log"))  # optional
+```
+
+Importing `moda` does not configure logging. Use Python's `logging` module or the
+typed helper above, which configures only the `moda` logger. To apply an existing
+logging YAML file, call `setup_logging(config_path="logging.yaml")`; it may
+configure application-wide logging. Legacy machine configuration dictionaries
+are accepted, but unknown keys are rejected.
+
 1. Edit `machine_conf.yaml` to point to your DALES source and DALES binary. The `case_conf.BASE_OUTPUT_PATH` entry controls where generated cases are written. Tildes (~) do not work in this path (at least on my device).
 2. In Python, load `machine_conf.yaml`, construct a `dales_simulation`, add modules, and run the preprocessing pipeline, for example:
 
@@ -144,6 +162,117 @@ poetry install --with test
    ```
 
 This will create an output directory (based on the case name and machine configuration) containing a DALES namelist, `job.001`, and all required input files.
+
+
+ARCTIC TEST CASE:
+   ```python
+   import numpy as np
+   import pytest
+   import yaml
+   from pyproj import CRS, Transformer
+
+   from moda import DefaultNamelistModule, TimeModule, dales_simulation
+   from moda.Atmosphere import (
+      AtmosphereModule,
+      AtmosphericProfile,
+      InterpolatedProfile,
+      lin,
+   )
+   from moda.Configuration.output_modules import (
+      ColumnStatisticsOutputModule,
+      VirtualMeasurementOutputModule,
+      TimestatModule,
+      StatsModule,
+      FielddumpModule,
+   )
+   from moda.Geometry.grids import GridDales
+   from moda.Geometry.masks import AllMask, RectangleIdxMask
+   from moda.IBM import FromAHN, FromGlobalDEM, IBMModifications, IBMPostProcessing
+   from moda.IBM import ibm_data_sources as ibm_module
+   from moda.IBM.ibm import IBMModification, IBMModule
+   from moda.modular.serialize_deserialize import _deserialize_dataclass, asdict_user_set
+   from moda.Radiation import RRTMGRadiationModule
+   from moda.Atmosphere import lin, AtmosphericProfile, TimedAtmosphericProfile, InterpolatedProfile
+   import moda.vars
+
+   with open("machine_conf.yaml") as f:
+	   machine_conf = yaml.safe_load(f)
+    sim = dales_simulation("IBM_delft", machine_conf)
+
+    sim.add(DefaultNamelistModule())
+    domain_info = GridDales(
+        itot=16,
+        jtot=16,
+        kmax=60,
+        xsize=160.0,
+        ysize=160.0,
+        kmax_soil=4,
+        xlat=52.25,
+        xlon=5.45,
+        x0=0,
+        y0=0,
+        alpha=1.0,
+        dz0=8.0,
+    )
+    sim.add(domain_info)
+
+    atmo = AtmosphereModule()
+    atmo.add(AtmosphericProfile(variable=moda.vars.ua, shape=lin(surf_val=1.0, ddz=1e-3)))
+    atmo.add(AtmosphericProfile(variable=moda.vars.wa, shape=lin(surf_val=0, ddz=0)))
+    atmo.add(AtmosphericProfile(variable=moda.vars.va, shape=lin(surf_val=0, ddz=0)))
+    atmo.add(AtmosphericProfile(variable=moda.vars.thetal, shape=lin(surf_val=293.15, ddz=1e-2)))
+    atmo.add(AtmosphericProfile(variable=moda.vars.qt, shape=lin(surf_val=0.01, ddz=0)))
+    atmo.add(
+        InterpolatedProfile(
+            variable=tke,
+            z=[0, 4000, 5000],
+            points=[1, 1e-8, 1e-8],
+        )
+    )
+    atmo.add(
+        [
+            TimedAtmosphereProfile(
+                time=0.0,
+                profile=AtmosphericProfile(
+                    variable=dpdx, shape=lin(surf_val=1.0, ddz=1e-3)
+                ),
+            ),
+            TimedAtmosphereProfile(
+                time=30.0,
+                profile=AtmosphericProfile(
+                    variable=dpdx, shape=lin(surf_val=2.0, ddz=1e-3)
+                ),
+            ),
+            TimedAtmosphereProfile(
+                time=60.0,
+                profile=AtmosphericProfile(
+                    variable=dpdx, shape=lin(surf_val=3, ddz=1e-3)
+                ),
+            ),
+        ]
+    )
+
+    sim.add(
+        ConstantSurfaceTemperatureModule(
+            thls=TimeDependentScalar(
+                times=[0.0, 30.0, 60.0], values=[293.15, 294.15, 295.15]
+            ),
+            z0mav=0.0001,
+            z0hav=0.0001,
+            ps=100000,
+            albedoav=0.22,
+        )
+    )
+    sim.add(atmo)
+
+    sim.add(RRTMGRadiationModule())
+    sim.add(TimeModule(xtime=0.0, xday=1, xyear=2025, runtime=60))
+
+    sim.add(StatsModule(dtav=10, timeav=10, enabled=True)) # does modgenstat
+    sim.add(ColumnStatisticsOutputModule(x=center_x, y=center_y))
+    sim.add(FielddumpModule(dtav=10))
+    sim.sim_preprocessing_pipeline() # generates the case
+   ```
 <!-- 
 ### Public API
 

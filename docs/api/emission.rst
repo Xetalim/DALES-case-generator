@@ -1,6 +1,9 @@
 Emission
 ========
 
+#TODO
+- Focus: Emission sources and tracer configuration exported by ``moda.Emission``
+- public API for `moda.Emission`; explain EmissionModule, EmissionPointSource, EmissionTracer
 Emission sources and tracer configuration exported by ``moda.Emission``.
 Add an ``EmissionModule`` to a simulation when emission tracers or point
 sources are required; the module writes tracer/source configuration used by

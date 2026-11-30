@@ -7,7 +7,7 @@ import pytest
 import xarray as xr
 
 from moda import DefaultNamelistModule, TimeModule, dales_simulation
-from moda.Atmosphere import AtmosphereModule, LS2DAtmosphereModule
+from moda.Atmosphere import AtmosphereModule, LS2DAtmosphereModule, NudgingModule
 from moda.Configuration.output_modules import (
     CheckSimulationModule,
     EasyOutputModule,
@@ -64,14 +64,14 @@ def test_ls2d_atmosphere_full_ls2d_pipeline(machine_conf, data_source) -> None:
     # Configure LS2D-driven atmosphere; central_lat / central_lon and
     # case_name will be taken from GridDales and dales_simulation.
     if data_source == "CDS":
-        era5_path = sim.machine_conf.get("ls2d_conf", {}).get(
-            "era5_path",
-            "/Users/andrevanginkel/Documents/20_Code/28_dales_input/28.01_Dales_LSM_generator/jupyter_tests/era5_data",
+        era5_path = (
+            sim.machine_conf.ls2d_era5_path
+            or "/Users/andrevanginkel/Documents/20_Code/28_dales_input/28.01_Dales_LSM_generator/jupyter_tests/era5_data"
         )
     else:
-        era5_path = sim.machine_conf.get("ls2d_conf", {}).get(
-            "arco_path",
-            "/Users/andrevanginkel/Documents/20_Code/28_dales_input/28.01_Dales_LSM_generator/jupyter_tests/arco_data",
+        era5_path = (
+            sim.machine_conf.ls2d_arco_path
+            or "/Users/andrevanginkel/Documents/20_Code/28_dales_input/28.01_Dales_LSM_generator/jupyter_tests/arco_data"
         )
     atmo_ls2d = LS2DAtmosphereModule(
         era5_path=era5_path,
@@ -83,6 +83,7 @@ def test_ls2d_atmosphere_full_ls2d_pipeline(machine_conf, data_source) -> None:
         method="2nd",
     )
     sim.add(atmo_ls2d)
+    sim.add(NudgingModule())
 
     # Base AtmosphereModule; LS2DAtmosphereModule will inject LS2D-based
     # initial profiles here so that ``init.<exp_id>.nc`` is written via
@@ -146,8 +147,7 @@ def test_ls2d_atmosphere_full_ls2d_pipeline(machine_conf, data_source) -> None:
     # and write all module files, including LS2D outputs.
     sim.sim_preprocessing_pipeline()
 
-    # LS2DAtmosphereModule defaults to do_nudging=True, which should
-    # propagate to the namelist and produce nudging fields in init.nc.
+    # NudgingModule enables nudging and supplies targets from the LS2D state.
     assert sim.nml.get("NAMNUDGE", {}).get("lnudge", False)
 
     print(sim.output_path)

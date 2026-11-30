@@ -1,6 +1,9 @@
 Boundaries and Nesting Cases
 ============================
 
+#TODO
+- Focus: These builders cover profile-defined boundaries, three DALES nesting variants,
+- cover Atmosphere-profile boundaries, Triple nesting helpers, Triple nesting and the remaining task-specific sections
 These builders cover profile-defined boundaries, three DALES nesting variants,
 and cached HARMONIE forecast boundaries. Boundary cases use the output of the
 parent run and may require the DALES executable and local input data.

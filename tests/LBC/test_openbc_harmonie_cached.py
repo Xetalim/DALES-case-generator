@@ -21,6 +21,7 @@ from moda.Atmosphere import (
     AtmosphereModule,
     AtmosphericProfile,
     HarmonieAtmosphereModule,
+    NudgingModule,
     lin,
 )
 from moda.LBC import KNMIHarmonieForecastDownloadModule, Nest_in_KNMI
@@ -198,11 +199,11 @@ def openbc_harmonie_cached_case_timedep(machine_conf: dict) -> dales_simulation:
             harmonie_end="2026-03-26T19:00:00",
             harmonie_time0="2026-03-26T18:00:00",
             harmonie_tchunk=1,
-            do_nudging=True,
             smooth_initial_uv_to_geostrophic=False,
             infer_adv_tendencies=True,
         )
     )
+    sim.add(NudgingModule())
     atmo.add(AtmosphericProfile(variable=tke, shape=lin(surf_val=1, ddz=0)))
     sim.add(atmo)
     return sim

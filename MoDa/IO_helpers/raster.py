@@ -92,7 +92,7 @@ def get_reproject(
     out_file: str | Path,
     data_to_reproject: np.ndarray,
     src_transform: rasterio.transform.Affine,
-    src_crs: CRSInput,
+    src_crs: "CRSInput",
     profile: Profile | dict[str, Any],
     resampling: Resampling = Resampling.mode,
     fillnodata: bool = True,

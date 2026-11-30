@@ -1,6 +1,9 @@
 Add immersed-boundary terrain
 =============================
 
+#TODO
+- Focus: This guide starts from a complete simulation with a grid and a surface module
+- explain `thlibm`, `thlroof`, `IBMModification`
 This guide starts from a complete simulation with a grid and a surface module.
 Add an IBM module before calling preprocessing. The module writes the IBM
 height field and associated namelist settings.

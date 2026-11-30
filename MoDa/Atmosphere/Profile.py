@@ -19,17 +19,52 @@ from moda.vars import ProfileVariable, VariableDefinition, get_all_vars
 @register_module
 @dataclass
 class TimedAtmosphereProfile:
-    """#TODO
-    - Purpose: Profile assignment at a specific simulation time (seconds)
-    - Key detail: The profile may not contain time-dependent values
-    [Previous docstring:
-    Profile assignment at a specific simulation time (seconds).
-        The profile may not contain time-dependent values.
-    ]
+    """
+    Add this object to a ``NudgingModule`` or an ``AtmosphereModule`` to specify the profile at a particular simulation time.
+
+    This object can be added to either a ``NudgingModule`` or an ``AtmosphereModule``, together with a time and a profile (the profile must
+    specify a variable (``ProfileVariable``).) When adding multiple ``TimedAtmosphereProfiles``, each entry should have a unique time value,
+    and at the end, the collection of ``TimedAtmosphereProfiles`` which is added to a module is made into a time-ordered series of profiles.
+    The timesteps that are given to DALES correspond to the union of all of the different time values that are added to all time dependent modules. (except for open boundaries)
+    When a timestep is not explicitly specified by any ``TimedAtmosphereProfile``, it will be linearly interpolated from the nearest available profiles.
+
+    Attributes
+    ----------
+    time : float
+        Simulation time at which the profile is specified.
+    profile : AtmosphericProfile | InterpolatedProfile
+        The atmospheric profile at the specified time.
+
+    Examples
+    --------
+    >>> from tempfile import TemporaryDirectory
+    >>> import xarray as xr
+    >>> from moda import DefaultNamelistModule, GridDales, MachineConfig, TimeModule, dales_simulation, vars
+    >>> from moda.Atmosphere import AtmosphereModule, AtmosphericProfile, TimedAtmosphereProfile, lin
+    >>> from moda.Surface import ConstantSurfaceTemperatureModule
+    >>> with TemporaryDirectory() as output:
+    ...     sim = dales_simulation("timed_profile", MachineConfig(output_path=output))
+    ...     _ = sim.add(DefaultNamelistModule())
+    ...     _ = sim.add(GridDales(itot=16, jtot=16, kmax=20, xsize=160, ysize=160,
+    ...                          kmax_soil=4, xlat=52, xlon=5, dz0=5, alpha=1))
+    ...     atmosphere = AtmosphereModule()
+    ...     wind = AtmosphericProfile(variable=vars.ua, shape=lin(surf_val=3.0, ddz=0.0))
+    ...     atmosphere.add(TimedAtmosphereProfile(time=0.0, profile=wind))
+    ...     for variable, value in ((vars.va, 0.0), (vars.thetal, 293.15), (vars.qt, 0.0),
+    ...                             (vars.wa, 0.0), (vars.tke, 0.1)):
+    ...         atmosphere.add(AtmosphericProfile(variable=variable, shape=lin(surf_val=value, ddz=0)))
+    ...     _ = sim.add(atmosphere)
+    ...     _ = sim.add(ConstantSurfaceTemperatureModule(thls=293.15, ps=100000,
+    ...                                                   z0mav=0.0001, z0hav=0.0001))
+    ...     _ = sim.add(TimeModule(xyear=2025, xday=1, runtime=60))
+    ...     sim.sim_preprocessing_pipeline()
+    ...     with xr.open_dataset(sim.output_path / "input" / "init.001.nc") as initial:
+    ...         print(float(initial["ua"].isel(zh=0)))
+    3.0
     """
 
     time: float
-    profile: AtmosphericProfile | InterpolatedProfile
+    profile: "AtmosphericProfile | InterpolatedProfile"
 
     def __post_init__(self) -> None:
         if isinstance(self.profile, InterpolatedProfile):
@@ -54,6 +89,11 @@ class Profile:
     [Previous docstring:
     Base class for atmospheric profiles.
     ]
+
+    >>> from moda.Atmosphere.Profile import Profile
+    >>> from moda.vars import ua
+    >>> Profile(variable=ua).variable == ua
+    True
     """
 
     variable: ProfileVariable
@@ -108,6 +148,12 @@ class AtmosphericProfile(Profile):
         every parameter linearly interpolated in time.
 
     ]
+
+    >>> from moda.Atmosphere import AtmosphericProfile, lin
+    >>> from moda.vars import ua
+    >>> wind = AtmosphericProfile(variable=ua, shape=lin(surf_val=2.0, ddz=0.5))
+    >>> wind.evaluate([0.0, 10.0]).values.tolist()
+    [2.0, 7.0]
     """
 
     shape: ShapeSpec
@@ -149,6 +195,14 @@ class AtmosphericProfile(Profile):
         [Previous docstring:
         Return the profile at a specific time as a TimedAtmosphereProfile.
         ]
+
+        >>> from moda import TimeDependentScalar
+        >>> from moda.Atmosphere import AtmosphericProfile, lin
+        >>> from moda.vars import ua
+        >>> shape = lin(surf_val=TimeDependentScalar(times=[0, 10], values=[1, 3]), ddz=0)
+        >>> wind = AtmosphericProfile(variable=ua, shape=shape)
+        >>> wind.profile_at(5).profile.evaluate([0]).values.tolist()
+        [2.0]
         """
         prof = AtmosphericProfile(
             variable=self.variable, shape=self.shape.at_time(time_value)
@@ -172,6 +226,12 @@ class InterpolatedProfile(Profile):
     Profile interpolated between points; points --but not z-- may be ``TimeDependentScalar``.
         Values are interpolated to the used DALES grid automatically.
     ]
+
+    >>> from moda.Atmosphere import InterpolatedProfile
+    >>> from moda.vars import ua
+    >>> wind = InterpolatedProfile(variable=ua, z=[0, 10], points=[2.0, 4.0])
+    >>> wind.evaluate([5]).values.tolist()
+    [3.0]
     """
 
     z: list[float]
@@ -244,6 +304,14 @@ def profiles_to_forcings(
     [Previous docstring:
     Evaluate the user-configured profiles on the grid.
     ]
+
+    >>> from moda.Atmosphere import AtmosphericProfile, TimedAtmosphereProfile, lin
+    >>> from moda.Atmosphere.Profile import profiles_to_forcings
+    >>> from moda.vars import ua
+    >>> wind = AtmosphericProfile(variable=ua, shape=lin(surf_val=2.0, ddz=0))
+    >>> forcings = profiles_to_forcings([0, 10], [TimedAtmosphereProfile(0, wind)])
+    >>> forcings.initial[ua.name].values.tolist()
+    [2.0, 2.0]
     """
 
     z = np.asarray(z, dtype=float)

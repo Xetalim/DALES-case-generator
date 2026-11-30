@@ -3,6 +3,7 @@ from .atmosphere import (
 )
 from .harmonie_atmosphere import HarmonieAtmosphereModule
 from .ls2d_atmosphere import FromLS2D, LS2DAtmosphereModule
+from .nudging import NudgingModule
 from .Profile import (
     AtmosphericProfile,
     InterpolatedProfile,
@@ -24,6 +25,7 @@ __all__ = [
     "HarmonieAtmosphereModule",
     "InterpolatedProfile",
     "LS2DAtmosphereModule",
+    "NudgingModule",
     "TimedAtmosphereProfile",
     "exp",
     "expsinw",

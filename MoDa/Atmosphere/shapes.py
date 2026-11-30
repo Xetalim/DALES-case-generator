@@ -55,6 +55,11 @@ class lin(ShapeFunction):
             Vertical gradient of the shape function.
 
     ]
+
+    >>> import numpy as np
+    >>> from moda.Atmosphere import lin
+    >>> lin.evaluate(np.array([0.0, 10.0]), surf_val=2.0, ddz=0.5).tolist()
+    [2.0, 7.0]
     """
 
     name: str = field(default="lin", init=False)
@@ -97,6 +102,11 @@ class expsinw(ShapeFunction):
             Height above which the sinusoidal component is zero.
 
     ]
+
+    >>> import numpy as np
+    >>> from moda.Atmosphere import expsinw
+    >>> expsinw.evaluate(np.array([0.0]), surf_val=1.0, H=10.0, amp=1.0, Hp=10.0).tolist()
+    [0.0]
     """
 
     name: str = field(default="expsinw", init=False)
@@ -154,6 +164,11 @@ class linmlsurf(ShapeFunction):
             Mixed-layer height (default is 500).
 
     ]
+
+    >>> import numpy as np
+    >>> from moda.Atmosphere import linmlsurf
+    >>> linmlsurf.evaluate(np.array([0.0, 20.0]), 0.5, 3.0, offset_val=1.0, z_ml=10.0).tolist()
+    [2.0, 7.0]
     """
 
     name: str = field(default="linmlsurf", init=False)
@@ -183,7 +198,7 @@ class linmlsurf(ShapeFunction):
         offset_val: float = 1.25,
         z_ml: float = 500,
     ) -> npt.NDArray[np.float64]:
-        u = np.zeros(z.shape)
+        u = np.zeros(z.shape)  # TODO is this the shape we want?
         u[z <= z_ml] = surf_val - offset_val
         u[z > z_ml] = surf_val - offset_val + (z[z > z_ml] - z_ml) * lapse_rate
         return u
@@ -209,6 +224,11 @@ class exp(ShapeFunction):
             Reference height for the exponential decay (default is 500).
 
     ]
+
+    >>> import numpy as np
+    >>> from moda.Atmosphere import exp
+    >>> np.round(exp.evaluate(np.array([0.0, 1.0]), 2.0, 1.0, z_ml=0.0), 3).tolist()
+    [2.0, 0.736]
     """
 
     name: str = field(default="exp", init=False)

@@ -108,6 +108,34 @@ class IBMModule(simulation_module):
         positive cells, while geometric sources can replace, add or subtract heights.
 
     ]
+
+    >>> from tempfile import TemporaryDirectory
+    >>> import xarray as xr
+    >>> from moda import DefaultNamelistModule, GridDales, MachineConfig, TimeModule, dales_simulation, vars
+    >>> from moda.Atmosphere import AtmosphereModule, AtmosphericProfile, lin
+    >>> from moda.Geometry.masks import AllMask
+    >>> from moda.IBM import IBMModification, IBMModule
+    >>> from moda.Surface import ConstantSurfaceTemperatureModule
+    >>> with TemporaryDirectory() as output:
+    ...     sim = dales_simulation("ibm", MachineConfig(output_path=output))
+    ...     _ = sim.add(DefaultNamelistModule())
+    ...     _ = sim.add(GridDales(itot=16, jtot=16, kmax=20, xsize=160, ysize=160,
+    ...                          kmax_soil=4, xlat=52, xlon=5, dz0=5, alpha=1))
+    ...     atmosphere = AtmosphereModule()
+    ...     for variable, value in ((vars.ua, 3.0), (vars.va, 0.0), (vars.thetal, 293.15),
+    ...                             (vars.qt, 0.0), (vars.wa, 0.0), (vars.tke, 0.1)):
+    ...         atmosphere.add(AtmosphericProfile(variable=variable, shape=lin(surf_val=value, ddz=0)))
+    ...     _ = sim.add(atmosphere)
+    ...     _ = sim.add(ConstantSurfaceTemperatureModule(thls=293.15, ps=100000,
+    ...                                                   z0mav=0.0001, z0hav=0.0001))
+    ...     _ = sim.add(TimeModule(xyear=2025, xday=1, runtime=60))
+    ...     ibm = IBMModule(thlibm=293.15, thlroof=293.15)
+    ...     _ = ibm.add(IBMModification(mask=AllMask(), height=12.0), priority=0)
+    ...     _ = sim.add(ibm)
+    ...     sim.sim_preprocessing_pipeline()
+    ...     with xr.open_dataset(sim.output_path / "input" / "ibm.inp_001.nc") as geometry:
+    ...         print(float(geometry["bc_height"].max()))
+    12.0
     """
 
     sources: list[_PrioritizedIBMSource] = field(

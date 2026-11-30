@@ -26,6 +26,37 @@ class NestingTopology(simulation_module):
             sim: Parent simulation instance
 
     ]
+
+    Configure a parent case to write cross sections for a nested grid:
+
+    >>> from tempfile import TemporaryDirectory
+    >>> from moda import DefaultNamelistModule, GridDales, MachineConfig, TimeModule, dales_simulation, vars
+    >>> from moda.Atmosphere import AtmosphereModule, AtmosphericProfile, lin
+    >>> from moda.LBC import NestingTopology
+    >>> from moda.Surface import ConstantSurfaceTemperatureModule
+    >>> with TemporaryDirectory() as output:
+    ...     sim = dales_simulation("parent", MachineConfig(output_path=output))
+    ...     _ = sim.add(DefaultNamelistModule())
+    ...     parent = GridDales(itot=64, jtot=64, kmax=40, xsize=640, ysize=640,
+    ...                        kmax_soil=4, xlat=52, xlon=5, x0=0, y0=0, dz0=10, alpha=1)
+    ...     child = GridDales(itot=32, jtot=32, kmax=30, xsize=320, ysize=320,
+    ...                       kmax_soil=4, xlat=52, xlon=5, x0=160, y0=160, dz0=10, alpha=1)
+    ...     _ = sim.add(parent)
+    ...     topology = NestingTopology(my_idx=0)
+    ...     _ = topology.add(parent)
+    ...     _ = topology.add(child)
+    ...     _ = sim.add(topology)
+    ...     atmosphere = AtmosphereModule()
+    ...     for variable, value in ((vars.ua, 3.0), (vars.va, 0.0), (vars.thetal, 293.15),
+    ...                             (vars.qt, 0.0), (vars.wa, 0.0), (vars.tke, 0.1)):
+    ...         atmosphere.add(AtmosphericProfile(variable=variable, shape=lin(surf_val=value, ddz=0)))
+    ...     _ = sim.add(atmosphere)
+    ...     _ = sim.add(ConstantSurfaceTemperatureModule(thls=293.15, ps=100000,
+    ...                                                   z0mav=0.0001, z0hav=0.0001))
+    ...     _ = sim.add(TimeModule(xyear=2025, xday=1, runtime=60))
+    ...     sim.sim_preprocessing_pipeline()
+    ...     print(len(sim.nml["namcrosssection"]["crossortho"]))
+    2
     """
 
     subnest_subgrid: Optional["GridDalesOpenBC"] = field(

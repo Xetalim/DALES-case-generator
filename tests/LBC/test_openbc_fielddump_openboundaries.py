@@ -217,6 +217,7 @@ def _build_nested_openbc_sim_from_coarse(
 
 
 @pytest.mark.slow
+@pytest.mark.run_dales
 @pytest.mark.parametrize("core_changer", [1])
 def test_openboundaries_match_fielddump_and_crosssection(
     machine_conf, core_changer, supergrid, subgrid, simulation_report

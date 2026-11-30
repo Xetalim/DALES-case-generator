@@ -21,6 +21,7 @@ from moda.vars import *
 
 
 @pytest.mark.slow
+@pytest.mark.run_dales
 def test_triple_nested_simulation_setup(machine_conf):
     """#TODO
     - Purpose: Build a triple-nested simulation (coarse -> mid -> fine) and run preprocessing

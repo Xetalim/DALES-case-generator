@@ -46,6 +46,40 @@ class FromAHN:
     AHN (Actueel Hoogtebestand Nederland) approach for IBM.
         Add this to IBMModule to generate IBM geometry from AHN data.
     ]
+
+    This example substitutes a synthetic AHN response so it can run offline;
+    real cases retrieve AHN data for the configured Dutch grid coordinates.
+
+    >>> from tempfile import TemporaryDirectory
+    >>> from unittest.mock import patch
+    >>> import numpy as np
+    >>> import xarray as xr
+    >>> from moda import DefaultNamelistModule, GridDales, MachineConfig, TimeModule, dales_simulation, vars
+    >>> from moda.Atmosphere import AtmosphereModule, AtmosphericProfile, lin
+    >>> from moda.IBM import FromAHN, IBMModule
+    >>> from moda.Surface import ConstantSurfaceTemperatureModule
+    >>> with TemporaryDirectory() as output:
+    ...     sim = dales_simulation("ahn", MachineConfig(output_path=output))
+    ...     _ = sim.add(DefaultNamelistModule())
+    ...     _ = sim.add(GridDales(itot=16, jtot=16, kmax=20, xsize=160, ysize=160,
+    ...                          kmax_soil=4, xlat=52, xlon=5, x0=85000, y0=446000,
+    ...                          proj4="EPSG:28992", dz0=5, alpha=1))
+    ...     atmosphere = AtmosphereModule()
+    ...     for variable, value in ((vars.ua, 3.0), (vars.va, 0.0), (vars.thetal, 293.15),
+    ...                             (vars.qt, 0.0), (vars.wa, 0.0), (vars.tke, 0.1)):
+    ...         atmosphere.add(AtmosphericProfile(variable=variable, shape=lin(surf_val=value, ddz=0)))
+    ...     _ = sim.add(atmosphere)
+    ...     _ = sim.add(ConstantSurfaceTemperatureModule(thls=293.15, ps=100000,
+    ...                                                   z0mav=0.0001, z0hav=0.0001))
+    ...     _ = sim.add(TimeModule(xyear=2025, xday=1, runtime=60))
+    ...     ibm = IBMModule(thlibm=293.15, thlroof=293.15)
+    ...     _ = ibm.add(FromAHN(), priority=0)
+    ...     _ = sim.add(ibm)
+    ...     with patch("moda.IBM.ibm_data_sources.get_process_ahn", side_effect=lambda grid: np.full((grid.jtot, grid.itot), 7.0)):
+    ...         sim.sim_preprocessing_pipeline()
+    ...     with xr.open_dataset(sim.output_path / "input" / "ibm.inp_001.nc") as geometry:
+    ...         print(float(geometry["bc_height"].max()))
+    7.0
     """
 
     has_terrain_source = True

@@ -1,6 +1,9 @@
 Prepare nested DALES domains
 ============================
 
+#TODO
+- Focus: Nesting is a sequence of simulations, not a single preprocessing call. Each
+- cover Topology and grid constraints, Prerequisites and workflow
 Nesting is a sequence of simulations, not a single preprocessing call. Each
 child needs boundary and initial fields derived from its parent's run. First
 prepare and run the parent; confirm its required output files exist; then
