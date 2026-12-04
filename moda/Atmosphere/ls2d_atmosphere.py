@@ -3,6 +3,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
+from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
 
 import ls2d
@@ -306,6 +307,8 @@ class LS2DAtmosphereModule(ExternalForcingModule):
             raise ValueError("Start and end dates must be set")
         ls2d.disable_default_logging()
         if self.data_source == "CDS":
+            if self.era5_path:
+                Path(self.era5_path).mkdir(parents=True, exist_ok=True)
             settings = {
                 "central_lat": self.central_lat,
                 "central_lon": self.central_lon,
@@ -341,6 +344,8 @@ class LS2DAtmosphereModule(ExternalForcingModule):
             )
             return cast(LESInput, era.get_les_input(self.zt))
         elif self.data_source == "ARCO":
+            if self.era5_path:
+                Path(self.era5_path).mkdir(parents=True, exist_ok=True)
             settings = {
                 "central_lat": self.central_lat,
                 "central_lon": self.central_lon,

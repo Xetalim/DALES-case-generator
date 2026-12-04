@@ -33,14 +33,10 @@ from __future__ import annotations
 import logging
 import tempfile
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 import numpy as np
 import rasterio
 import xarray as xr
-
-if TYPE_CHECKING:
-    from rasterio._typing import CRSInput
 from rasterio.enums import Resampling
 from rasterio.profiles import Profile
 from rasterio.transform import from_bounds
@@ -127,7 +123,7 @@ def _open_nc_normalised(nc_path: Path) -> xr.Dataset:
 
 def _reproject_da(
     da: xr.DataArray,
-    src_crs: CRSInput,
+    src_crs: str,
     grid: GridDales,
     out_tif: Path,
     resampling: Resampling = Resampling.bilinear,
