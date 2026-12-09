@@ -80,10 +80,33 @@ def test_typed_config_controls_cache_cores_and_job(tmp_path: Path) -> None:
     sim.init_output_folder()
     assert cache_root("data", sim) == tmp_path / "cache" / "data"
     assert check_core_amounts(config, {"DOMAIN": {"itot": 8, "jtot": 8}})[0] == 4
+    sim.exp_id = 1
     sim.apply_job_configuration()
     assert (
         sim.output_path / "job.001"
     ).read_text() == '"/bin/dales" "8" "compute" "short"'
+
+
+@pytest.mark.parametrize("experiment_id", [1, 2, 1234])
+@pytest.mark.parametrize("custom_template", [False, True])
+def test_job_uses_experiment_id(
+    tmp_path: Path, experiment_id: int, custom_template: bool
+) -> None:
+    template = None
+    if custom_template:
+        template = tmp_path / "template"
+        template.write_text("expnr=001\nother={{expnr}}\n", encoding="utf-8")
+    sim = dales_simulation("case", MachineConfig(output_path=tmp_path, job_template=template))
+    sim.init_output_folder()
+    sim.exp_id = experiment_id
+    sim.apply_job_configuration()
+
+    formatted_id = f"{experiment_id:03d}"
+    job = sim.output_path / f"job.{formatted_id}"
+    assert f"expnr={formatted_id}\n" in job.read_text(encoding="utf-8")
+    if custom_template:
+        assert f"other={formatted_id}\n" in job.read_text(encoding="utf-8")
+    assert job.stat().st_mode & 0o111
 
 
 def test_machine_config_yaml_requires_mapping(tmp_path: Path) -> None:

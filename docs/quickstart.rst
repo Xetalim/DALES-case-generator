@@ -59,6 +59,11 @@ simulation is created. Unknown YAML keys are rejected; supported optional fields
 include ``job_template``, ``partition``, ``queue``, ``source_path``,
 ``cache_root``, ``ls2d_era5_path``, and ``ls2d_arco_path``.
 
+The job script is named for the experiment number, padded to at least three
+digits: ``DefaultNamelistModule(iexpnr=2)`` produces ``job.002``. Custom job
+templates can use ``{{expnr}}`` for the same formatted number; the existing
+``expnr=001`` assignment is also updated automatically.
+
 Logging uses Python's standard ``logging`` module and is opt-in. Configure it
 yourself, for example with ``logging.basicConfig(level=logging.INFO)``, or call
 ``setup_logging(LoggingConfig(level="INFO", log_file="logs/app.log"))`` after
