@@ -51,9 +51,11 @@ def _load_synturb_profiles(
     input_json: OpenBoundaryConfig,
     target_time: xr.DataArray,
     target_zt: xr.DataArray,
+    *,
+    exp_id: int  # Proposed solution for expnr robustness, keyword only integer argument
 ) -> dict[str, xr.DataArray]:
     with xr.open_dataset(
-        f"{input_json.outpath_coarse}/profiles.001.nc",  # TODO robust for expnr
+            f"{input_json.outpath_coarse}/profiles.{exp_id:03d}.nc",  # TODO robust for expnr (LGeers: first attempt made)
     ) as ds_prof:
         required = {
             "u2": "u2r",

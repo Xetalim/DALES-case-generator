@@ -2,16 +2,13 @@ import hashlib
 import logging
 import os
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 from zipfile import ZipFile
 
 import geopandas as gpd
 import numpy as np
 import rasterio
 from pyproj import Transformer
-
-if TYPE_CHECKING:
-    from rasterio._typing import CRSInput  # noqa: TC004
 from rasterio.enums import Resampling
 from rasterio.merge import merge
 from rasterio.profiles import Profile

@@ -37,6 +37,7 @@ dependencies = [
 	"LS2D",
 	"cdsapi",
 	"earthkit-data",
+	"bokeh>=3.10.2",
 ]
 
 [project.urls]
@@ -63,6 +64,7 @@ python-preference = "only-managed"
 
 [tool.uv.sources]
 dales-build-helpers = { git = "https://github.com/Xetalim/dales_build_helpers" }
+LS2D = { git = "https://github.com/LS2D/LS2D", branch = "develop_arco" }
 
 [tool.coverage.run]
 include = [

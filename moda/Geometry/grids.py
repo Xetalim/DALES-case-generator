@@ -285,7 +285,7 @@ class GridDales(simulation_module):
             self.dz = np.zeros(self.kmax)
             self.zt = np.zeros(self.kmax)
             self.zm = np.zeros(self.kmax + 1)
-            self.dz[:] = self.dz0 * (self.alpha) ** np.arange(self.kmax)
+            self.dz[:] = self.dz0 * (1 + self.alpha) ** np.arange(self.kmax)
             self.zm[1:] = np.cumsum(self.dz)
             self.zt[:] = 0.5 * (self.zm[1:] + self.zm[:-1])
             self.zsize = self.zm[-1]

@@ -4,6 +4,7 @@ from moda.Surface import ConstantFluxesModule
 import yaml
 from pyproj import CRS, Transformer
 
+import moda.vars
 from moda import (
     DefaultNamelistModule,
     TimeModule,
@@ -23,13 +24,6 @@ from moda.Configuration.output_modules import (
 )
 from moda.Geometry.grids import GridDales
 from moda.Radiation import RRTMGRadiationModule
-from moda.Atmosphere import (
-    lin,
-    AtmosphericProfile,
-    InterpolatedProfile,
-    TimedAtmosphereProfile,
-)
-import moda.vars
 
 with open("machine_conf.yaml") as f:
     machine_conf = yaml.safe_load(f)

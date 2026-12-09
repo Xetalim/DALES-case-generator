@@ -149,9 +149,9 @@ class emissions:
             ]
 
     @logwrap
-    def write_tracers_file(self) -> None:
+    def write_tracers_file(self, exp_id: int) -> None: # Added experiment ID to prevent 'tracers.001.nc' every time
         os.makedirs(self.output_path / "input" / "emissions", exist_ok=True)
-        with nc.Dataset(self.output_path / "input" / "tracers.001.nc", "w") as file:
+        with nc.Dataset(self.output_path / "input" / f"tracers.{exp_id:03d}.nc", "w") as file:
             file.createDimension("z", len(self.grid.zt))
             for tracername in self.tracers:
                 self.tracerinfo_to_netcdf(file, tracername)

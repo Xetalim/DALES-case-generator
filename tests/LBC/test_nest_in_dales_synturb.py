@@ -42,6 +42,7 @@ def test_load_synturb_profiles_repairs_covariances(tmp_path: Path) -> None:
         OpenBoundaryConfig(outpath_coarse=tmp_path.as_posix(), e12=0.1),
         xr.DataArray([5.0], dims=["time"]),
         xr.DataArray([100.0], dims=["zt"]),
+        exp_id = 1
     )
 
     u2 = float(synturb["u2"].isel(time=0, zt=0))

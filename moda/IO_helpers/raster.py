@@ -7,9 +7,6 @@ import rasterio
 import rasterio.fill
 import xarray as xr
 from pyproj import CRS
-
-if TYPE_CHECKING:
-    from rasterio._typing import CRSInput  # noqa: TC004
 from rasterio.enums import Resampling
 from rasterio.profiles import Profile
 from rasterio.transform import from_origin

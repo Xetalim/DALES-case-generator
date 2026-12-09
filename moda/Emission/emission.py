@@ -320,7 +320,7 @@ class EmissionModule(simulation_module):
             return
 
         # Write tracers and hourly emission data based on the namelist timing.
-        self.emissions_instance.write_tracers_file()
+        self.emissions_instance.write_tracers_file(self.exp_id)
         datetime_strs = get_emis_sim_hours(self.nml)
         for datetime_str in datetime_strs:
             self.emissions_instance.write_hourly_emission_data(datetime_str)
