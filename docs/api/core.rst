@@ -55,7 +55,7 @@ time-dependent scalar under :doc:`moda.modular <modular>`.
 Output effects
 --------------
 
-``sim.sim_preprocessing_pipeline()`` writes ``job.001`` and the namelist under
+``sim.sim_preprocessing_pipeline()`` writes ``job.<iexpnr>`` and the namelist under
 ``input/`` along with a module-annotated namelist Markdown file and serialized
 simulation YAML. Modules add their own NetCDF files and required external files
 to the input tree. See the tutorial for a concrete file listing and inspection

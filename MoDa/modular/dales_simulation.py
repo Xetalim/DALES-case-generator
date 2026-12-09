@@ -9,6 +9,7 @@ Base classes for DALES simulation modules.
 import logging
 import os
 import pathlib
+import re
 import subprocess
 import warnings
 from dataclasses import dataclass, field, is_dataclass
@@ -900,6 +901,10 @@ class dales_simulation:
         Apply job configuration and set up file transfers.
         ]
         """
+        if self.exp_id is None:
+            raise ValueError("Experiment ID (exp_id) is not set.")
+
+        experiment_id = f"{self.exp_id:03d}"
         configured_template = self.machine_conf.job_template
         if configured_template is None:
             logger.warning(
@@ -928,6 +933,9 @@ class dales_simulation:
                             f"Specified job_template {configured_template} is neither a local file nor a bundled template"
                         )
                     content = template_path.read_text(encoding="utf-8")
+
+        content = content.replace("{{expnr}}", experiment_id)
+        content = re.sub(r"(?m)^(expnr=)001(?=[ \t]*$)", rf"\g<1>{experiment_id}", content)
 
         # Set up required file transfers
         required_transfers = ""
@@ -965,15 +973,16 @@ class dales_simulation:
             if replacement is not None:
                 content = content.replace(f"{{{{{varname}}}}}", f'"{replacement!s}"')
 
-        logger.info("Writing job file to %s", self.output_path / "job.001")
-        with open(self.output_path / "job.001", "w", encoding="utf-8") as f:
+        job_path = self.output_path / f"job.{experiment_id}"
+        logger.info("Writing job file to %s", job_path)
+        with open(job_path, "w", encoding="utf-8") as f:
             f.write(content)
 
         subprocess.call(
             [
                 "chmod",
                 "+x",
-                str(self.output_path / "job.001"),
+                str(job_path),
             ]
         )
 

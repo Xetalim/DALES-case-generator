@@ -31,9 +31,9 @@ Pipeline phases
 3. Checks required modules and module-specific settings.
 4. Prepares module data, including forcing alignment and source application.
 5. Writes module-generated NetCDF and other input files.
-6. Writes ``job.001``, the namelist, module documentation, and serialized YAML.
+6. Writes ``job.<iexpnr>``, the namelist, module documentation, and serialized YAML.
 
-The pipeline generates files; it does not invoke ``job.001`` or run DALES.
+The pipeline generates files; it does not invoke the job script or run DALES.
 This separation lets a user generate and inspect a case on a workstation, then
 transfer it to a machine with the DALES executable and scheduler.
 

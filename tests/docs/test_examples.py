@@ -7,8 +7,10 @@ from pathlib import Path
 import pytest
 import xarray as xr
 
+import docs.examples.first_case as first_case
 from docs.examples.first_case import build_first_case
 from docs.examples.time_dependent_case import build_time_dependent_case
+from moda import DefaultNamelistModule
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
@@ -35,6 +37,19 @@ def test_documented_case_generates_expected_files(
         assert forcing_path.is_file()
         with xr.open_dataset(forcing_path) as forcing:
             assert forcing["time"].values.tolist() == [0.0, 30.0, 60.0]
+
+
+def test_nondefault_experiment_job_prepares_matching_inputs(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        first_case, "DefaultNamelistModule", lambda: DefaultNamelistModule(iexpnr=2)
+    )
+    sim = build_first_case(tmp_path / "generated")
+
+    subprocess.run(["./job.002", "NORUN"], cwd=sim.output_path, check=True)
+    assert (sim.output_path / "input/namoptions.002").is_file()
+    assert (sim.output_path / "run_002/namoptions.002").is_file()
+    assert (sim.output_path / "run_002/init.002.nc").is_file()
 
 
 def test_all_documented_case_scripts_are_tested() -> None:
